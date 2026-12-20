@@ -1,0 +1,35 @@
+:root {
+  /* Luxury Editorial Palette */
+  --color-ivory: #faf7f2;
+  --color-beige: #f2ece1;
+  --color-cream: #fffdf9;
+  --color-sand: #e5dcce;
+  --color-sand-dark: #d5c7b2;
+
+  --color-gold: #c5a059;
+  --color-gold-hover: #a9833d;
+  --color-gold-soft: #f4ecdc;
+  --color-gold-deep: #8c6b2e;
+
+  --color-rose-muted: #c88d88;
+  --color-rose-soft: #f6eae8;
+
+  --color-charcoal: #1f1d1a;
+  --color-charcoal-soft: #322e29;
+  --color-stone-muted: #6b6359;
+  --color-stone-light: #8f8578;
+
+  --color-sage: #5f7a61;
+  --color-crimson: #9e3e3e;
+
+  /* Spacing & Radius */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-editorial: 1.25rem;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-editorial: 0 20px 50px -24px rgba(31, 29, 26, 0.14);
+  --shadow-card: 0 10px 30px -18px rgba(31, 29, 26, 0.12);
+}

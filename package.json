@@ -1,0 +1,18 @@
+{
+  "name": "nimonton-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal luxury editorial digital invitation platform — separate Next.js frontend and Express.js backend.",
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:backend": "npm --prefix backend run build",
+    "typecheck:frontend": "npm --prefix frontend run typecheck",
+    "typecheck:backend": "npm --prefix backend run typecheck",
+    "test:backend": "npm --prefix backend test",
+    "lint:frontend": "npm --prefix frontend run lint",
+    "lint:backend": "npm --prefix backend run lint",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build"
+  }
+}

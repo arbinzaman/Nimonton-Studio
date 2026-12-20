@@ -1,0 +1,111 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Menu, X, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/features/auth/AuthContext';
+import { cn } from '@/lib/utils';
+
+const NAV_LINKS = [
+  { href: '/templates', label: 'Templates' },
+  { href: '/#how-it-works', label: 'How It Works' },
+  { href: '/#features', label: 'Atelier Features' },
+  { href: '/#faq', label: 'FAQ' },
+];
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const { isAuthenticated } = useAuth();
+  const [open, setOpen] = React.useState(false);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-sand/80 bg-ivory/85 backdrop-blur-md">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8">
+        <Link href="/" className="flex items-center gap-3 group">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 bg-gold-soft/70 text-gold-deep transition-transform group-hover:scale-105">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <div className="flex flex-col">
+            <span className="font-display text-2xl font-medium tracking-wide text-charcoal leading-none">
+              Nimonton
+            </span>
+            <span className="text-[10px] uppercase tracking-[0.28em] text-gold-deep mt-1">
+              Studio · নিমন্ত্রণ
+            </span>
+          </div>
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-8">
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                'text-sm tracking-wide transition-colors hover:text-gold-deep',
+                pathname === item.href ? 'text-gold-deep font-medium' : 'text-stone-muted'
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden md:flex items-center gap-3">
+          {isAuthenticated ? (
+            <Link href="/dashboard">
+              <Button variant="gold" size="sm">
+                Open Studio
+              </Button>
+            </Link>
+          ) : (
+            <>
+              <Link href="/login">
+                <Button variant="ghost" size="sm">
+                  Owner Sign In
+                </Button>
+              </Link>
+              <Link href="/templates">
+                <Button variant="primary" size="sm">
+                  Explore Designs
+                </Button>
+              </Link>
+            </>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-sand text-charcoal"
+          onClick={() => setOpen((v) => !v)}
+          aria-label="Toggle navigation menu"
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </div>
+
+      {open && (
+        <div className="md:hidden border-t border-sand bg-ivory px-5 py-5 space-y-3">
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className="block py-2 text-sm text-charcoal hover:text-gold-deep"
+            >
+              {item.label}
+            </Link>
+          ))}
+          <div className="pt-3 flex flex-col gap-2 border-t border-sand">
+            <Link href={isAuthenticated ? '/dashboard' : '/login'} onClick={() => setOpen(false)}>
+              <Button variant="gold" className="w-full">
+                {isAuthenticated ? 'Open Studio Dashboard' : 'Owner Sign In'}
+              </Button>
+            </Link>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

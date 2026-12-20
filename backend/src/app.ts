@@ -1,0 +1,57 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import path from 'node:path';
+import { corsOptions } from './config/cors.js';
+import { httpLogger } from './config/logger.js';
+import { env } from './config/env.js';
+import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
+import { sendSuccess } from './utils/response.js';
+import { checkDatabaseHealth } from './database/index.js';
+
+export function createApp() {
+  const app = express();
+
+  app.set('trust proxy', 1);
+
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: false,
+    })
+  );
+  app.use(cors(corsOptions));
+  app.use(httpLogger);
+  app.use(cookieParser());
+  app.use(express.json({ limit: '2mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+
+  // Serve local dev uploads ONLY outside production
+  if (!env.isProduction) {
+    const uploadsDir = path.resolve(process.cwd(), 'uploads');
+    app.use('/uploads', express.static(uploadsDir));
+  }
+
+  const healthHandler = async (_req: express.Request, res: express.Response) => {
+    const dbStatus = await checkDatabaseHealth();
+    return sendSuccess(res, {
+      status: 'ok',
+      service: 'nimonton-studio-api',
+      version: '1.0.0',
+      environment: env.NODE_ENV,
+      timestamp: new Date().toISOString(),
+      uptimeSeconds: Math.round(process.uptime()),
+      database: dbStatus,
+      storageProvider: env.STORAGE_PROVIDER,
+    });
+  };
+
+  app.get('/health', healthHandler);
+  app.get('/api/v1/health', healthHandler);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
