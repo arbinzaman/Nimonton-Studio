@@ -14,5 +14,9 @@
     "lint:frontend": "npm --prefix frontend run lint",
     "lint:backend": "npm --prefix backend run lint",
     "build": "npm --prefix backend run build && npm --prefix frontend run build"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30"
   }
 }

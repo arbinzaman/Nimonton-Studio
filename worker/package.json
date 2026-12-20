@@ -1,0 +1,26 @@
+{
+  "name": "nimonton-studio-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Workers AI Agent using @cloudflare/think with OTLP agent tracing for Nimonton Studio",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typegen": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dry-run": "wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "@cloudflare/think": "^0.26.0",
+    "agents": "^0.37.1",
+    "ai": "^7.1.15",
+    "workers-ai-provider": "^4.0.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.4",
+    "wrangler": "^4.176.0"
+  }
+}

@@ -40,6 +40,8 @@ coverage/
 # Vercel & hosting artifacts
 .vercel/
 **/.vercel/
+.wrangler/
+**/.wrangler/
 
 # OS & Editor files
 .DS_Store
@@ -48,3 +50,4 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+.neon
