@@ -29,9 +29,12 @@ export function PublicInvitationExperience({ invitation }: { invitation: Invitat
     });
   }, [invitation.slug]);
 
+  const handleAudioUnlock = () => {
+    setMusicTrigger((n) => n + 1);
+  };
+
   const handleOpenEnvelope = () => {
     setEnvelopeOpen(true);
-    setMusicTrigger((n) => n + 1);
   };
 
   return (
@@ -44,10 +47,19 @@ export function PublicInvitationExperience({ invitation }: { invitation: Invitat
           <EnvelopeIntro
             coupleNamesEn={invitation.content.en.coupleNames}
             coupleNamesBn={invitation.content.bn.coupleNames}
+            eyebrowEn={invitation.content.en.eyebrow}
+            eyebrowBn={invitation.content.bn.eyebrow}
             eventTitleEn={invitation.content.en.eventTitle}
             eventTitleBn={invitation.content.bn.eventTitle}
+            dateLabelEn={invitation.content.en.dateLabel}
+            dateLabelBn={invitation.content.bn.dateLabel}
+            venueEn={invitation.content.en.venueName}
+            venueBn={invitation.content.bn.venueName}
+            messageEn={invitation.content.en.message}
+            messageBn={invitation.content.bn.message}
             languageMode={invitation.languageMode}
             envelopeStyle={invitation.design.envelopeStyle}
+            onAudioUnlock={handleAudioUnlock}
             onOpen={handleOpenEnvelope}
           />
         )}
