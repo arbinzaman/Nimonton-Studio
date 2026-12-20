@@ -7,9 +7,9 @@ Tracks phase-by-phase implementation, verification evidence, and git milestones 
 | 01 | Project Initialization & Luxury UI | Complete | Passed (build + typecheck + health 200) | Phase 01 commit |
 | 02 | Database Schema & Single-Owner Auth | Complete | Passed (9/9 PGlite PG tests + typecheck) | Phase 02 commit |
 | 03 | Original Template Library (15 Templates) | Complete | Passed (13/13 tests + typecheck) | Phase 03 commit |
-| 04 | Invitation Editor & Media Management | In Progress | Pending | — |
-| 05 | Music Studio & Floating Player | Pending | Pending | — |
-| 06 | Publishing System & Public Page (`/i/[slug]`) | Pending | Pending | — |
+| 04 | Invitation Editor & Media Management | Complete | Passed (20/20 tests + typecheck) | Phase 04/05 commit |
+| 05 | Music Studio & Floating Player | Complete | Passed (8 CC0 tracks + MP3 API + UI) | Phase 04/05 commit |
+| 06 | Publishing System & Public Page (`/i/[slug]`) | In Progress | Pending | — |
 | 07 | RSVP System & Real Analytics Dashboard | Pending | Pending | — |
 | 08 | Final Testing, Docs & Deployment | Pending | Pending | — |
 

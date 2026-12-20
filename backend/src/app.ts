@@ -14,6 +14,8 @@ import { authRouter } from './modules/auth/auth.routes.js';
 import { settingsRouter } from './modules/settings/settings.routes.js';
 import { templatesRouter } from './modules/templates/templates.routes.js';
 import { invitationsRouter } from './modules/invitations/invitations.routes.js';
+import { mediaRouter } from './modules/media/media.routes.js';
+import { musicRouter } from './modules/music/music.routes.js';
 
 export function createApp() {
   const app = express();
@@ -60,6 +62,8 @@ export function createApp() {
   app.use('/api/v1/settings', settingsRouter);
   app.use('/api/v1/templates', templatesRouter);
   app.use('/api/v1/invitations', invitationsRouter);
+  app.use('/api/v1/media', mediaRouter);
+  app.use('/api/v1/music', musicRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
