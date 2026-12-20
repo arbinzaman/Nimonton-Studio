@@ -9,9 +9,9 @@ Tracks phase-by-phase implementation, verification evidence, and git milestones 
 | 03 | Original Template Library (15 Templates) | Complete | Passed (13/13 tests + typecheck) | Phase 03 commit |
 | 04 | Invitation Editor & Media Management | Complete | Passed (20/20 tests + typecheck) | Phase 04/05 commit |
 | 05 | Music Studio & Floating Player | Complete | Passed (8 CC0 tracks + MP3 API + UI) | Phase 04/05 commit |
-| 06 | Publishing System & Public Page (`/i/[slug]`) | In Progress | Pending | — |
-| 07 | RSVP System & Real Analytics Dashboard | Pending | Pending | — |
-| 08 | Final Testing, Docs & Deployment | Pending | Pending | — |
+| 06 | Publishing System & Public Page (`/i/[slug]`) | Complete | Passed (25/25 PG tests + typecheck) | Phase 06/07 commit |
+| 07 | RSVP System & Real Analytics Dashboard | Complete | Passed (honeypot, dupe guard, CSV, SQL) | Phase 06/07 commit |
+| 08 | Final Testing, Docs & Deployment | In Progress | Pending | — |
 
 ## Phase Notes
 

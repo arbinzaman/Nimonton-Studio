@@ -16,6 +16,9 @@ import { templatesRouter } from './modules/templates/templates.routes.js';
 import { invitationsRouter } from './modules/invitations/invitations.routes.js';
 import { mediaRouter } from './modules/media/media.routes.js';
 import { musicRouter } from './modules/music/music.routes.js';
+import { publicRouter } from './modules/public/public.routes.js';
+import { rsvpRouter } from './modules/rsvp/rsvp.routes.js';
+import { analyticsRouter } from './modules/analytics/analytics.routes.js';
 
 export function createApp() {
   const app = express();
@@ -64,6 +67,9 @@ export function createApp() {
   app.use('/api/v1/invitations', invitationsRouter);
   app.use('/api/v1/media', mediaRouter);
   app.use('/api/v1/music', musicRouter);
+  app.use('/api/v1/public', publicRouter);
+  app.use('/api/v1/analytics', analyticsRouter);
+  app.use('/api/v1', rsvpRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
