@@ -5,8 +5,8 @@ Tracks phase-by-phase implementation, verification evidence, and git milestones 
 | Phase | Title | Status | Verified | Commit |
 | --- | --- | --- | --- | --- |
 | 01 | Project Initialization & Luxury UI | Complete | Passed (build + typecheck + health 200) | Phase 01 commit |
-| 02 | Database Schema & Single-Owner Auth | In Progress | Pending | — |
-| 03 | Original Template Library (15 Templates) | Pending | Pending | — |
+| 02 | Database Schema & Single-Owner Auth | Complete | Passed (9/9 PGlite PG tests + typecheck) | Phase 02 commit |
+| 03 | Original Template Library (15 Templates) | In Progress | Pending | — |
 | 04 | Invitation Editor & Media Management | Pending | Pending | — |
 | 05 | Music Studio & Floating Player | Pending | Pending | — |
 | 06 | Publishing System & Public Page (`/i/[slug]`) | Pending | Pending | — |

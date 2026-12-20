@@ -7,8 +7,11 @@ import { corsOptions } from './config/cors.js';
 import { httpLogger } from './config/logger.js';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
+import { apiGeneralRateLimiter } from './middleware/rateLimit.middleware.js';
 import { sendSuccess } from './utils/response.js';
 import { checkDatabaseHealth } from './database/index.js';
+import { authRouter } from './modules/auth/auth.routes.js';
+import { settingsRouter } from './modules/settings/settings.routes.js';
 
 export function createApp() {
   const app = express();
@@ -49,6 +52,10 @@ export function createApp() {
 
   app.get('/health', healthHandler);
   app.get('/api/v1/health', healthHandler);
+
+  app.use('/api/v1', apiGeneralRateLimiter);
+  app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/settings', settingsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
