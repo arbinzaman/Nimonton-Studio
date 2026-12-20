@@ -99,7 +99,7 @@ export function ContentPanel({
           <Input
             value={draft.title}
             onChange={(e) => onChange((p) => ({ ...p, title: e.target.value }))}
-            placeholder="e.g. Arbin & Sarah Wedding"
+            placeholder="e.g. Arbin & Sumaiya Wedding"
           />
         </div>
 
@@ -118,7 +118,7 @@ export function ContentPanel({
                 }))
               }
               className="flex-1 h-11 px-3 text-sm bg-transparent focus:outline-none"
-              placeholder="arbin-and-sarah"
+              placeholder="arbin-and-sumaiya"
             />
           </div>
         </div>

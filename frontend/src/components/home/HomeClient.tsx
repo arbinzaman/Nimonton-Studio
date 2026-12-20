@@ -133,7 +133,7 @@ const FEATURES = [
 const FAQS = [
   {
     q: 'Do my guests need an account to view an invitation or RSVP?',
-    a: 'No. Guests simply open your unique invitation link (such as /i/arbin-and-sarah), experience the animated reveal, listen to the music, and submit their RSVP in seconds.',
+    a: 'No. Guests simply open your unique invitation link (such as /i/arbin-and-sumaiya), experience the animated reveal, listen to the music, and submit their RSVP in seconds.',
   },
   {
     q: 'Can I create invitations purely in Bengali or mix Bengali and English?',
@@ -275,12 +275,12 @@ export function HomeClient() {
                     <div className="space-y-1 py-2">
                       {(previewLang === 'en' || previewLang === 'bilingual') && (
                         <h2 className="font-display text-4xl font-medium text-charcoal">
-                          Arbin <span className="italic text-gold-deep">&amp;</span> Sarah
+                          Arbin <span className="italic text-gold-deep">&amp;</span> Sumaiya
                         </h2>
                       )}
                       {(previewLang === 'bn' || previewLang === 'bilingual') && (
                         <p className="font-bn-serif text-2xl text-charcoal/90">
-                          আরবিন ও সারাহ
+                          আরবিন ও সুমাইয়া
                         </p>
                       )}
                     </div>

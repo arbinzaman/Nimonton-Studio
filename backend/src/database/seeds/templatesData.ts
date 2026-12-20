@@ -170,13 +170,13 @@ export const TEMPLATE_SEEDS: TemplateSeedItem[] = [
       {
         eyebrow: 'Together with their families',
         eventTitle: 'Wedding Celebration',
-        coupleNames: 'Arbin & Sarah',
+        coupleNames: 'Arbin & Sumaiya',
         venueName: 'The Botanical Glasshouse',
       },
       {
         eyebrow: 'উভয় পরিবারের পক্ষ থেকে',
         eventTitle: 'শুভ বিবাহ অনুষ্ঠান',
-        coupleNames: 'আরবিন ও সারাহ',
+        coupleNames: 'আরবিন ও সুমাইয়া',
         venueName: 'দ্য বোটানিক্যাল গ্লাসহাউস',
       },
       WEDDING_SCHEDULE

@@ -29,7 +29,7 @@ describe('Publishing, Public Page, RSVP & Analytics (Phases 06 & 07)', () => {
       .post('/api/v1/invitations')
       .set('Cookie', [sessionCookie])
       .set('X-CSRF-Token', csrfToken)
-      .send({ title: 'Arbin & Sarah Wedding' });
+      .send({ title: 'Arbin & Sumaiya Wedding' });
 
     invitationId = createRes.body.data.id;
     slug = createRes.body.data.slug;
