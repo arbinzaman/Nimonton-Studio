@@ -2,8 +2,7 @@
 
 import * as React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
-import { Envelope3DCard } from '@/components/invitation-3d/Envelope3DCard';
+import { PapercutEnvelope3D } from '@/components/invitation-3d/PapercutEnvelope3D';
 import type { InvitationDesign, LanguageMode } from '@/types';
 
 export function EnvelopeIntro({
@@ -20,7 +19,6 @@ export function EnvelopeIntro({
   messageEn,
   messageBn,
   languageMode,
-  envelopeStyle,
   onAudioUnlock,
   onOpen,
 }: {
@@ -41,28 +39,14 @@ export function EnvelopeIntro({
   onAudioUnlock?: () => void;
   onOpen: () => void;
 }) {
-  const showEn = languageMode === 'en' || languageMode === 'bilingual';
-  const showBn = languageMode === 'bn' || languageMode === 'bilingual';
-
   return (
     <motion.div
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.04 }}
       transition={{ duration: 0.6, ease: 'easeInOut' }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center p-5 bg-ivory-paper overflow-y-auto"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 bg-[#F4EEE4] overflow-y-auto"
     >
-      <div className="mb-4 text-center space-y-1.5 max-w-md">
-        <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.26em] text-gold-deep">
-          <Sparkles className="h-3.5 w-3.5" />
-          Nimonton Studio · নিমন্ত্রণ
-        </p>
-        {showEn && (
-          <p className="text-xs uppercase tracking-[0.2em] text-stone-muted">{eventTitleEn}</p>
-        )}
-        {showBn && <p className="font-bn text-sm text-stone-muted">{eventTitleBn}</p>}
-      </div>
-
-      <Envelope3DCard
+      <PapercutEnvelope3D
         coupleNamesEn={coupleNamesEn}
         coupleNamesBn={coupleNamesBn}
         eyebrowEn={eyebrowEn}
@@ -75,16 +59,15 @@ export function EnvelopeIntro({
         venueBn={venueBn}
         messageEn={messageEn}
         messageBn={messageBn}
+        headerTitleBn={eventTitleBn || 'কাগজের ঘর'}
+        headerTitleEn={eventTitleEn || 'Invitation'}
+        defaultLanguage={languageMode === 'en' ? 'en' : 'bn'}
         languageMode={languageMode}
-        envelopeStyle={envelopeStyle}
-        interactiveMode="intro"
+        mode="intro"
         onAudioUnlock={onAudioUnlock}
         onOpenComplete={onOpen}
+        onClose={onOpen}
       />
-
-      <p className="mt-4 text-[11px] text-stone-light text-center">
-        Tap the wax seal to unseal your invitation &amp; start the background melody
-      </p>
     </motion.div>
   );
 }

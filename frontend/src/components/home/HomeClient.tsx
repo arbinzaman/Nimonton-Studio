@@ -20,11 +20,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { apiRequest } from '@/lib/apiClient';
-import {
-  Envelope3DCard,
-  ENVELOPE_THEMES,
-} from '@/components/invitation-3d/Envelope3DCard';
-import type { InvitationDesign, TemplateItem } from '@/types';
+import { PapercutEnvelope3D } from '@/components/invitation-3d/PapercutEnvelope3D';
+import type { TemplateItem } from '@/types';
 
 const CATEGORIES = [
   { name: 'Wedding', bn: 'বিবাহ', tone: 'bg-[#F6ECE5] text-[#6B4A34]' },
@@ -157,21 +154,9 @@ const FAQS = [
   },
 ];
 
-const HERO_SWATCHES: InvitationDesign['envelopeStyle'][] = [
-  'ivory',
-  'crimson',
-  'emerald',
-  'obsidian',
-  'blush',
-  'marigold',
-];
-
 export function HomeClient() {
   const [liveTemplates, setLiveTemplates] = React.useState<TemplateItem[]>([]);
   const [openFaq, setOpenFaq] = React.useState<number | null>(0);
-  const [previewLang, setPreviewLang] = React.useState<'bilingual' | 'bn' | 'en'>('bilingual');
-  const [heroEnvelopeStyle, setHeroEnvelopeStyle] =
-    React.useState<InvitationDesign['envelopeStyle']>('crimson');
 
   React.useEffect(() => {
     let active = true;
@@ -248,64 +233,17 @@ export function HomeClient() {
               </div>
             </motion.div>
 
-            {/* Interactive 3D Wax-Seal Envelope & Sliding Invitation Card */}
+            {/* 3D Layered Papercut Garden Diorama Envelope */}
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
               className="lg:col-span-5 flex flex-col items-center"
             >
-              <div className="relative w-full max-w-[440px]">
-                <div className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-gold/20 via-rose-muted/15 to-transparent blur-3xl" />
-
-                <div className="relative z-10 flex flex-col items-center">
-                  {/* Top Switcher Bar: Language + Envelope Paper Swatches */}
-                  <div className="mb-1 flex flex-wrap items-center justify-center gap-3 rounded-full border border-sand bg-cream/90 backdrop-blur px-3.5 py-2 shadow-subtle">
-                    <div className="flex items-center gap-1">
-                      {(['bilingual', 'bn', 'en'] as const).map((mode) => (
-                        <button
-                          key={mode}
-                          type="button"
-                          onClick={() => setPreviewLang(mode)}
-                          className={`rounded-full px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] font-medium transition-colors ${
-                            previewLang === mode
-                              ? 'bg-charcoal text-cream'
-                              : 'text-stone-muted hover:text-charcoal'
-                          }`}
-                        >
-                          {mode === 'bilingual' ? 'Both' : mode === 'bn' ? 'বাংলা' : 'EN'}
-                        </button>
-                      ))}
-                    </div>
-
-                    <span className="h-4 w-px bg-sand" />
-
-                    <div className="flex items-center gap-1.5" aria-label="Envelope color themes">
-                      {HERO_SWATCHES.map((styleId) => {
-                        const swatch = ENVELOPE_THEMES[styleId];
-                        const active = heroEnvelopeStyle === styleId;
-                        return (
-                          <button
-                            key={styleId}
-                            type="button"
-                            onClick={() => setHeroEnvelopeStyle(styleId)}
-                            title={swatch.label}
-                            aria-label={swatch.label}
-                            className={`h-5 w-5 rounded-full border transition-transform ${
-                              active ? 'scale-125 ring-2 ring-gold ring-offset-2 ring-offset-cream' : 'hover:scale-110'
-                            }`}
-                            style={{
-                              backgroundColor: swatch.outer,
-                              borderColor: swatch.foil,
-                            }}
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Tactile 3D Envelope */}
-                  <Envelope3DCard
+              <div className="relative w-full max-w-[400px]">
+                <div className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-[#EBC5AE]/45 via-[#A3B8A0]/25 to-transparent blur-3xl" />
+                <div className="relative z-10">
+                  <PapercutEnvelope3D
                     coupleNamesEn="Arbin & Sumaiya"
                     coupleNamesBn="আরবিন ও সুমাইয়া"
                     eyebrowEn="Together with their families"
@@ -318,10 +256,11 @@ export function HomeClient() {
                     venueBn="দ্য আইভরি প্যাভিলিয়ন, গুলশান, ঢাকা"
                     messageEn="Request the honour of your gracious presence to celebrate an evening of warmth, music, and blessings."
                     messageBn="আমাদের জীবনের এই আনন্দঘন মুহূর্তে আপনার সাদর উপস্থিতি ও দোয়া একান্ত কাম্য।"
-                    monogram="A&S"
-                    languageMode={previewLang}
-                    envelopeStyle={heroEnvelopeStyle}
-                    interactiveMode="showcase"
+                    headerTitleBn="কাগজের ঘর"
+                    headerTitleEn="Kagojer Ghor"
+                    defaultLanguage="bn"
+                    mode="showcase"
+                    ctaHref="/dashboard/templates"
                   />
                 </div>
               </div>
