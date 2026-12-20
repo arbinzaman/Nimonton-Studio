@@ -4,6 +4,15 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --font-cormorant: 'Cormorant Garamond', Georgia, serif;
+  --font-playfair: 'Playfair Display', Georgia, serif;
+  --font-jakarta: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-noto-bengali: 'Noto Sans Bengali', sans-serif;
+  --font-noto-serif-bengali: 'Noto Serif Bengali', serif;
+  --font-hind-siliguri: 'Hind Siliguri', sans-serif;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

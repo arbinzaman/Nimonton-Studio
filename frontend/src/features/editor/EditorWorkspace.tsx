@@ -31,6 +31,8 @@ import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { InvitationRenderer } from '@/features/templates/InvitationRenderer';
+import { StorybookInvitation } from '@/components/invitation-3d/StorybookInvitation';
+import { getStorybookTheme } from '@/features/templates/storybookThemes';
 import { ContentPanel } from './ContentPanel';
 import { DesignPanel } from './DesignPanel';
 import { MediaPanel } from './MediaPanel';
@@ -96,7 +98,8 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
 
   const [leftTab, setLeftTab] = React.useState<'content' | 'media' | 'music' | 'design'>('content');
   const [mobilePane, setMobilePane] = React.useState<'edit' | 'preview' | 'design'>('edit');
-  const [previewDevice, setPreviewDevice] = React.useState<'desktop' | 'mobile'>('desktop');
+  const [previewDevice, setPreviewDevice] = React.useState<'desktop' | 'mobile'>('mobile');
+  const [previewStyle, setPreviewStyle] = React.useState<'storybook' | 'classic'>('storybook');
   const [fullscreen, setFullscreen] = React.useState(false);
 
   const undoRedo = useUndoRedo<EditableInvitationState | null>(null);
@@ -502,10 +505,27 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
             mobilePane === 'preview' ? 'flex' : 'hidden lg:flex'
           }`}
         >
-          <div className="shrink-0 h-11 border-b border-sand bg-ivory/80 px-4 flex items-center justify-between">
-            <span className="text-[11px] uppercase tracking-[0.18em] text-stone-muted">
-              Live Preview {selectedMusicTrack && draft.musicSettings.enabled ? `· ♪ ${selectedMusicTrack.title}` : ''}
-            </span>
+          <div className="shrink-0 h-11 border-b border-sand bg-ivory/80 px-4 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1 rounded-full bg-beige p-0.5 border border-sand">
+              <button
+                type="button"
+                onClick={() => setPreviewStyle('storybook')}
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium transition-colors ${
+                  previewStyle === 'storybook' ? 'bg-charcoal text-cream' : 'text-stone-muted'
+                }`}
+              >
+                3D Storybook
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewStyle('classic')}
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium transition-colors ${
+                  previewStyle === 'classic' ? 'bg-charcoal text-cream' : 'text-stone-muted'
+                }`}
+              >
+                Classic Card
+              </button>
+            </div>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -541,16 +561,41 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
           <div className="flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center items-start">
             <div
               className={`transition-all duration-300 ${
-                previewDevice === 'mobile' ? 'w-full max-w-[390px]' : 'w-full max-w-3xl'
+                previewStyle === 'storybook'
+                  ? 'w-full max-w-[420px]'
+                  : previewDevice === 'mobile'
+                    ? 'w-full max-w-[390px]'
+                    : 'w-full max-w-3xl'
               }`}
             >
-              <InvitationRenderer
-                content={draft.content}
-                design={draft.design}
-                languageMode={draft.languageMode}
-                coverImageUrl={draft.coverImageUrl}
-                galleryMedia={galleryMedia}
-              />
+              {previewStyle === 'storybook' ? (
+                <StorybookInvitation
+                  title={draft.title}
+                  content={draft.content}
+                  design={draft.design}
+                  languageMode={draft.languageMode}
+                  eventDate={draft.eventDate}
+                  eventTime={draft.eventTime}
+                  coverImageUrl={draft.coverImageUrl}
+                  media={galleryMedia}
+                  theme={getStorybookTheme(invitation?.slug, invitation?.eventCategory)}
+                  isPreviewMode
+                  embedded
+                />
+              ) : (
+                <InvitationRenderer
+                  content={draft.content}
+                  design={draft.design}
+                  languageMode={draft.languageMode}
+                  coverImageUrl={draft.coverImageUrl}
+                  galleryMedia={galleryMedia}
+                />
+              )}
+              {selectedMusicTrack && draft.musicSettings.enabled && (
+                <p className="text-center text-[11px] text-stone-muted mt-3">
+                  ♪ {selectedMusicTrack.title}
+                </p>
+              )}
             </div>
           </div>
         </section>

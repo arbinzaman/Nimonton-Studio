@@ -1,52 +1,8 @@
 import type { Metadata } from 'next';
-import {
-  Cormorant_Garamond,
-  Playfair_Display,
-  Plus_Jakarta_Sans,
-  Noto_Sans_Bengali,
-  Noto_Serif_Bengali,
-  Hind_Siliguri,
-} from 'next/font/google';
 import './globals.css';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { AuthProvider } from '@/features/auth/AuthContext';
 import { ToastProvider } from '@/components/feedback/ToastProvider';
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-cormorant',
-});
-
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-playfair',
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jakarta',
-});
-
-const notoBengali = Noto_Sans_Bengali({
-  subsets: ['bengali'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-noto-bengali',
-});
-
-const notoSerifBengali = Noto_Serif_Bengali({
-  subsets: ['bengali'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-noto-serif-bengali',
-});
-
-const hindSiliguri = Hind_Siliguri({
-  subsets: ['bengali'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-hind-siliguri',
-});
 
 export const metadata: Metadata = {
   title: {
@@ -54,15 +10,20 @@ export const metadata: Metadata = {
     template: '%s · Nimonton Studio',
   },
   description:
-    'Bespoke Bengali, English, and bilingual digital invitation studio with interactive envelope reveals, music, galleries, and guest RSVP tracking.',
+    'Bespoke Bengali, English, and bilingual digital invitation studio with interactive 3D papercut envelopes, Three.js scenes, music, galleries, and guest RSVP tracking.',
 };
+
+const GOOGLE_FONTS_HREF =
+  'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${cormorant.variable} ${playfair.variable} ${jakarta.variable} ${notoBengali.variable} ${notoSerifBengali.variable} ${hindSiliguri.variable}`}
-    >
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={GOOGLE_FONTS_HREF} />
+      </head>
       <body className="font-sans bg-ivory text-charcoal antialiased overflow-x-hidden">
         <QueryProvider>
           <AuthProvider>

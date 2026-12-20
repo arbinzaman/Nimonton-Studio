@@ -14,13 +14,13 @@ import {
   Users,
   ShieldCheck,
   ChevronDown,
-  Palette,
   MailOpen,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { apiRequest } from '@/lib/apiClient';
 import { PapercutEnvelope3D } from '@/components/invitation-3d/PapercutEnvelope3D';
+import { getStorybookTheme } from '@/features/templates/storybookThemes';
 import type { TemplateItem } from '@/types';
 
 const CATEGORIES = [
@@ -321,80 +321,87 @@ export function HomeClient() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {liveTemplates.length > 0
-              ? liveTemplates.slice(0, 4).map((tpl) => (
-                  <Link
-                    key={tpl.id}
-                    href={`/templates?preview=${encodeURIComponent(tpl.slug)}`}
-                    className="group block rounded-editorial border border-sand bg-cream p-3 shadow-card transition-all hover:-translate-y-1 hover:border-gold"
-                  >
-                    <div
-                      className="relative flex aspect-[3/4] flex-col items-center justify-center rounded-xl p-6 text-center border"
-                      style={{
-                        backgroundColor: tpl.thumbnailStyle.background,
-                        borderColor: `${tpl.thumbnailStyle.accent}55`,
-                        color: tpl.thumbnailStyle.text,
-                      }}
+              ? liveTemplates.slice(0, 4).map((tpl) => {
+                  const theme = getStorybookTheme(tpl.slug, tpl.category);
+                  return (
+                    <Link
+                      key={tpl.id}
+                      href={`/templates?preview=${encodeURIComponent(tpl.slug)}`}
+                      className="group block rounded-[1.4rem] border border-[#E5D8C1] p-3 shadow-card transition-all hover:-translate-y-1 hover:shadow-editorial"
+                      style={{ backgroundColor: theme.cardTint }}
                     >
-                      <span
-                        className="text-[10px] uppercase tracking-[0.24em] mb-4"
-                        style={{ color: tpl.thumbnailStyle.accent }}
-                      >
-                        {tpl.category}
-                      </span>
-                      <div
-                        className="w-10 h-px mb-4"
-                        style={{ backgroundColor: tpl.thumbnailStyle.accent }}
-                      />
-                      <h3 className="font-display text-2xl font-medium leading-tight">
-                        {tpl.name}
-                      </h3>
-                      <p className="font-bn-serif text-sm mt-2 opacity-85">{tpl.nameBn}</p>
-                      <div
-                        className="w-10 h-px mt-5"
-                        style={{ backgroundColor: tpl.thumbnailStyle.accent }}
-                      />
-                    </div>
-                    <div className="px-2 pt-3 pb-1 flex items-center justify-between">
-                      <span className="text-xs font-medium text-charcoal truncate">{tpl.name}</span>
-                      <Palette className="h-3.5 w-3.5 text-gold shrink-0" />
-                    </div>
-                  </Link>
-                ))
-              : SHOWCASE_CARDS.map((card) => (
-                  <Link
-                    key={card.name}
-                    href="/templates"
-                    className="group block rounded-editorial border border-sand bg-cream p-3 shadow-card transition-all hover:-translate-y-1 hover:border-gold"
-                  >
-                    <div
-                      className="relative flex aspect-[3/4] flex-col items-center justify-center rounded-xl p-6 text-center border"
-                      style={{
-                        backgroundColor: card.bg,
-                        borderColor: `${card.accent}55`,
-                        color: card.text,
-                      }}
+                      <div className="flex items-center justify-center gap-2 pt-2 pb-3">
+                        <div className="relative w-[48%] aspect-[9/17] rounded-[1.2rem] border-[3px] border-[#1A1614] overflow-hidden shadow-md">
+                          <img
+                            src={theme.coverBackdrop}
+                            alt={tpl.name}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div className="relative w-[48%] aspect-[9/17] -mt-4 rounded-[1rem] overflow-hidden shadow-md border border-white/70">
+                          <img
+                            src={theme.interiorPreview}
+                            alt={tpl.nameBn}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      </div>
+                      <div className="px-1 pt-1 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-bn-serif text-lg font-semibold text-[#2E1E16] truncate">
+                            {theme.headerTitleBn}
+                          </p>
+                          <p className="text-[11px] text-[#6B5A49] truncate">{tpl.name}</p>
+                        </div>
+                        <span className="shrink-0 rounded bg-[#E3D19B]/80 px-2 py-0.5 font-bn text-[10px] font-semibold text-[#4D3812]">
+                          প্রিমিয়াম
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })
+              : SHOWCASE_CARDS.map((card) => {
+                  const fallbackTheme = getStorybookTheme(
+                    card.name.toLowerCase().replace(/\s+/g, '-'),
+                    card.category
+                  );
+                  return (
+                    <Link
+                      key={card.name}
+                      href="/templates"
+                      className="group block rounded-[1.4rem] border border-[#E5D8C1] p-3 shadow-card transition-all hover:-translate-y-1 hover:shadow-editorial"
+                      style={{ backgroundColor: fallbackTheme.cardTint }}
                     >
-                      <span
-                        className="text-[10px] uppercase tracking-[0.24em] mb-4"
-                        style={{ color: card.accent }}
-                      >
-                        {card.category}
-                      </span>
-                      <div className="w-10 h-px mb-4" style={{ backgroundColor: card.accent }} />
-                      <h3 className="font-display text-2xl font-medium leading-tight">
-                        {card.name}
-                      </h3>
-                      <p className="font-bn-serif text-sm mt-2 opacity-85">{card.bn}</p>
-                      <div className="w-10 h-px mt-5" style={{ backgroundColor: card.accent }} />
-                    </div>
-                    <div className="px-2 pt-3 pb-1 flex items-center justify-between">
-                      <span className="text-xs font-medium text-charcoal truncate">{card.name}</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-gold shrink-0 group-hover:translate-x-0.5 transition-transform" />
-                    </div>
-                  </Link>
-                ))}
+                      <div className="flex items-center justify-center gap-2 pt-2 pb-3">
+                        <div className="relative w-[48%] aspect-[9/17] rounded-[1.2rem] border-[3px] border-[#1A1614] overflow-hidden shadow-md">
+                          <img
+                            src={fallbackTheme.coverBackdrop}
+                            alt={card.name}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div className="relative w-[48%] aspect-[9/17] -mt-4 rounded-[1rem] overflow-hidden shadow-md border border-white/70">
+                          <img
+                            src={fallbackTheme.interiorPreview}
+                            alt={card.bn}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      </div>
+                      <div className="px-1 pt-1 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-bn-serif text-lg font-semibold text-[#2E1E16] truncate">
+                            {fallbackTheme.headerTitleBn}
+                          </p>
+                          <p className="text-[11px] text-[#6B5A49] truncate">{card.name}</p>
+                        </div>
+                        <ArrowRight className="h-3.5 w-3.5 text-gold shrink-0" />
+                      </div>
+                    </Link>
+                  );
+                })}
           </div>
 
           <div className="mt-10 text-center">

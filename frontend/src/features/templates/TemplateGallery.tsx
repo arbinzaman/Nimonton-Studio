@@ -7,10 +7,10 @@ import {
   Search,
   Heart,
   Eye,
-  Monitor,
-  Smartphone,
   Sparkles,
   Loader2,
+  X,
+  Info,
 } from 'lucide-react';
 import { apiRequest, ApiError } from '@/lib/apiClient';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -18,7 +18,6 @@ import { useToast } from '@/components/feedback/ToastProvider';
 import { LoadingState, EmptyState, ErrorState } from '@/components/feedback/States';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -26,23 +25,216 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { InvitationRenderer } from './InvitationRenderer';
-import { InvitationMotif } from './motifs';
-import type { Invitation, LanguageMode, TemplateItem } from '@/types';
+import { StorybookInvitation } from '@/components/invitation-3d/StorybookInvitation';
+import { getStorybookTheme } from './storybookThemes';
+import type { LanguageMode, TemplateItem } from '@/types';
 
-const CATEGORIES = [
-  'All',
-  'Wedding',
-  'Holud',
-  'Reception',
-  'Engagement',
-  'Birthday',
-  'Anniversary',
-  'Baby Shower',
-  'Graduation',
-  'Corporate',
-  'General Events',
+const CATEGORY_PILLS = [
+  { id: 'All', labelBn: 'সব', labelEn: 'All' },
+  { id: 'Wedding', labelBn: 'বিয়ে', labelEn: 'Wedding' },
+  { id: 'Holud', labelBn: 'হলুদ', labelEn: 'Holud' },
+  { id: 'Reception', labelBn: 'বৌভাত', labelEn: 'Reception' },
+  { id: 'Engagement', labelBn: 'বাগদান', labelEn: 'Engagement' },
+  { id: 'Birthday', labelBn: 'জন্মদিন', labelEn: 'Birthday' },
+  { id: 'Anniversary', labelBn: 'অ্যানিভার্সারি', labelEn: 'Anniversary' },
+  { id: 'Baby Shower', labelBn: 'অন্নপ্রাশন / বেবি', labelEn: 'Baby Shower' },
+  { id: 'Graduation', labelBn: 'সমাবর্তন', labelEn: 'Graduation' },
+  { id: 'Corporate', labelBn: 'কর্পোরেট', labelEn: 'Corporate' },
+  { id: 'General Events', labelBn: 'চিঠি ও অন্যান্য', labelEn: 'General' },
 ];
+
+function AlponaMandalaCorner({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 260 260"
+      fill="none"
+      className={`pointer-events-none select-none ${className}`}
+      aria-hidden="true"
+    >
+      <circle cx="0" cy="0" r="95" stroke="#C5A059" strokeWidth="1.2" opacity="0.32" />
+      <circle cx="0" cy="0" r="135" stroke="#C5A059" strokeWidth="0.9" strokeDasharray="5 5" opacity="0.28" />
+      <circle cx="0" cy="0" r="180" stroke="#C5A059" strokeWidth="1.2" opacity="0.26" />
+      <circle cx="0" cy="0" r="220" stroke="#C5A059" strokeWidth="0.9" opacity="0.22" />
+      {[0, 18, 36, 54, 72, 90].map((deg) => (
+        <g key={deg} transform={`rotate(${deg})`}>
+          <path
+            d="M0 95 C14 115 14 125 0 148 C-14 125 -14 115 0 95 Z"
+            stroke="#C5A059"
+            strokeWidth="1.1"
+            fill="none"
+            opacity="0.34"
+          />
+          <path
+            d="M0 155 C16 178 14 195 0 218 C-14 195 -16 178 0 155 Z"
+            stroke="#C5A059"
+            strokeWidth="1"
+            fill="none"
+            opacity="0.26"
+          />
+          <circle cx="0" cy="120" r="3" fill="#C5A059" opacity="0.32" />
+          <circle cx="0" cy="186" r="2.5" fill="#C5A059" opacity="0.26" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export function DualPhoneTemplateCard({
+  template,
+  isAuthenticated,
+  onPreview,
+  onDetails,
+  onUse,
+  onToggleFavorite,
+  creating,
+}: {
+  template: TemplateItem;
+  isAuthenticated?: boolean;
+  onPreview: () => void;
+  onDetails?: () => void;
+  onUse: () => void;
+  onToggleFavorite?: () => void;
+  creating?: boolean;
+}) {
+  const theme = getStorybookTheme(template.slug, template.category);
+
+  return (
+    <div
+      className="group relative rounded-[1.5rem] border border-[#E5D8C1]/90 p-3.5 shadow-[0_14px_38px_-18px_rgba(45,30,18,0.18)] flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_56px_-20px_rgba(45,30,18,0.28)]"
+      style={{ backgroundColor: theme.cardTint }}
+    >
+      {/* Dual Phone Mockup Stage (Left: Sealed Cover Bezel · Right: Interior Scene) */}
+      <div
+        onClick={onPreview}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') onPreview();
+        }}
+        className="relative cursor-pointer flex items-center justify-center gap-2.5 pt-2 pb-4 px-1 focus:outline-none"
+      >
+        {isAuthenticated && onToggleFavorite && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleFavorite();
+            }}
+            className="absolute top-2 right-2 z-20 h-8 w-8 rounded-full bg-cream/90 border border-sand flex items-center justify-center hover:scale-110 transition-transform shadow-sm"
+            style={{ color: template.isFavorite ? '#9E3E3E' : '#6B6359' }}
+            aria-label="Toggle favorite"
+          >
+            <Heart className={`h-4 w-4 ${template.isFavorite ? 'fill-current' : ''}`} />
+          </button>
+        )}
+
+        {/* LEFT PHONE MOCKUP (Black bezel + Dynamic Island + 3D Cover Art) */}
+        <div className="relative w-[48%] aspect-[9/17] rounded-[1.4rem] border-[4px] border-[#1A1614] bg-[#FAF5E9] shadow-[0_14px_24px_-10px_rgba(20,14,10,0.45)] overflow-hidden transition-transform duration-500 group-hover:-rotate-1 group-hover:scale-[1.02]">
+          <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-20 w-9 h-2 rounded-full bg-[#1A1614]" />
+          <img
+            src={theme.coverBackdrop}
+            alt={`${template.name} cover`}
+            className="h-full w-full object-cover"
+          />
+          {/* Subtle mini cream envelope silhouette over garden/floral covers */}
+          {theme.slug !== 'minimalist-wedding' &&
+            theme.slug !== 'corporate-invitation' &&
+            theme.slug !== 'academic-honours-graduation' &&
+            theme.slug !== 'traditional-bengali-wedding' &&
+            theme.slug !== 'dark-elegant-wedding' && (
+              <div className="absolute inset-0 flex items-center justify-center px-2.5 pointer-events-none">
+                <div className="relative w-full aspect-[1.45/1] rounded-[3px] bg-[#F6F0E2] border border-[#DFD2B6] shadow-md flex items-center justify-center">
+                  <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[3px] bg-[#7F91A8]/85" />
+                  <div className="relative z-10 h-4 w-4 rounded-full bg-[#812A2F] border border-[#C66B70]/60 shadow-sm" />
+                </div>
+              </div>
+            )}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/45 to-transparent p-2 text-center">
+            <span className="font-bn text-[9px] text-[#FFFDF8] drop-shadow">
+              {template.defaultContent.bn.coupleNames}
+            </span>
+          </div>
+        </div>
+
+        {/* RIGHT PHONE CARD (Borderless rounded interior storybook scene) */}
+        <div className="relative w-[48%] aspect-[9/17] -mt-5 rounded-[1.2rem] bg-[#FFFDF8] shadow-[0_14px_24px_-10px_rgba(20,14,10,0.28)] border border-white/70 overflow-hidden transition-transform duration-500 group-hover:rotate-1 group-hover:scale-[1.02]">
+          <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-20 w-7 h-1 rounded-full bg-white/70" />
+          <img
+            src={theme.interiorPreview}
+            alt={`${template.name} interior scene`}
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-[#1B1620]/65 via-[#1B1620]/20 to-transparent p-2.5 pt-4 text-center">
+            <p className="font-bn-serif text-[10px] font-semibold text-[#FFF8E8] leading-tight drop-shadow">
+              {template.defaultContent.bn.eventTitle}
+            </p>
+            <p className="font-display text-[9px] text-[#F0D594] truncate mt-0.5">
+              {template.defaultContent.en.coupleNames}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Category Ribbon Strip */}
+      <div
+        className="w-full rounded-full py-1 px-3 text-center mb-3"
+        style={{ backgroundColor: theme.ribbonBg, color: theme.ribbonText }}
+      >
+        <span className="font-bn text-[11px] font-medium">
+          {template.category} · {theme.headerTitleEn}
+        </span>
+      </div>
+
+      {/* Title & Premium Badge */}
+      <div className="flex items-center justify-between gap-2 px-1 mb-3">
+        <div className="min-w-0">
+          <h3 className="font-bn-serif text-xl font-semibold text-[#2E1E16] truncate leading-snug">
+            {theme.headerTitleBn}
+          </h3>
+          <p className="text-[11px] text-[#6B5A49] truncate">{template.name}</p>
+        </div>
+        <span className="shrink-0 rounded-md border border-[#C9B37D] bg-[#E3D19B]/75 px-2.5 py-0.5 font-bn text-[10.5px] font-semibold text-[#4D3812]">
+          {theme.badgeLabelBn}
+        </span>
+      </div>
+
+      {/* Side-by-Side Preview & Details */}
+      <div className="grid grid-cols-2 gap-2 mb-2">
+        <button
+          type="button"
+          onClick={onPreview}
+          className="h-9 rounded-lg border border-[#DDD2BE] bg-[#FFFDF8] text-[#3C2B22] text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-[#FAF5E9] transition-colors"
+        >
+          <Eye className="h-3.5 w-3.5 text-[#8C6B2E]" />
+          <span className="font-bn">প্রিভিউ</span>
+        </button>
+        <button
+          type="button"
+          onClick={onDetails || onPreview}
+          className="h-9 rounded-lg border border-[#DDD2BE] bg-[#FFFDF8] text-[#3C2B22] text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-[#FAF5E9] transition-colors"
+        >
+          <Info className="h-3.5 w-3.5 text-[#8C6B2E]" />
+          <span className="font-bn">ডিটেইলস</span>
+        </button>
+      </div>
+
+      {/* Golden Full-Width Primary CTA */}
+      <button
+        type="button"
+        disabled={creating}
+        onClick={onUse}
+        className="h-10 w-full rounded-lg bg-gradient-to-r from-[#D8B454] via-[#CFA94B] to-[#C59D3E] text-[#2F2010] text-xs font-semibold shadow-[0_8px_18px_-8px_rgba(176,133,38,0.65)] flex items-center justify-center gap-1.5 hover:brightness-[1.04] active:scale-[0.99] transition-all disabled:opacity-60"
+      >
+        {creating ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <Sparkles className="h-3.5 w-3.5" />
+        )}
+        <span className="font-bn">এই ডিজাইনে তৈরি করুন</span>
+      </button>
+    </div>
+  );
+}
 
 export function TemplateGallery({ authenticatedView = false }: { authenticatedView?: boolean }) {
   const router = useRouter();
@@ -57,8 +249,7 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
   const [favoritesOnly, setFavoritesOnly] = React.useState(false);
 
   const [previewTemplate, setPreviewTemplate] = React.useState<TemplateItem | null>(null);
-  const [previewDevice, setPreviewDevice] = React.useState<'desktop' | 'mobile'>('desktop');
-  const [previewLang, setPreviewLang] = React.useState<LanguageMode>('bilingual');
+  const [detailsTemplate, setDetailsTemplate] = React.useState<TemplateItem | null>(null);
 
   const queryString = React.useMemo(() => {
     const params = new URLSearchParams();
@@ -75,7 +266,6 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
     queryFn: () => apiRequest<TemplateItem[]>(`/templates${queryString}`, { skipAuthCsrf: true }),
   });
 
-  // Auto-open ?preview=slug
   React.useEffect(() => {
     const previewSlug = searchParams.get('preview');
     if (previewSlug && templates.length > 0 && !previewTemplate) {
@@ -104,12 +294,12 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
 
   const createDraft = useMutation({
     mutationFn: (tpl: TemplateItem) =>
-      apiRequest<Invitation>('/invitations', {
+      apiRequest<{ id: string }>('/invitations', {
         method: 'POST',
         body: {
           templateId: tpl.id,
-          title: `${tpl.name}`,
-          languageMode: previewLang,
+          title: tpl.name,
+          languageMode: 'bilingual',
         },
       }),
     onSuccess: (draft) => {
@@ -130,305 +320,244 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
     createDraft.mutate(tpl);
   };
 
+  const previewTheme = previewTemplate
+    ? getStorybookTheme(previewTemplate.slug, previewTemplate.category)
+    : null;
+
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-gold-deep mb-2">
-            Atelier Library
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl font-medium text-charcoal">
-            Invitation Templates
+    <div className="relative space-y-8 overflow-hidden rounded-[2rem] py-4">
+      {/* Subtle Giant Alpona Mandalas in Upper Corners */}
+      <AlponaMandalaCorner className="hidden md:block absolute -top-6 -left-6 w-72 h-72" />
+      <AlponaMandalaCorner className="hidden md:block absolute -top-6 -right-6 w-72 h-72 scale-x-[-1]" />
+
+      {/* Centered Editorial Title Pill (Matches Reference Gallery) */}
+      <div className="relative z-10 text-center space-y-3 pt-2">
+        <p className="font-bn text-xs text-[#8C6B2E] tracking-wide">আমাদের সকল টেমপ্লেট</p>
+        <div className="inline-flex items-center gap-3 rounded-full border border-[#D8BE86] bg-[#FFFDF8]/90 px-8 py-2.5 shadow-subtle">
+          <span className="h-2 w-2 rounded-full bg-[#C5A059]" />
+          <h1 className="font-bn-serif text-3xl sm:text-4xl font-semibold text-[#3C221B]">
+            আমাদের ডিজিটাল নিমন্ত্রণ
           </h1>
-          <p className="text-sm text-stone-muted mt-1.5 max-w-xl">
-            Every design is completely customizable in Bengali, English, or Bilingual mode. Selecting
-            a template always creates a fresh draft without modifying the original.
-          </p>
+          <span className="h-2 w-2 rounded-full bg-[#C5A059]" />
         </div>
+        <p className="text-xs sm:text-sm text-stone-muted max-w-lg mx-auto">
+          Interactive 3D papercut &amp; Three.js storybook digital invitations in Bengali &amp;
+          English. Tap any card&apos;s preview to experience the full animated diorama.
+        </p>
+      </div>
+
+      {/* Category Pills (Deep Burgundy Active State) */}
+      <div className="relative z-10 flex flex-wrap items-center justify-center gap-2">
+        {CATEGORY_PILLS.map((cat) => {
+          const active = category === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setCategory(cat.id)}
+              className={`rounded-full px-4 py-1.5 font-bn text-xs font-medium transition-all border ${
+                active
+                  ? 'bg-[#4E191B] text-[#FFFDF8] border-[#4E191B] shadow-subtle'
+                  : 'bg-[#FFFDF8] text-[#4E3B30] border-[#E2D6C0] hover:border-[#C5A059]'
+              }`}
+            >
+              {cat.labelBn}
+            </button>
+          );
+        })}
         {authenticatedView && (
-          <Button
-            variant={favoritesOnly ? 'gold' : 'outline'}
-            size="sm"
+          <button
+            type="button"
             onClick={() => setFavoritesOnly((v) => !v)}
+            className={`inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-medium border transition-colors ${
+              favoritesOnly
+                ? 'bg-[#C5A059] text-cream border-[#C5A059]'
+                : 'bg-[#FFFDF8] text-[#4E3B30] border-[#E2D6C0]'
+            }`}
           >
-            <Heart className={`h-4 w-4 ${favoritesOnly ? 'fill-current' : ''}`} />
-            Favorites Only
-          </Button>
+            <Heart className={`h-3.5 w-3.5 ${favoritesOnly ? 'fill-current' : ''}`} />
+            Favorites
+          </button>
         )}
       </div>
 
-      {/* Filters */}
-      <div className="rounded-editorial border border-sand bg-cream p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="h-4 w-4 text-stone-light absolute left-4 top-1/2 -translate-y-1/2" />
-            <Input
-              placeholder="Search by style, occasion, Bengali or English name..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-          <select
-            value={language}
-            onChange={(e) => setLanguage(e.target.value as 'all' | LanguageMode)}
-            className="h-11 rounded-xl border border-sand-dark bg-cream px-4 text-sm text-charcoal focus-visible:outline-none focus-visible:border-gold"
-            aria-label="Filter by language"
-          >
-            <option value="all">All Languages</option>
-            <option value="bilingual">Bilingual (BN + EN)</option>
-            <option value="bn">Bengali (বাংলা)</option>
-            <option value="en">English</option>
-          </select>
+      {/* Search & Language Filter Bar */}
+      <div className="relative z-10 mx-auto max-w-2xl flex flex-col sm:flex-row gap-2.5">
+        <div className="relative flex-1">
+          <Search className="h-4 w-4 text-stone-light absolute left-4 top-1/2 -translate-y-1/2" />
+          <Input
+            placeholder="টেমপ্লেট খুঁজুন (e.g. কাগজের ঘর, Royal, Holud)..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-10 h-10 bg-[#FFFDF8]"
+          />
         </div>
-
-        <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategory(cat)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors border ${
-                category === cat
-                  ? 'bg-charcoal text-cream border-charcoal'
-                  : 'bg-ivory text-stone-muted border-sand hover:border-gold hover:text-charcoal'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+        <select
+          value={language}
+          onChange={(e) => setLanguage(e.target.value as 'all' | LanguageMode)}
+          className="h-10 rounded-xl border border-sand-dark bg-[#FFFDF8] px-3 text-xs text-charcoal"
+          aria-label="Filter by language"
+        >
+          <option value="all">All Languages</option>
+          <option value="bilingual">Bilingual (BN + EN)</option>
+          <option value="bn">বাংলা</option>
+          <option value="en">English</option>
+        </select>
       </div>
 
-      {/* Grid */}
-      {isLoading ? (
-        <LoadingState label="Loading template collection..." />
-      ) : error ? (
-        <ErrorState
-          message={
-            error instanceof ApiError
-              ? error.message
-              : 'Could not reach the template library API. Ensure backend and database are running.'
-          }
-          onRetry={() => refetch()}
-        />
-      ) : templates.length === 0 ? (
-        <EmptyState
-          title="No matching templates"
-          description="Try clearing your search or choosing another occasion category."
-          actionLabel="Reset Filters"
-          onAction={() => {
-            setCategory('All');
-            setSearch('');
-            setLanguage('all');
-            setFavoritesOnly(false);
-          }}
-        />
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {templates.map((tpl) => (
-            <div
-              key={tpl.id}
-              className="group rounded-editorial border border-sand bg-cream p-3.5 shadow-card flex flex-col transition-all hover:border-gold hover:shadow-editorial"
-            >
-              {/* Visual Stationery Card Preview */}
-              <div
-                onClick={() => setPreviewTemplate(tpl)}
-                className="relative cursor-pointer aspect-[4/5] rounded-xl border p-6 flex flex-col items-center justify-center text-center overflow-hidden"
-                style={{
-                  backgroundColor: tpl.thumbnailStyle.background,
-                  borderColor: `${tpl.thumbnailStyle.accent}55`,
-                  color: tpl.thumbnailStyle.text,
-                }}
+      {/* Grid of Dual-Phone Illustrated Cards */}
+      <div className="relative z-10">
+        {isLoading ? (
+          <LoadingState label="Loading 3D storybook templates..." />
+        ) : error ? (
+          <ErrorState
+            message={
+              error instanceof ApiError
+                ? error.message
+                : 'Could not load template library. Ensure the API server is running.'
+            }
+            onRetry={() => refetch()}
+          />
+        ) : templates.length === 0 ? (
+          <EmptyState
+            title="No matching templates"
+            description="Try clearing your search or choosing another occasion category."
+            actionLabel="Show All Templates"
+            onAction={() => {
+              setCategory('All');
+              setSearch('');
+              setLanguage('all');
+              setFavoritesOnly(false);
+            }}
+          />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {templates.map((tpl) => (
+              <DualPhoneTemplateCard
+                key={tpl.id}
+                template={tpl}
+                isAuthenticated={isAuthenticated}
+                onPreview={() => setPreviewTemplate(tpl)}
+                onDetails={() => setDetailsTemplate(tpl)}
+                onUse={() => handleUseTemplate(tpl)}
+                onToggleFavorite={() => toggleFavorite.mutate(tpl.id)}
+                creating={createDraft.isPending && createDraft.variables?.id === tpl.id}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Full Tall 3D Storybook Preview Modal */}
+      {previewTemplate && previewTheme && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/70 backdrop-blur-sm p-3 sm:p-5"
+          onClick={() => setPreviewTemplate(null)}
+        >
+          <div
+            className="w-full max-w-[420px] max-h-[94vh] rounded-[1.5rem] border border-[#E5D8C1] bg-[#FAF5E9] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="shrink-0 flex items-center justify-between px-4 py-2.5 border-b border-[#EDE3D0] bg-[#FAF5E9]">
+              <div className="min-w-0">
+                <p className="font-bn-serif text-base font-semibold text-[#3C221B] truncate">
+                  {previewTheme.headerTitleBn}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewTemplate(null)}
+                className="h-8 w-8 rounded-full border border-[#DFD2BA] bg-[#FFFDF8] flex items-center justify-center text-[#5A4638] hover:bg-[#EFE6D6]"
+                aria-label="Close preview"
               >
-                <Badge
-                  className="absolute top-3 left-3 text-[10px] py-0.5 px-2.5"
-                  style={{
-                    backgroundColor: `${tpl.thumbnailStyle.surface}`,
-                    color: tpl.thumbnailStyle.accent,
-                    borderColor: `${tpl.thumbnailStyle.accent}45`,
-                  }}
-                >
-                  {tpl.category}
-                </Badge>
-
-                {isAuthenticated && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleFavorite.mutate(tpl.id);
-                    }}
-                    className="absolute top-3 right-3 h-8 w-8 rounded-full flex items-center justify-center backdrop-blur border transition-transform hover:scale-110"
-                    style={{
-                      backgroundColor: 'rgba(255,255,255,0.75)',
-                      borderColor: `${tpl.thumbnailStyle.accent}40`,
-                      color: tpl.isFavorite ? '#9E3E3E' : '#6B6359',
-                    }}
-                    aria-label="Toggle favorite"
-                  >
-                    <Heart className={`h-4 w-4 ${tpl.isFavorite ? 'fill-current' : ''}`} />
-                  </button>
-                )}
-
-                <InvitationMotif
-                  motif={tpl.thumbnailStyle.motif}
-                  color={tpl.thumbnailStyle.accent}
-                  className="w-28 h-9 mb-4"
-                />
-                <p
-                  className="text-[10px] uppercase tracking-[0.24em] mb-2 opacity-85"
-                  style={{ color: tpl.thumbnailStyle.accent }}
-                >
-                  {tpl.defaultContent.en.eyebrow}
-                </p>
-                <h3 className="font-display text-3xl font-medium leading-tight">
-                  {tpl.defaultContent.en.coupleNames}
-                </h3>
-                <p className="font-bn-serif text-lg mt-1.5 opacity-90">
-                  {tpl.defaultContent.bn.coupleNames}
-                </p>
-                <div
-                  className="w-12 h-px my-4 opacity-70"
-                  style={{ backgroundColor: tpl.thumbnailStyle.accent }}
-                />
-                <p className="text-[11px] opacity-75">{tpl.defaultContent.en.dateLabel}</p>
-
-                <div className="absolute inset-0 bg-charcoal/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setPreviewTemplate(tpl);
-                    }}
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                    Preview
-                  </Button>
-                </div>
-              </div>
-
-              {/* Meta & Actions */}
-              <div className="pt-4 px-1 flex-1 flex flex-col justify-between gap-4">
-                <div>
-                  <h4 className="font-display text-2xl font-medium text-charcoal leading-tight">
-                    {tpl.name}
-                  </h4>
-                  <p className="font-bn text-xs text-gold-deep mt-0.5">{tpl.nameBn}</p>
-                  <p className="text-xs text-stone-muted mt-2 line-clamp-2">{tpl.description}</p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="flex-1"
-                    onClick={() => setPreviewTemplate(tpl)}
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                    Preview
-                  </Button>
-                  <Button
-                    variant="gold"
-                    size="sm"
-                    className="flex-1"
-                    disabled={createDraft.isPending}
-                    onClick={() => handleUseTemplate(tpl)}
-                  >
-                    {createDraft.isPending && createDraft.variables?.id === tpl.id ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Sparkles className="h-3.5 w-3.5" />
-                    )}
-                    Use Design
-                  </Button>
-                </div>
-              </div>
+                <X className="h-4 w-4" />
+              </button>
             </div>
-          ))}
+
+            {/* Scrollable 6-Scene 3D Storybook */}
+            <div className="flex-1 overflow-y-auto">
+              <StorybookInvitation
+                title={previewTemplate.name}
+                content={previewTemplate.defaultContent}
+                design={previewTemplate.defaultDesign}
+                languageMode="bilingual"
+                eventDate="2026-12-18"
+                eventTime="18:30"
+                theme={previewTheme}
+                isPreviewMode
+                embedded
+              />
+            </div>
+
+            {/* Fixed Bottom Golden CTA */}
+            <div className="shrink-0 p-3 border-t border-[#EDE3D0] bg-[#FAF5E9]">
+              <Button
+                variant="gold"
+                className="w-full h-11 rounded-full bg-gradient-to-r from-[#D8B454] via-[#CFA94B] to-[#C59D3E] text-[#2F2010] font-semibold"
+                disabled={createDraft.isPending}
+                onClick={() => handleUseTemplate(previewTemplate)}
+              >
+                {createDraft.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="h-4 w-4" />
+                )}
+                <span className="font-bn">এই ডিজাইন দিয়ে তৈরি করুন</span>
+              </Button>
+            </div>
+          </div>
         </div>
       )}
 
-      {/* Template Preview Modal */}
-      <Dialog open={Boolean(previewTemplate)} onOpenChange={(open) => !open && setPreviewTemplate(null)}>
-        <DialogContent className="max-w-4xl">
-          {previewTemplate && (
+      {/* Details Info Modal */}
+      <Dialog
+        open={Boolean(detailsTemplate)}
+        onOpenChange={(open) => !open && setDetailsTemplate(null)}
+      >
+        <DialogContent className="max-w-md">
+          {detailsTemplate && (
             <>
               <DialogHeader>
-                <DialogTitle>{previewTemplate.name}</DialogTitle>
-                <DialogDescription className="font-bn">
-                  {previewTemplate.nameBn} · {previewTemplate.category}
-                </DialogDescription>
+                <DialogTitle className="font-bn-serif">
+                  {getStorybookTheme(detailsTemplate.slug, detailsTemplate.category).headerTitleBn} ·{' '}
+                  {detailsTemplate.name}
+                </DialogTitle>
+                <DialogDescription>{detailsTemplate.category}</DialogDescription>
               </DialogHeader>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 py-2 border-y border-sand">
-                <div className="flex items-center gap-1.5 bg-beige p-1 rounded-full">
-                  {(['bilingual', 'bn', 'en'] as LanguageMode[]).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => setPreviewLang(mode)}
-                      className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                        previewLang === mode
-                          ? 'bg-cream text-charcoal shadow-subtle'
-                          : 'text-stone-muted hover:text-charcoal'
-                      }`}
-                    >
-                      {mode === 'bilingual' ? 'Bilingual' : mode === 'bn' ? 'বাংলা' : 'English'}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1 bg-beige p-1 rounded-full">
-                    <button
-                      type="button"
-                      onClick={() => setPreviewDevice('desktop')}
-                      className={`rounded-full p-1.5 ${
-                        previewDevice === 'desktop' ? 'bg-cream text-charcoal shadow-subtle' : 'text-stone-muted'
-                      }`}
-                      aria-label="Desktop preview"
-                    >
-                      <Monitor className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPreviewDevice('mobile')}
-                      className={`rounded-full p-1.5 ${
-                        previewDevice === 'mobile' ? 'bg-cream text-charcoal shadow-subtle' : 'text-stone-muted'
-                      }`}
-                      aria-label="Mobile preview"
-                    >
-                      <Smartphone className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  <Button
-                    variant="gold"
-                    size="sm"
-                    disabled={createDraft.isPending}
-                    onClick={() => handleUseTemplate(previewTemplate)}
-                  >
-                    {createDraft.isPending ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Sparkles className="h-3.5 w-3.5" />
-                    )}
-                    Use This Template
-                  </Button>
-                </div>
+              <div className="space-y-3 text-sm text-stone-muted">
+                <p>{detailsTemplate.description}</p>
+                <p className="font-bn text-charcoal/90">{detailsTemplate.descriptionBn}</p>
+                <ul className="list-disc pl-5 text-xs space-y-1 text-charcoal/80">
+                  <li>Interactive 3D papercut envelope opening with wax seal &amp; twine tag</li>
+                  <li>Three.js live atmospheric particles &amp; floating lanterns</li>
+                  <li>6-scene illustrated scroll with schedule, hanging-tag RSVP &amp; postbox wishes</li>
+                  <li>Full Bengali, English &amp; Bilingual live editor with music &amp; gallery</li>
+                </ul>
               </div>
-
-              <div className="bg-beige/60 rounded-2xl p-4 sm:p-6 flex justify-center overflow-y-auto max-h-[60vh]">
-                <div className={previewDevice === 'mobile' ? 'w-full max-w-[375px]' : 'w-full'}>
-                  <InvitationRenderer
-                    content={previewTemplate.defaultContent}
-                    design={previewTemplate.defaultDesign}
-                    languageMode={previewLang}
-                  />
-                </div>
+              <div className="flex gap-2 pt-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    const tpl = detailsTemplate;
+                    setDetailsTemplate(null);
+                    setPreviewTemplate(tpl);
+                  }}
+                >
+                  <Eye className="h-4 w-4" /> Preview 3D
+                </Button>
+                <Button
+                  variant="gold"
+                  className="flex-1"
+                  onClick={() => {
+                    const tpl = detailsTemplate;
+                    setDetailsTemplate(null);
+                    handleUseTemplate(tpl);
+                  }}
+                >
+                  <Sparkles className="h-4 w-4" /> Use Design
+                </Button>
               </div>
             </>
           )}
