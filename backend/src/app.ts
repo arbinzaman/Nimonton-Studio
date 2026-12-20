@@ -12,6 +12,8 @@ import { sendSuccess } from './utils/response.js';
 import { checkDatabaseHealth } from './database/index.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { settingsRouter } from './modules/settings/settings.routes.js';
+import { templatesRouter } from './modules/templates/templates.routes.js';
+import { invitationsRouter } from './modules/invitations/invitations.routes.js';
 
 export function createApp() {
   const app = express();
@@ -56,6 +58,8 @@ export function createApp() {
   app.use('/api/v1', apiGeneralRateLimiter);
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/settings', settingsRouter);
+  app.use('/api/v1/templates', templatesRouter);
+  app.use('/api/v1/invitations', invitationsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
