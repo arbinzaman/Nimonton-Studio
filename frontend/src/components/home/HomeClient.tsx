@@ -19,8 +19,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { apiRequest } from '@/lib/apiClient';
-import { PapercutEnvelope3D } from '@/components/invitation-3d/PapercutEnvelope3D';
+import { KagojerGhorDiorama } from '@/components/diorama/KagojerGhorDiorama';
 import { getStorybookTheme } from '@/features/templates/storybookThemes';
+import { FALLBACK_TEMPLATES } from '@/features/templates/fallbackTemplates';
 import type { TemplateItem } from '@/types';
 
 const CATEGORIES = [
@@ -233,7 +234,7 @@ export function HomeClient() {
               </div>
             </motion.div>
 
-            {/* 3D Layered Papercut Garden Diorama Envelope */}
+            {/* Live Interactive 10-Scene Living Papercut Garden Diorama */}
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
@@ -243,24 +244,16 @@ export function HomeClient() {
               <div className="relative w-full max-w-[400px]">
                 <div className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-[#EBC5AE]/45 via-[#A3B8A0]/25 to-transparent blur-3xl" />
                 <div className="relative z-10">
-                  <PapercutEnvelope3D
-                    coupleNamesEn="Arbin & Sumaiya"
-                    coupleNamesBn="আরবিন ও সুমাইয়া"
-                    eyebrowEn="Together with their families"
-                    eyebrowBn="শুভ বিবাহের সাদর আমন্ত্রণ"
-                    eventTitleEn="Shubho Bibaho · Wedding"
-                    eventTitleBn="শুভ বিবাহ অনুষ্ঠান"
-                    dateLabelEn="18 DECEMBER 2026"
-                    dateLabelBn="১৮ ডিসেম্বর ২০২৬"
-                    venueEn="The Ivory Pavilion, Gulshan, Dhaka"
-                    venueBn="দ্য আইভরি প্যাভিলিয়ন, গুলশান, ঢাকা"
-                    messageEn="Request the honour of your gracious presence to celebrate an evening of warmth, music, and blessings."
-                    messageBn="আমাদের জীবনের এই আনন্দঘন মুহূর্তে আপনার সাদর উপস্থিতি ও দোয়া একান্ত কাম্য।"
-                    headerTitleBn="কাগজের ঘর"
-                    headerTitleEn="Kagojer Ghor"
-                    defaultLanguage="bn"
-                    mode="showcase"
-                    ctaHref="/dashboard/templates"
+                  <KagojerGhorDiorama
+                    title={FALLBACK_TEMPLATES[0].name}
+                    content={FALLBACK_TEMPLATES[0].defaultContent}
+                    design={FALLBACK_TEMPLATES[0].defaultDesign}
+                    languageMode="bilingual"
+                    eventDate="2026-12-18"
+                    eventTime="18:30"
+                    theme={getStorybookTheme('luxury-floral-wedding', 'Wedding')}
+                    isPreviewMode
+                    embedded
                   />
                 </div>
               </div>

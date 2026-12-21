@@ -66,7 +66,8 @@
   background: #c5a059;
 }
 
-.font-bn {
+.font-bn,
+.font-bengali {
   font-family: var(--font-noto-bengali), var(--font-hind-siliguri), sans-serif;
 }
 

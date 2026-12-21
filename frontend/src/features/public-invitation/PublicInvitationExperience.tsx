@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { StorybookInvitation } from '@/components/invitation-3d/StorybookInvitation';
+import { AnimatedInvitationExperience } from '@/components/diorama/AnimatedInvitationExperience';
 import { FloatingMusicPlayer } from '@/features/music/FloatingMusicPlayer';
 import { getStorybookTheme } from '@/features/templates/storybookThemes';
 import { apiRequest } from '@/lib/apiClient';
@@ -24,7 +24,7 @@ export function PublicInvitationExperience({ invitation }: { invitation: Invitat
 
   return (
     <div className="min-h-screen bg-[#ECE3D4] py-0 sm:py-8 px-0 sm:px-4">
-      <StorybookInvitation
+      <AnimatedInvitationExperience
         slug={invitation.slug}
         title={invitation.title}
         content={invitation.content}

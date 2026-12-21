@@ -31,7 +31,7 @@ import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { InvitationRenderer } from '@/features/templates/InvitationRenderer';
-import { StorybookInvitation } from '@/components/invitation-3d/StorybookInvitation';
+import { AnimatedInvitationExperience } from '@/components/diorama/AnimatedInvitationExperience';
 import { getStorybookTheme } from '@/features/templates/storybookThemes';
 import { ContentPanel } from './ContentPanel';
 import { DesignPanel } from './DesignPanel';
@@ -569,7 +569,7 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
               }`}
             >
               {previewStyle === 'storybook' ? (
-                <StorybookInvitation
+                <AnimatedInvitationExperience
                   title={draft.title}
                   content={draft.content}
                   design={draft.design}

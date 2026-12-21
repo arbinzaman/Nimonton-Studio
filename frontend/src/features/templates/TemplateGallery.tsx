@@ -25,8 +25,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { StorybookInvitation } from '@/components/invitation-3d/StorybookInvitation';
+import { AnimatedInvitationExperience } from '@/components/diorama/AnimatedInvitationExperience';
 import { getStorybookTheme } from './storybookThemes';
+import { FALLBACK_TEMPLATES } from './fallbackTemplates';
 import type { LanguageMode, TemplateItem } from '@/types';
 
 const CATEGORY_PILLS = [
@@ -136,16 +137,22 @@ export function DualPhoneTemplateCard({
             alt={`${template.name} cover`}
             className="h-full w-full object-cover"
           />
-          {/* Subtle mini cream envelope silhouette over garden/floral covers */}
+          {/* Mini 3D envelope with slate ribbon, wax seal & hanging twine tag over garden/floral covers */}
           {theme.slug !== 'minimalist-wedding' &&
             theme.slug !== 'corporate-invitation' &&
             theme.slug !== 'academic-honours-graduation' &&
             theme.slug !== 'traditional-bengali-wedding' &&
             theme.slug !== 'dark-elegant-wedding' && (
-              <div className="absolute inset-0 flex items-center justify-center px-2.5 pointer-events-none">
-                <div className="relative w-full aspect-[1.45/1] rounded-[3px] bg-[#F6F0E2] border border-[#DFD2B6] shadow-md flex items-center justify-center">
-                  <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[3px] bg-[#7F91A8]/85" />
-                  <div className="relative z-10 h-4 w-4 rounded-full bg-[#812A2F] border border-[#C66B70]/60 shadow-sm" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center px-2.5 pointer-events-none">
+                <div className="relative w-full aspect-[1.45/1] rounded-[3px] bg-[#F6EFE2] border border-[#DFD2B6] shadow-md flex items-center justify-center">
+                  <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[3.5px] bg-[#7B8FA6]" />
+                  <div className="relative z-10 h-4 w-4 rounded-full bg-[#7E292E] border border-[#C66B70]/60 shadow-sm flex items-center justify-center">
+                    <span className="text-[4.5px] text-[#FCEFD9] font-bold">আ</span>
+                  </div>
+                </div>
+                <div className="w-[1px] h-2 bg-[#9B7E58]" />
+                <div className="px-1.5 py-0.5 bg-[#FAF4E8] border border-[#D4BF99] text-[5.5px] font-bn text-[#4E2F1E] shadow-sm">
+                  খুলতে স্পর্শ করুন
                 </div>
               </div>
             )}
@@ -261,10 +268,32 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
     return str ? `?${str}` : '';
   }, [category, search, language, favoritesOnly]);
 
-  const { data: templates = [], isLoading, error, refetch } = useQuery({
+  const { data: fetchedTemplates, isLoading, error, refetch } = useQuery({
     queryKey: ['templates', queryString],
     queryFn: () => apiRequest<TemplateItem[]>(`/templates${queryString}`, { skipAuthCsrf: true }),
+    retry: 1,
   });
+
+  // Gracefully use built-in catalog when remote Express API isn't configured yet (e.g. static preview on Vercel)
+  const templates = React.useMemo(() => {
+    if (fetchedTemplates && fetchedTemplates.length > 0) return fetchedTemplates;
+    if (!error && isLoading) return [];
+    const q = search.trim().toLowerCase();
+    return FALLBACK_TEMPLATES.filter((t) => {
+      if (category && category !== 'All' && t.category !== category) return false;
+      if (language !== 'all' && !t.supportedLanguages.includes(language)) return false;
+      if (favoritesOnly && !t.isFavorite) return false;
+      if (
+        q &&
+        !`${t.name} ${t.nameBn} ${t.category} ${t.description} ${t.descriptionBn}`
+          .toLowerCase()
+          .includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [fetchedTemplates, error, isLoading, category, search, language, favoritesOnly]);
 
   React.useEffect(() => {
     const previewSlug = searchParams.get('preview');
@@ -408,8 +437,8 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
       {/* Grid of Dual-Phone Illustrated Cards */}
       <div className="relative z-10">
         {isLoading ? (
-          <LoadingState label="Loading 3D storybook templates..." />
-        ) : error ? (
+          <LoadingState label="Loading 3D animated templates..." />
+        ) : error && templates.length === 0 ? (
           <ErrorState
             message={
               error instanceof ApiError
@@ -475,9 +504,9 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
               </button>
             </div>
 
-            {/* Scrollable 6-Scene 3D Storybook */}
-            <div className="flex-1 overflow-y-auto">
-              <StorybookInvitation
+            {/* Full Living Multi-Layer Animated Diorama */}
+            <div className="flex-1 overflow-hidden p-2 bg-[#EFE5D5] flex items-center justify-center">
+              <AnimatedInvitationExperience
                 title={previewTemplate.name}
                 content={previewTemplate.defaultContent}
                 design={previewTemplate.defaultDesign}

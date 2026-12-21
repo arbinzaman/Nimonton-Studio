@@ -1,7 +1,15 @@
 import type { ParticleMode } from '@/components/invitation-3d/ThreeAtmosphere';
 
+export type DioramaEngineType =
+  | 'papercut-garden'
+  | 'vintage-diary'
+  | 'bengali-watercolor'
+  | 'blush-floral'
+  | 'festive-celebration';
+
 export interface StorybookThemeConfig {
   slug: string;
+  engine: DioramaEngineType;
   headerTitleBn: string;
   headerTitleEn: string;
   cardTint: string;
@@ -37,6 +45,7 @@ const BASE = {
 
 const DEFAULT_STORYBOOK: StorybookThemeConfig = {
   slug: 'luxury-floral-wedding',
+  engine: 'papercut-garden',
   headerTitleBn: 'কাগজের ঘর',
   headerTitleEn: 'Kagojer Ghor',
   cardTint: '#EAE4DA',
@@ -62,6 +71,7 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'traditional-bengali-wedding': {
     ...DEFAULT_STORYBOOK,
     slug: 'traditional-bengali-wedding',
+    engine: 'bengali-watercolor',
     headerTitleBn: 'আঁচলের সুতো',
     headerTitleEn: 'Aacholer Shuto',
     cardTint: '#F2E5D2',
@@ -75,6 +85,7 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'minimalist-wedding': {
     ...DEFAULT_STORYBOOK,
     slug: 'minimalist-wedding',
+    engine: 'vintage-diary',
     headerTitleBn: 'আমাদের খাতা',
     headerTitleEn: 'Amader Khata',
     cardTint: '#EBE3D7',
@@ -88,6 +99,7 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'royal-gold-wedding': {
     ...DEFAULT_STORYBOOK,
     slug: 'royal-gold-wedding',
+    engine: 'papercut-garden',
     headerTitleBn: 'স্বর্ণালি প্রহর',
     headerTitleEn: 'Shonali Prohor',
     cardTint: '#EFE6D5',
@@ -101,6 +113,7 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'romantic-modern-wedding': {
     ...DEFAULT_STORYBOOK,
     slug: 'romantic-modern-wedding',
+    engine: 'blush-floral',
     headerTitleBn: 'ফুলের খাম',
     headerTitleEn: 'Fuler Kham',
     cardTint: '#EFE1E0',
@@ -114,6 +127,7 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'dark-elegant-wedding': {
     ...DEFAULT_STORYBOOK,
     slug: 'dark-elegant-wedding',
+    engine: 'festive-celebration',
     headerTitleBn: 'জ্যোৎস্নার রাত',
     headerTitleEn: 'Jotsnar Raat',
     cardTint: '#DDE3EC',
@@ -127,6 +141,7 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'holud-invitation': {
     ...DEFAULT_STORYBOOK,
     slug: 'holud-invitation',
+    engine: 'festive-celebration',
     headerTitleBn: 'গাঁদা ফুলের ছোঁয়া',
     headerTitleEn: 'Ganda Fuler Chhoa',
     cardTint: '#F6ECD3',
@@ -141,6 +156,7 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'grand-reception-soiree': {
     ...DEFAULT_STORYBOOK,
     slug: 'grand-reception-soiree',
+    engine: 'blush-floral',
     headerTitleBn: 'বৌভাতের আসর',
     headerTitleEn: 'Boubhat Soirée',
     cardTint: '#EFE3E6',
@@ -154,6 +170,7 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'engagement-invitation': {
     ...DEFAULT_STORYBOOK,
     slug: 'engagement-invitation',
+    engine: 'papercut-garden',
     headerTitleBn: 'দুই হৃদয়ের গল্প',
     headerTitleEn: 'Dui Hridoyer Golpo',
     cardTint: '#EFE7DC',
@@ -167,6 +184,7 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'elegant-anniversary': {
     ...DEFAULT_STORYBOOK,
     slug: 'elegant-anniversary',
+    engine: 'blush-floral',
     headerTitleBn: 'চিরন্তন ভালোবাসা',
     headerTitleEn: 'Chironton Bhalobasha',
     cardTint: '#E0E8E3',
@@ -180,6 +198,7 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'birthday-celebration': {
     ...DEFAULT_STORYBOOK,
     slug: 'birthday-celebration',
+    engine: 'festive-celebration',
     headerTitleBn: 'আনন্দের দিন',
     headerTitleEn: 'Anonder Din',
     cardTint: '#F4E8DE',
@@ -206,6 +225,7 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'academic-honours-graduation': {
     ...DEFAULT_STORYBOOK,
     slug: 'academic-honours-graduation',
+    engine: 'vintage-diary',
     headerTitleBn: 'সাফল্যের গল্প',
     headerTitleEn: 'Shafollyer Golpo',
     cardTint: '#DEE3EC',
@@ -219,6 +239,7 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'corporate-invitation': {
     ...DEFAULT_STORYBOOK,
     slug: 'corporate-invitation',
+    engine: 'vintage-diary',
     headerTitleBn: 'মর্যাদার আমন্ত্রণ',
     headerTitleEn: 'Executive Gala',
     cardTint: '#E3E5E8',
