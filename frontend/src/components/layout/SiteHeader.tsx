@@ -63,12 +63,12 @@ export function SiteHeader() {
             <>
               <Link href="/login">
                 <Button variant="ghost" size="sm">
-                  Owner Sign In
+                  Sign In
                 </Button>
               </Link>
-              <Link href="/templates">
-                <Button variant="primary" size="sm">
-                  Explore Designs
+              <Link href="/login?mode=register">
+                <Button variant="gold" size="sm">
+                  Get Started
                 </Button>
               </Link>
             </>
@@ -98,9 +98,9 @@ export function SiteHeader() {
             </Link>
           ))}
           <div className="pt-3 flex flex-col gap-2 border-t border-sand">
-            <Link href={isAuthenticated ? '/dashboard' : '/login'} onClick={() => setOpen(false)}>
+            <Link href={isAuthenticated ? '/dashboard' : '/login?mode=register'} onClick={() => setOpen(false)}>
               <Button variant="gold" className="w-full">
-                {isAuthenticated ? 'Open Studio Dashboard' : 'Owner Sign In'}
+                {isAuthenticated ? 'Open Studio Dashboard' : 'Get Started (৳600 / Card)'}
               </Button>
             </Link>
           </div>

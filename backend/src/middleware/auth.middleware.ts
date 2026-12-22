@@ -22,6 +22,8 @@ export const requireOwner = asyncHandler(
         ownerId: owner.id,
         email: owner.email,
         name: owner.name,
+        phone: owner.phone,
+        role: owner.role,
       })
       .from(ownerSessions)
       .innerJoin(owner, eq(ownerSessions.ownerId, owner.id))
@@ -44,8 +46,17 @@ export const requireOwner = asyncHandler(
       id: match.ownerId,
       email: match.email,
       name: match.name,
+      phone: match.phone,
+      role: match.role || 'user',
     };
 
     next();
   }
 );
+
+export const requireAdmin = (req: Request, _res: Response, next: NextFunction) => {
+  if (!req.owner || req.owner.role !== 'admin') {
+    return next(Errors.forbidden('Admin privileges are required for this action.'));
+  }
+  return next();
+};

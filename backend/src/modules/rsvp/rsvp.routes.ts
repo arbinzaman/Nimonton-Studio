@@ -22,22 +22,41 @@ rsvpRouter.get(
     const attendance = String(req.query.attendance || '').trim();
     const invitationId = String(req.query.invitationId || '').trim();
 
-    let rows = await db
-      .select({
-        id: rsvpResponses.id,
-        invitationId: rsvpResponses.invitationId,
-        invitationTitle: invitations.title,
-        invitationSlug: invitations.slug,
-        guestName: rsvpResponses.guestName,
-        phone: rsvpResponses.phone,
-        attendance: rsvpResponses.attendance,
-        guestCount: rsvpResponses.guestCount,
-        message: rsvpResponses.message,
-        createdAt: rsvpResponses.createdAt,
-      })
-      .from(rsvpResponses)
-      .innerJoin(invitations, eq(rsvpResponses.invitationId, invitations.id))
-      .orderBy(desc(rsvpResponses.createdAt));
+    const isAdmin = req.owner!.role === 'admin';
+    let rows = isAdmin
+      ? await db
+          .select({
+            id: rsvpResponses.id,
+            invitationId: rsvpResponses.invitationId,
+            invitationTitle: invitations.title,
+            invitationSlug: invitations.slug,
+            guestName: rsvpResponses.guestName,
+            phone: rsvpResponses.phone,
+            attendance: rsvpResponses.attendance,
+            guestCount: rsvpResponses.guestCount,
+            message: rsvpResponses.message,
+            createdAt: rsvpResponses.createdAt,
+          })
+          .from(rsvpResponses)
+          .innerJoin(invitations, eq(rsvpResponses.invitationId, invitations.id))
+          .orderBy(desc(rsvpResponses.createdAt))
+      : await db
+          .select({
+            id: rsvpResponses.id,
+            invitationId: rsvpResponses.invitationId,
+            invitationTitle: invitations.title,
+            invitationSlug: invitations.slug,
+            guestName: rsvpResponses.guestName,
+            phone: rsvpResponses.phone,
+            attendance: rsvpResponses.attendance,
+            guestCount: rsvpResponses.guestCount,
+            message: rsvpResponses.message,
+            createdAt: rsvpResponses.createdAt,
+          })
+          .from(rsvpResponses)
+          .innerJoin(invitations, eq(rsvpResponses.invitationId, invitations.id))
+          .where(eq(invitations.ownerId, req.owner!.id))
+          .orderBy(desc(rsvpResponses.createdAt));
 
     if (invitationId) {
       if (!isValidUuid(invitationId)) throw Errors.badRequest('Invalid invitationId');
@@ -62,21 +81,37 @@ rsvpRouter.get(
 rsvpRouter.get(
   '/rsvps/export',
   requireOwner,
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
     const db = getDb();
-    const rows = await db
-      .select({
-        invitationTitle: invitations.title,
-        guestName: rsvpResponses.guestName,
-        phone: rsvpResponses.phone,
-        attendance: rsvpResponses.attendance,
-        guestCount: rsvpResponses.guestCount,
-        message: rsvpResponses.message,
-        createdAt: rsvpResponses.createdAt,
-      })
-      .from(rsvpResponses)
-      .innerJoin(invitations, eq(rsvpResponses.invitationId, invitations.id))
-      .orderBy(desc(rsvpResponses.createdAt));
+    const isAdmin = req.owner!.role === 'admin';
+    const rows = isAdmin
+      ? await db
+          .select({
+            invitationTitle: invitations.title,
+            guestName: rsvpResponses.guestName,
+            phone: rsvpResponses.phone,
+            attendance: rsvpResponses.attendance,
+            guestCount: rsvpResponses.guestCount,
+            message: rsvpResponses.message,
+            createdAt: rsvpResponses.createdAt,
+          })
+          .from(rsvpResponses)
+          .innerJoin(invitations, eq(rsvpResponses.invitationId, invitations.id))
+          .orderBy(desc(rsvpResponses.createdAt))
+      : await db
+          .select({
+            invitationTitle: invitations.title,
+            guestName: rsvpResponses.guestName,
+            phone: rsvpResponses.phone,
+            attendance: rsvpResponses.attendance,
+            guestCount: rsvpResponses.guestCount,
+            message: rsvpResponses.message,
+            createdAt: rsvpResponses.createdAt,
+          })
+          .from(rsvpResponses)
+          .innerJoin(invitations, eq(rsvpResponses.invitationId, invitations.id))
+          .where(eq(invitations.ownerId, req.owner!.id))
+          .orderBy(desc(rsvpResponses.createdAt));
 
     const csv = toCsv(
       ['Invitation', 'Guest Name', 'Phone', 'Attendance', 'Guests', 'Message', 'Submitted At'],
@@ -106,8 +141,15 @@ rsvpRouter.get(
     if (!isValidUuid(id)) throw Errors.badRequest('Invalid invitation ID');
 
     const db = getDb();
-    const inv = await db.select({ id: invitations.id }).from(invitations).where(eq(invitations.id, id)).limit(1);
+    const inv = await db
+      .select({ id: invitations.id, ownerId: invitations.ownerId })
+      .from(invitations)
+      .where(eq(invitations.id, id))
+      .limit(1);
     if (!inv[0]) throw Errors.notFound('Invitation not found');
+    if (req.owner!.role !== 'admin' && inv[0].ownerId !== req.owner!.id) {
+      throw Errors.forbidden('You do not have access to these RSVPs.');
+    }
 
     const search = String(req.query.search || '').trim().toLowerCase();
     const attendance = String(req.query.attendance || '').trim();
@@ -150,12 +192,15 @@ rsvpRouter.get(
 
     const db = getDb();
     const invRows = await db
-      .select({ id: invitations.id, slug: invitations.slug })
+      .select({ id: invitations.id, slug: invitations.slug, ownerId: invitations.ownerId })
       .from(invitations)
       .where(eq(invitations.id, id))
       .limit(1);
     const inv = invRows[0];
     if (!inv) throw Errors.notFound('Invitation not found');
+    if (req.owner!.role !== 'admin' && inv.ownerId !== req.owner!.id) {
+      throw Errors.forbidden('You do not have access to export these RSVPs.');
+    }
 
     const rows = await db
       .select({
@@ -197,11 +242,15 @@ rsvpRouter.delete(
     if (!isValidUuid(rsvpId)) throw Errors.badRequest('Invalid RSVP ID');
     const db = getDb();
     const existing = await db
-      .select({ id: rsvpResponses.id })
+      .select({ id: rsvpResponses.id, ownerId: invitations.ownerId })
       .from(rsvpResponses)
+      .innerJoin(invitations, eq(rsvpResponses.invitationId, invitations.id))
       .where(eq(rsvpResponses.id, rsvpId))
       .limit(1);
     if (!existing[0]) throw Errors.notFound('RSVP response not found');
+    if (req.owner!.role !== 'admin' && existing[0].ownerId !== req.owner!.id) {
+      throw Errors.forbidden('You do not have permission to delete this RSVP.');
+    }
 
     await db.delete(rsvpResponses).where(eq(rsvpResponses.id, rsvpId));
     return sendSuccess(res, { deleted: true, id: rsvpId });

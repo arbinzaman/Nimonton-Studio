@@ -1,4 +1,5 @@
 import { pgTable, uuid, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import type { UserRole } from '../../types/domain.js';
 
 export const owner = pgTable(
   'owner',
@@ -6,6 +7,8 @@ export const owner = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     email: text('email').notNull(),
     name: text('name').notNull(),
+    phone: text('phone'),
+    role: text('role').$type<UserRole>().notNull().default('user'),
     passwordHash: text('password_hash').notNull(),
     lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),

@@ -3,11 +3,16 @@ export type InvitationStatus = 'draft' | 'published' | 'archived';
 export type AttendanceStatus = 'attending' | 'not_attending' | 'maybe';
 export type MediaRole = 'cover' | 'gallery' | 'decorative';
 export type MusicSource = 'library' | 'upload';
+export type UserRole = 'admin' | 'user';
+export type PaymentStatus = 'unpaid' | 'pending_verification' | 'paid';
+export type CultureTheme = 'muslim' | 'hindu' | 'christian' | 'general';
 
 export interface OwnerProfile {
   id: string;
   email: string;
   name: string;
+  phone?: string | null;
+  role: UserRole;
   lastLoginAt?: string | null;
 }
 
@@ -62,6 +67,7 @@ export interface InvitationContent {
 export interface InvitationDesign {
   layoutVariant: string;
   motif: string;
+  cultureTheme?: CultureTheme;
   envelopeStyle:
     | 'ivory'
     | 'gold'
@@ -178,10 +184,16 @@ export interface MusicTrack {
 
 export interface Invitation {
   id: string;
+  ownerId?: string | null;
   templateId?: string | null;
   slug: string;
   title: string;
   status: InvitationStatus;
+  paymentStatus?: PaymentStatus;
+  paymentAmountBdt?: number;
+  paymentRef?: string | null;
+  paymentNote?: string | null;
+  paidAt?: string | null;
   languageMode: LanguageMode;
   eventCategory: string;
   eventDate?: string | null;

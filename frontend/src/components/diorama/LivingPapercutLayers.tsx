@@ -766,7 +766,7 @@ export function SwayingWaxSealTag({
         }}
       >
         <span className="absolute top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full bg-[#B99E7E]/70 shadow-inner" />
-        <span className="block font-bengali text-[11px] font-semibold leading-snug text-[#4E2F1E]">
+        <span className="block whitespace-pre-line font-bengali text-[11px] font-semibold leading-snug text-[#4E2F1E]">
           {label}
         </span>
       </div>

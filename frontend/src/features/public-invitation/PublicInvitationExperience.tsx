@@ -23,7 +23,7 @@ export function PublicInvitationExperience({ invitation }: { invitation: Invitat
   }, [invitation.slug]);
 
   return (
-    <div className="min-h-screen bg-[#ECE3D4] py-0 sm:py-8 px-0 sm:px-4">
+    <div className="min-h-[100dvh] w-full bg-[#ECE3D4] p-0 sm:py-6 sm:px-4 flex items-center justify-center">
       <AnimatedInvitationExperience
         slug={invitation.slug}
         title={invitation.title}
@@ -35,6 +35,7 @@ export function PublicInvitationExperience({ invitation }: { invitation: Invitat
         coverImageUrl={invitation.coverImageUrl}
         media={invitation.media || []}
         theme={theme}
+        fullScreenMobile
         onAudioUnlock={() => setMusicTrigger((n) => n + 1)}
       />
 

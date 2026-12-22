@@ -38,7 +38,7 @@ export function SiteFooter() {
               <div>
                 <p className="font-display text-2xl leading-none text-charcoal">Nimonton Studio</p>
                 <p className="font-bn text-xs text-stone-muted mt-1">
-                  নিমন্ত্রণ স্টুডিও — ব্যক্তিগত ডিজিটাল আমন্ত্রণপত্র
+                  নিমন্ত্রণ স্টুডিও — ডিজিটাল আমন্ত্রণপত্র প্ল্যাটফর্ম
                 </p>
               </div>
             </div>
@@ -105,7 +105,7 @@ export function SiteFooter() {
             <ul className="space-y-2 text-sm text-stone-muted">
               <li>
                 <Link href="/login" className="hover:text-gold-deep transition-colors">
-                  Owner Sign In
+                  Sign In / Register
                 </Link>
               </li>
               <li>
@@ -138,7 +138,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 pt-6 border-t border-sand flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-muted">
-          <p>© {new Date().getFullYear()} Nimonton Studio. Private Single-Owner Edition.</p>
+          <p>© {new Date().getFullYear()} Nimonton Studio. ৳600 per invitation card · WhatsApp: 01704685098</p>
           <p className="font-bn">ভালোবাসা ও যত্নে নির্মিত · Crafted in Bengali &amp; English</p>
         </div>
       </div>

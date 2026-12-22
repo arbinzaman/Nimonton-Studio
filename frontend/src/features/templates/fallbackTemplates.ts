@@ -3,6 +3,7 @@ import type { InvitationDesign, TemplateItem } from '@/types';
 const BASE_DESIGN: InvitationDesign = {
   layoutVariant: 'classic',
   motif: 'botanical',
+  cultureTheme: 'muslim',
   envelopeStyle: 'ivory',
   palette: {
     background: '#FAF5E9',

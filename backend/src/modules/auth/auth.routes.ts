@@ -26,6 +26,16 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+const registerSchema = z.object({
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100, 'Name is too long'),
+  email: z.string().trim().email('Please provide a valid email address'),
+  phone: z.string().trim().max(30, 'Phone number is too long').optional().or(z.literal('')),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters long')
+    .max(128, 'Password is too long'),
+});
+
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required'),
   newPassword: z
@@ -36,8 +46,80 @@ const changePasswordSchema = z.object({
 
 export const authRouter = Router();
 
-// NOTE: Public registration is intentionally NOT implemented.
-// This is a single-owner personal studio configured via `npm run owner:setup`.
+// Public SaaS user registration (assigns 'user' role; per-card publishing requires ৳600 WhatsApp verification)
+authRouter.post(
+  '/register',
+  loginRateLimiter,
+  asyncHandler(async (req, res) => {
+    const body = registerSchema.parse(req.body);
+    const normalizedEmail = body.email.trim().toLowerCase();
+    const db = getDb();
+
+    const existing = await db
+      .select({ id: owner.id })
+      .from(owner)
+      .where(eq(owner.email, normalizedEmail))
+      .limit(1);
+
+    if (existing[0]) {
+      throw Errors.conflict('An account with this email already exists. Please sign in.');
+    }
+
+    const passwordHash = await hashPassword(body.password);
+    const [created] = await db
+      .insert(owner)
+      .values({
+        email: normalizedEmail,
+        name: body.name,
+        phone: body.phone ? body.phone.trim() : null,
+        role: 'user',
+        passwordHash,
+        lastLoginAt: new Date(),
+      })
+      .returning({
+        id: owner.id,
+        email: owner.email,
+        name: owner.name,
+        phone: owner.phone,
+        role: owner.role,
+        lastLoginAt: owner.lastLoginAt,
+      });
+
+    const rawToken = generateSessionToken();
+    const tokenHash = hashSessionToken(rawToken);
+    const expiresAt = new Date(Date.now() + env.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
+
+    const [session] = await db
+      .insert(ownerSessions)
+      .values({
+        ownerId: created.id,
+        tokenHash,
+        userAgent: (req.headers['user-agent'] || '').slice(0, 300),
+        ipHash: hashIp(req.ip || 'unknown'),
+        expiresAt,
+      })
+      .returning({ id: ownerSessions.id });
+
+    setSessionCookie(res, rawToken);
+    const csrfToken = deriveCsrfToken(session.id);
+
+    return sendSuccess(
+      res,
+      {
+        owner: {
+          id: created.id,
+          email: created.email,
+          name: created.name,
+          phone: created.phone,
+          role: created.role,
+          lastLoginAt: created.lastLoginAt?.toISOString() ?? new Date().toISOString(),
+        },
+        csrfToken,
+      },
+      201
+    );
+  })
+);
 
 authRouter.post(
   '/login',
@@ -96,6 +178,8 @@ authRouter.post(
         id: ownerRecord.id,
         email: ownerRecord.email,
         name: ownerRecord.name,
+        phone: ownerRecord.phone,
+        role: ownerRecord.role,
         lastLoginAt: new Date().toISOString(),
       },
       csrfToken,
@@ -130,6 +214,8 @@ authRouter.get(
         id: owner.id,
         email: owner.email,
         name: owner.name,
+        phone: owner.phone,
+        role: owner.role,
         lastLoginAt: owner.lastLoginAt,
       })
       .from(owner)

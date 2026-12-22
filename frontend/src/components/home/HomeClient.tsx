@@ -20,6 +20,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { apiRequest } from '@/lib/apiClient';
 import { KagojerGhorDiorama } from '@/components/diorama/KagojerGhorDiorama';
+import { CustomBuildBanner } from '@/components/marketing/CustomBuildBanner';
+import { CARD_PRICE_BDT, WHATSAPP_DISPLAY, buildCustomBuildWhatsAppUrl } from '@/lib/whatsapp';
 import { getStorybookTheme } from '@/features/templates/storybookThemes';
 import { FALLBACK_TEMPLATES } from '@/features/templates/fallbackTemplates';
 import type { TemplateItem } from '@/types';
@@ -475,8 +477,44 @@ export function HomeClient() {
         </div>
       </section>
 
+      {/* PRICING (৳600 per card · WhatsApp Payment) */}
+      <section className="mx-auto max-w-5xl px-5 sm:px-8 pt-20 pb-8">
+        <div className="rounded-[2rem] border border-gold/40 bg-cream p-8 sm:p-12 shadow-card text-center space-y-5">
+          <span className="inline-block rounded-full bg-gold-soft px-4 py-1 font-bn text-xs font-semibold text-gold-deep">
+            সহজ ও স্বচ্ছ মূল্য তালিকা
+          </span>
+          <h2 className="font-bn-serif text-4xl sm:text-5xl font-bold text-charcoal">
+            প্রতি ডিজিটাল নিমন্ত্রণপত্র মাত্র <span className="text-[#7E292E]">৳{CARD_PRICE_BDT} টাকা</span>
+          </h2>
+          <p className="font-bn text-sm sm:text-base text-stone-muted max-w-2xl mx-auto leading-relaxed">
+            ফ্রি অ্যাকাউন্ট খুলে আপনার পছন্দমতো ডিজাইন, বাংলা-ইংরেজি লেখা, মুসলিম/হিন্দু/খ্রিস্টান/সাধারণ সাজ,
+            ছবি ও গান দিয়ে তৈরি করুন। শুধু পাবলিশ করার সময় WhatsApp ({WHATSAPP_DISPLAY})-এ পেমেন্ট করুন।
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link href="/login?mode=register">
+              <Button variant="gold" size="lg">
+                ফ্রি অ্যাকাউন্ট খুলুন <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+            <a
+              href={buildCustomBuildWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#25D366] bg-[#25D366]/10 px-6 font-bn text-sm font-bold text-[#146E38] hover:bg-[#25D366]/20 transition-colors"
+            >
+              WhatsApp: {WHATSAPP_DISPLAY}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* CUSTOM BUILD BANNER */}
+      <div className="py-12">
+        <CustomBuildBanner />
+      </div>
+
       {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-4xl px-5 sm:px-8 py-24">
+      <section id="faq" className="mx-auto max-w-4xl px-5 sm:px-8 py-20">
         <div className="text-center mb-12">
           <p className="text-xs uppercase tracking-[0.22em] text-gold-deep mb-2">Questions</p>
           <h2 className="font-display text-4xl sm:text-5xl font-medium text-charcoal">

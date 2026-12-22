@@ -3,6 +3,7 @@ import './globals.css';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { AuthProvider } from '@/features/auth/AuthContext';
 import { ToastProvider } from '@/components/feedback/ToastProvider';
+import { FloatingWhatsAppButton } from '@/components/marketing/FloatingWhatsAppButton';
 
 export const metadata: Metadata = {
   title: {
@@ -27,7 +28,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans bg-ivory text-charcoal antialiased overflow-x-hidden">
         <QueryProvider>
           <AuthProvider>
-            <ToastProvider>{children}</ToastProvider>
+            <ToastProvider>
+              {children}
+              <FloatingWhatsAppButton />
+            </ToastProvider>
           </AuthProvider>
         </QueryProvider>
       </body>

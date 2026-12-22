@@ -39,6 +39,7 @@ export async function createTestDatabase() {
   await db.insert(owner).values({
     email: TEST_OWNER.email,
     name: TEST_OWNER.name,
+    role: 'admin',
     passwordHash,
   });
   await db.insert(appSettings).values({

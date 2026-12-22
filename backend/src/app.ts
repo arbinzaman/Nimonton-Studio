@@ -19,6 +19,7 @@ import { musicRouter } from './modules/music/music.routes.js';
 import { publicRouter } from './modules/public/public.routes.js';
 import { rsvpRouter } from './modules/rsvp/rsvp.routes.js';
 import { analyticsRouter } from './modules/analytics/analytics.routes.js';
+import { adminRouter } from './modules/admin/admin.routes.js';
 
 export function createApp() {
   const app = express();
@@ -69,6 +70,7 @@ export function createApp() {
   app.use('/api/v1/music', musicRouter);
   app.use('/api/v1/public', publicRouter);
   app.use('/api/v1/analytics', analyticsRouter);
+  app.use('/api/v1/admin', adminRouter);
   app.use('/api/v1', rsvpRouter);
 
   app.use(notFoundHandler);

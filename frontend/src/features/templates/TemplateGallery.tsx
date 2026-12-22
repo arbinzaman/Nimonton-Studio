@@ -26,6 +26,9 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { AnimatedInvitationExperience } from '@/components/diorama/AnimatedInvitationExperience';
+import { CULTURE_OPTIONS, type CultureTheme } from '@/components/diorama/cultureAssets';
+import { CustomBuildBanner } from '@/components/marketing/CustomBuildBanner';
+import { CARD_PRICE_BDT } from '@/lib/whatsapp';
 import { getStorybookTheme } from './storybookThemes';
 import { FALLBACK_TEMPLATES } from './fallbackTemplates';
 import type { LanguageMode, TemplateItem } from '@/types';
@@ -201,7 +204,7 @@ export function DualPhoneTemplateCard({
           <p className="text-[11px] text-[#6B5A49] truncate">{template.name}</p>
         </div>
         <span className="shrink-0 rounded-md border border-[#C9B37D] bg-[#E3D19B]/75 px-2.5 py-0.5 font-bn text-[10.5px] font-semibold text-[#4D3812]">
-          {theme.badgeLabelBn}
+          ৳{CARD_PRICE_BDT} · {theme.badgeLabelBn}
         </span>
       </div>
 
@@ -256,6 +259,7 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
   const [favoritesOnly, setFavoritesOnly] = React.useState(false);
 
   const [previewTemplate, setPreviewTemplate] = React.useState<TemplateItem | null>(null);
+  const [previewCulture, setPreviewCulture] = React.useState<CultureTheme>('muslim');
   const [detailsTemplate, setDetailsTemplate] = React.useState<TemplateItem | null>(null);
 
   const queryString = React.useMemo(() => {
@@ -343,7 +347,15 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
 
   const handleUseTemplate = (tpl: TemplateItem) => {
     if (!isAuthenticated) {
-      router.push(`/login?template=${encodeURIComponent(tpl.id)}`);
+      router.push(
+        tpl.id.startsWith('fallback-')
+          ? '/login?mode=register'
+          : `/login?mode=register&template=${encodeURIComponent(tpl.id)}`
+      );
+      return;
+    }
+    if (tpl.id.startsWith('fallback-')) {
+      router.push('/dashboard/templates');
       return;
     }
     createDraft.mutate(tpl);
@@ -504,12 +516,30 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
               </button>
             </div>
 
+            {/* 1-Click Cultural Artwork Switcher inside Preview */}
+            <div className="shrink-0 flex items-center justify-center gap-1.5 px-3 py-2 border-b border-[#EDE3D0] bg-[#FFFDF8]">
+              {CULTURE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setPreviewCulture(opt.id)}
+                  className={`rounded-full px-2.5 py-1 font-bn text-[10.5px] font-semibold border transition-all ${
+                    previewCulture === opt.id
+                      ? 'bg-[#4E1B16] text-[#FFF8EA] border-[#4E1B16]'
+                      : 'bg-[#FAF5E9] text-[#4E382A] border-[#E0D2B8]'
+                  }`}
+                >
+                  {opt.labelEn}
+                </button>
+              ))}
+            </div>
+
             {/* Full Living Multi-Layer Animated Diorama */}
             <div className="flex-1 overflow-hidden p-2 bg-[#EFE5D5] flex items-center justify-center">
               <AnimatedInvitationExperience
                 title={previewTemplate.name}
                 content={previewTemplate.defaultContent}
-                design={previewTemplate.defaultDesign}
+                design={{ ...previewTemplate.defaultDesign, cultureTheme: previewCulture }}
                 languageMode="bilingual"
                 eventDate="2026-12-18"
                 eventTime="18:30"
@@ -538,6 +568,11 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
           </div>
         </div>
       )}
+
+      {/* Custom Build Promo Banner below Gallery */}
+      <div className="relative z-10 pt-10">
+        <CustomBuildBanner />
+      </div>
 
       {/* Details Info Modal */}
       <Dialog

@@ -3,6 +3,9 @@ export type InvitationStatus = 'draft' | 'published' | 'archived';
 export type AttendanceStatus = 'attending' | 'not_attending' | 'maybe';
 export type MediaRole = 'cover' | 'gallery' | 'decorative';
 export type MusicSource = 'library' | 'upload';
+export type UserRole = 'admin' | 'user';
+export type PaymentStatus = 'unpaid' | 'pending_verification' | 'paid';
+export type CultureTheme = 'muslim' | 'hindu' | 'christian' | 'general';
 
 export interface ScheduleItem {
   id: string;
@@ -55,6 +58,7 @@ export interface InvitationContent {
 export interface InvitationDesign {
   layoutVariant: string;
   motif: string;
+  cultureTheme?: CultureTheme;
   envelopeStyle: 'ivory' | 'gold' | 'crimson' | 'emerald' | 'obsidian' | 'blush' | 'marigold' | 'slate';
   palette: {
     background: string;

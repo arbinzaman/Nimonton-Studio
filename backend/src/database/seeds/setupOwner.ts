@@ -22,20 +22,21 @@ async function main() {
   const existing = await db.select().from(owner).where(eq(owner.email, email)).limit(1);
 
   if (existing[0]) {
-    console.log(`Owner account already exists for ${email}. Skipping creation.`);
-  } else {
-    const anyOwner = await db.select({ id: owner.id }).from(owner).limit(1);
-    if (anyOwner[0]) {
-      console.error('A single owner account already exists in the database. Use owner:reset-password to update credentials.');
-      process.exit(1);
+    if (existing[0].role !== 'admin') {
+      await db.update(owner).set({ role: 'admin', updatedAt: new Date() }).where(eq(owner.id, existing[0].id));
+      console.log(`Promoted ${email} to admin role.`);
+    } else {
+      console.log(`Admin account already exists for ${email}. Skipping creation.`);
     }
+  } else {
     const passwordHash = await hashPassword(password);
     await db.insert(owner).values({
       email,
       name,
+      role: 'admin',
       passwordHash,
     });
-    console.log(`Created single owner account for ${email}.`);
+    console.log(`Created admin owner account for ${email}.`);
   }
 
   const settings = await db.select().from(appSettings).limit(1);

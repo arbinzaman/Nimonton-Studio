@@ -11,7 +11,7 @@ import {
   templates,
 } from '../../database/schema/index.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
-import { Errors } from '../../utils/errors.js';
+import { AppError, Errors } from '../../utils/errors.js';
 import { sendSuccess } from '../../utils/response.js';
 import { createUniqueSlug, isValidUuid, slugify } from '../../utils/slug.js';
 import { requireOwner } from '../../middleware/auth.middleware.js';
@@ -78,6 +78,7 @@ const contentSchema = z.object({
 const designSchema = z.object({
   layoutVariant: z.string().max(80),
   motif: z.string().max(80),
+  cultureTheme: z.enum(['muslim', 'hindu', 'christian', 'general']).optional(),
   envelopeStyle: z.enum([
     'ivory',
     'gold',
@@ -201,9 +202,16 @@ const DEFAULT_CONTENT: InvitationContent = {
   customSections: [],
 };
 
+const paymentRequestSchema = z.object({
+  paymentRef: z.string().trim().min(2, 'Please provide a transaction ID or WhatsApp reference').max(120),
+  senderPhone: z.string().trim().max(40).optional(),
+  note: z.string().trim().max(400).optional(),
+});
+
 const DEFAULT_DESIGN: InvitationDesign = {
   layoutVariant: 'floral-arch',
   motif: 'botanical',
+  cultureTheme: 'muslim',
   envelopeStyle: 'ivory',
   palette: {
     background: '#FAF5EE',
@@ -249,8 +257,15 @@ invitationsRouter.get(
     const db = getDb();
     const statusFilter = String(req.query.status || '').trim();
     const search = String(req.query.search || '').trim().toLowerCase();
+    const isAdmin = req.owner!.role === 'admin';
 
-    const rows = await db.select().from(invitations).orderBy(desc(invitations.updatedAt));
+    const rows = isAdmin
+      ? await db.select().from(invitations).orderBy(desc(invitations.updatedAt))
+      : await db
+          .select()
+          .from(invitations)
+          .where(eq(invitations.ownerId, req.owner!.id))
+          .orderBy(desc(invitations.updatedAt));
 
     const viewCounts = await db
       .select({
@@ -318,6 +333,9 @@ invitationsRouter.post(
       // Clone deeply so editing the draft can NEVER mutate the template
       sourceContent = structuredClone(tpl.defaultContent);
       sourceDesign = structuredClone(tpl.defaultDesign);
+      if (!sourceDesign.cultureTheme) {
+        sourceDesign.cultureTheme = 'muslim';
+      }
       templateId = tpl.id;
       eventCategory = tpl.category;
       title = body.title || `${tpl.name} Draft`;
@@ -325,10 +343,12 @@ invitationsRouter.post(
 
     const slugSeed = sourceContent.en.coupleNames || title;
     const slug = await ensureUniqueSlug(slugSeed);
+    const isAdmin = req.owner!.role === 'admin';
 
     const [created] = await db
       .insert(invitations)
       .values({
+        ownerId: req.owner!.id,
         templateId,
         slug,
         title,
@@ -340,6 +360,9 @@ invitationsRouter.post(
         content: sourceContent,
         design: sourceDesign,
         musicSettings: DEFAULT_MUSIC,
+        paymentStatus: isAdmin ? 'paid' : 'unpaid',
+        paymentAmountBdt: 600,
+        paidAt: isAdmin ? new Date() : null,
         version: 1,
       })
       .returning();
@@ -364,6 +387,9 @@ invitationsRouter.get(
     const inv = rows[0];
     if (!inv) {
       throw Errors.notFound('Invitation not found');
+    }
+    if (req.owner!.role !== 'admin' && inv.ownerId !== req.owner!.id) {
+      throw Errors.forbidden('You do not have access to this invitation.');
     }
 
     const media = await db
@@ -401,6 +427,9 @@ invitationsRouter.patch(
     const existing = rows[0];
     if (!existing) {
       throw Errors.notFound('Invitation not found');
+    }
+    if (req.owner!.role !== 'admin' && existing.ownerId !== req.owner!.id) {
+      throw Errors.forbidden('You do not have permission to edit this invitation.');
     }
 
     let nextSlug = existing.slug;
@@ -474,6 +503,16 @@ invitationsRouter.post(
     const rows = await db.select().from(invitations).where(eq(invitations.id, id)).limit(1);
     const inv = rows[0];
     if (!inv) throw Errors.notFound('Invitation not found');
+    if (req.owner!.role !== 'admin' && inv.ownerId !== req.owner!.id) {
+      throw Errors.forbidden('You do not have permission to publish this invitation.');
+    }
+    if (req.owner!.role !== 'admin' && inv.paymentStatus !== 'paid') {
+      throw new AppError(
+        402,
+        'PAYMENT_REQUIRED',
+        'Payment of ৳600 via WhatsApp (01704685098) is required before publishing this invitation.'
+      );
+    }
 
     const [updated] = await db
       .update(invitations)
@@ -481,6 +520,46 @@ invitationsRouter.post(
         status: 'published',
         publishedAt: inv.publishedAt || new Date(),
         archivedAt: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(invitations.id, inv.id))
+      .returning();
+
+    return sendSuccess(res, updated);
+  })
+);
+
+invitationsRouter.post(
+  '/:id/payment-request',
+  verifyCsrf,
+  asyncHandler(async (req, res) => {
+    const id = String(req.params.id);
+    if (!isValidUuid(id)) {
+      throw Errors.badRequest('Invalid invitation ID');
+    }
+    const body = paymentRequestSchema.parse(req.body);
+    const db = getDb();
+    const rows = await db.select().from(invitations).where(eq(invitations.id, id)).limit(1);
+    const inv = rows[0];
+    if (!inv) throw Errors.notFound('Invitation not found');
+    if (req.owner!.role !== 'admin' && inv.ownerId !== req.owner!.id) {
+      throw Errors.forbidden('You do not have permission to submit payment for this invitation.');
+    }
+    if (inv.paymentStatus === 'paid') {
+      return sendSuccess(res, inv);
+    }
+
+    const noteParts = [
+      body.senderPhone ? `Sender: ${body.senderPhone}` : '',
+      body.note || '',
+    ].filter(Boolean);
+
+    const [updated] = await db
+      .update(invitations)
+      .set({
+        paymentStatus: 'pending_verification',
+        paymentRef: body.paymentRef,
+        paymentNote: noteParts.join(' · ') || null,
         updatedAt: new Date(),
       })
       .where(eq(invitations.id, inv.id))
@@ -501,6 +580,9 @@ invitationsRouter.post(
     const db = getDb();
     const rows = await db.select().from(invitations).where(eq(invitations.id, id)).limit(1);
     if (!rows[0]) throw Errors.notFound('Invitation not found');
+    if (req.owner!.role !== 'admin' && rows[0].ownerId !== req.owner!.id) {
+      throw Errors.forbidden('You do not have permission to modify this invitation.');
+    }
 
     const [updated] = await db
       .update(invitations)
@@ -526,6 +608,9 @@ invitationsRouter.post(
     const db = getDb();
     const rows = await db.select().from(invitations).where(eq(invitations.id, id)).limit(1);
     if (!rows[0]) throw Errors.notFound('Invitation not found');
+    if (req.owner!.role !== 'admin' && rows[0].ownerId !== req.owner!.id) {
+      throw Errors.forbidden('You do not have permission to archive this invitation.');
+    }
 
     const [updated] = await db
       .update(invitations)
@@ -553,12 +638,17 @@ invitationsRouter.post(
     const rows = await db.select().from(invitations).where(eq(invitations.id, id)).limit(1);
     const source = rows[0];
     if (!source) throw Errors.notFound('Invitation not found');
+    if (req.owner!.role !== 'admin' && source.ownerId !== req.owner!.id) {
+      throw Errors.forbidden('You do not have permission to duplicate this invitation.');
+    }
 
     const newSlug = await ensureUniqueSlug(`${source.slug}-copy`);
+    const isAdmin = req.owner!.role === 'admin';
 
     const [copy] = await db
       .insert(invitations)
       .values({
+        ownerId: req.owner!.id,
         templateId: source.templateId,
         slug: newSlug,
         title: `${source.title} (Copy)`,
@@ -572,6 +662,9 @@ invitationsRouter.post(
         design: structuredClone(source.design),
         musicTrackId: source.musicTrackId,
         musicSettings: structuredClone(source.musicSettings),
+        paymentStatus: isAdmin ? 'paid' : 'unpaid',
+        paymentAmountBdt: 600,
+        paidAt: isAdmin ? new Date() : null,
         version: 1,
       })
       .returning();
@@ -618,6 +711,9 @@ invitationsRouter.delete(
     const db = getDb();
     const rows = await db.select().from(invitations).where(eq(invitations.id, id)).limit(1);
     if (!rows[0]) throw Errors.notFound('Invitation not found');
+    if (req.owner!.role !== 'admin' && rows[0].ownerId !== req.owner!.id) {
+      throw Errors.forbidden('You do not have permission to delete this invitation.');
+    }
 
     const media = await db
       .select()

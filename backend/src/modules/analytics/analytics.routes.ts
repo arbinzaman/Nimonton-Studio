@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { desc, eq, sql } from 'drizzle-orm';
+import { desc, eq, inArray, sql } from 'drizzle-orm';
 import { getDb } from '../../database/index.js';
 import { invitations, invitationViews, rsvpResponses } from '../../database/schema/index.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
@@ -14,38 +14,50 @@ analyticsRouter.use(requireOwner);
 
 analyticsRouter.get(
   '/overview',
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
     const db = getDb();
+    const isAdmin = req.owner!.role === 'admin';
 
-    const allInvitations = await db.select().from(invitations);
+    const allInvitations = isAdmin
+      ? await db.select().from(invitations)
+      : await db.select().from(invitations).where(eq(invitations.ownerId, req.owner!.id));
     const totalInvitations = allInvitations.length;
     const publishedInvitations = allInvitations.filter((i) => i.status === 'published').length;
     const draftInvitations = allInvitations.filter((i) => i.status === 'draft').length;
     const archivedInvitations = allInvitations.filter((i) => i.status === 'archived').length;
+    const invIds = allInvitations.map((i) => i.id);
 
-    const viewStats = await db
-      .select({
-        totalViews: sql<number>`count(*)::int`,
-        uniqueVisitors: sql<number>`count(distinct ${invitationViews.visitorHash})::int`,
-      })
-      .from(invitationViews);
+    const viewStats =
+      invIds.length === 0
+        ? [{ totalViews: 0, uniqueVisitors: 0 }]
+        : await db
+            .select({
+              totalViews: sql<number>`count(*)::int`,
+              uniqueVisitors: sql<number>`count(distinct ${invitationViews.visitorHash})::int`,
+            })
+            .from(invitationViews)
+            .where(inArray(invitationViews.invitationId, invIds));
 
-    const allRsvps = await db
-      .select({
-        id: rsvpResponses.id,
-        invitationId: rsvpResponses.invitationId,
-        invitationTitle: invitations.title,
-        invitationSlug: invitations.slug,
-        guestName: rsvpResponses.guestName,
-        phone: rsvpResponses.phone,
-        attendance: rsvpResponses.attendance,
-        guestCount: rsvpResponses.guestCount,
-        message: rsvpResponses.message,
-        createdAt: rsvpResponses.createdAt,
-      })
-      .from(rsvpResponses)
-      .innerJoin(invitations, eq(rsvpResponses.invitationId, invitations.id))
-      .orderBy(desc(rsvpResponses.createdAt));
+    const allRsvps =
+      invIds.length === 0
+        ? []
+        : await db
+            .select({
+              id: rsvpResponses.id,
+              invitationId: rsvpResponses.invitationId,
+              invitationTitle: invitations.title,
+              invitationSlug: invitations.slug,
+              guestName: rsvpResponses.guestName,
+              phone: rsvpResponses.phone,
+              attendance: rsvpResponses.attendance,
+              guestCount: rsvpResponses.guestCount,
+              message: rsvpResponses.message,
+              createdAt: rsvpResponses.createdAt,
+            })
+            .from(rsvpResponses)
+            .innerJoin(invitations, eq(rsvpResponses.invitationId, invitations.id))
+            .where(inArray(rsvpResponses.invitationId, invIds))
+            .orderBy(desc(rsvpResponses.createdAt));
 
     const totalRsvps = allRsvps.length;
     const attendingRows = allRsvps.filter((r) => r.attendance === 'attending');
@@ -110,8 +122,15 @@ analyticsRouter.get(
     if (!isValidUuid(id)) throw Errors.badRequest('Invalid invitation ID');
 
     const db = getDb();
-    const inv = await db.select({ id: invitations.id }).from(invitations).where(eq(invitations.id, id)).limit(1);
+    const inv = await db
+      .select({ id: invitations.id, ownerId: invitations.ownerId })
+      .from(invitations)
+      .where(eq(invitations.id, id))
+      .limit(1);
     if (!inv[0]) throw Errors.notFound('Invitation not found');
+    if (req.owner!.role !== 'admin' && inv[0].ownerId !== req.owner!.id) {
+      throw Errors.forbidden('You do not have access to this invitation analytics.');
+    }
 
     const views = await db
       .select({

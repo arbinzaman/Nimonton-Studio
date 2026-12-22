@@ -19,6 +19,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { ThreeAtmosphere } from '@/components/invitation-3d/ThreeAtmosphere';
+import { getCultureAssets } from './cultureAssets';
 import {
   DriftingPaperClouds,
   SwayingBotanicalFrame,
@@ -60,9 +61,22 @@ export interface DioramaInvitationProps {
   defaultOpen?: boolean;
   embedded?: boolean;
   compact?: boolean;
+  fullScreenMobile?: boolean;
 }
 
 const TOTAL_SCENES = 10;
+
+function firstGrapheme(text: string): string {
+  const clean = text.trim();
+  if (!clean) return '';
+  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+    const seg = new Intl.Segmenter('bn', { granularity: 'grapheme' });
+    for (const part of seg.segment(clean)) {
+      if (part.segment.trim()) return part.segment;
+    }
+  }
+  return Array.from(clean)[0] || '';
+}
 
 function extractInitials(coupleNames: string, isBn: boolean): string {
   const parts = coupleNames
@@ -70,8 +84,8 @@ function extractInitials(coupleNames: string, isBn: boolean): string {
     .map((s) => s.trim())
     .filter(Boolean);
   if (parts.length >= 2) {
-    const first = Array.from(parts[0])[0] || '';
-    const second = Array.from(parts[1])[0] || '';
+    const first = firstGrapheme(parts[0]);
+    const second = firstGrapheme(parts[1]);
     return `${first} ${second}`.trim();
   }
   return isBn ? 'আ সু' : 'A S';
@@ -111,6 +125,7 @@ export function KagojerGhorDiorama({
   defaultOpen = false,
   embedded = false,
   compact = false,
+  fullScreenMobile = false,
 }: DioramaInvitationProps) {
   const toast = useToast();
   const [lang, setLang] = React.useState<'bn' | 'en'>(languageMode === 'en' ? 'en' : 'bn');
@@ -139,12 +154,13 @@ export function KagojerGhorDiorama({
   const wheelLock = React.useRef<number>(0);
 
   const isBn = lang === 'bn';
+  const culture = getCultureAssets(design.cultureTheme);
   const localeContent = isBn ? content.bn : content.en;
   const coupleNames =
     localeContent.coupleNames?.trim() || (isBn ? 'আরবিন ও সুমাইয়া' : 'Arbin & Sumaiya');
   const initials = extractInitials(coupleNames, isBn);
   const eventTitle =
-    localeContent.eventTitle?.trim() || (isBn ? 'শুভ বিবাহ অনুষ্ঠান' : 'Wedding Celebration');
+    localeContent.eventTitle?.trim() || (isBn ? culture.ceremonyTitleBn : culture.ceremonyTitleEn);
   const dateText =
     localeContent.dateLabel?.trim() || eventDate || (isBn ? '১৮ ডিসেম্বর ২০২৬' : '18 December 2026');
   const timeText =
@@ -310,11 +326,13 @@ export function KagojerGhorDiorama({
     toast.success(isBn ? 'লিংক কপি হয়েছে' : 'Link copied!');
   };
 
-  const frameHeightClass = compact
-    ? 'h-[560px]'
-    : embedded
-      ? 'h-[78vh] min-h-[600px] max-h-[760px]'
-      : 'h-[86vh] min-h-[640px] max-h-[820px]';
+  const frameHeightClass = fullScreenMobile
+    ? 'w-full max-w-none h-[100dvh] rounded-none border-0 shadow-none sm:max-w-[430px] sm:h-[88dvh] sm:min-h-[640px] sm:max-h-[820px] sm:rounded-[1.8rem] sm:border sm:shadow-[0_28px_80px_-20px_rgba(45,28,16,0.45)]'
+    : compact
+      ? 'w-full max-w-[420px] h-[560px] rounded-[1.8rem] border shadow-[0_28px_80px_-20px_rgba(45,28,16,0.45)]'
+      : embedded
+        ? 'w-full max-w-[420px] h-[78vh] min-h-[600px] max-h-[760px] rounded-[1.8rem] border shadow-[0_28px_80px_-20px_rgba(45,28,16,0.45)]'
+        : 'w-full max-w-[420px] h-[86vh] min-h-[640px] max-h-[820px] rounded-[1.8rem] border shadow-[0_28px_80px_-20px_rgba(45,28,16,0.45)]';
 
   const envelopeColors = {
     cream: { front: '#F6EFE2', flap: '#FCF8F0', inner: '#E9DEC8', ribbon: '#7B8FA6', ribbonDark: '#5B6F86' },
@@ -333,7 +351,7 @@ export function KagojerGhorDiorama({
 
   return (
     <div
-      className={`relative mx-auto w-full max-w-[420px] select-none overflow-hidden rounded-[1.8rem] border border-[#DFCEB3] bg-[#F1C9B0] shadow-[0_28px_80px_-20px_rgba(45,28,16,0.45)] ${frameHeightClass}`}
+      className={`relative mx-auto select-none overflow-hidden border-[#DFCEB3] bg-[#F1C9B0] ${frameHeightClass}`}
       onWheel={handleWheel}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -432,7 +450,7 @@ export function KagojerGhorDiorama({
                   transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <p className="font-bengali text-[10px] tracking-wide text-[#8C6432]">
-                    {isBn ? 'আমাদের বিয়েতে আপনাকে চাই' : 'Together with our families'}
+                    {isBn ? culture.eyebrowBn : culture.eyebrowEn}
                   </p>
                   <h2 className="mt-1 font-bn-serif text-2xl font-bold text-[#4E1B16] leading-tight">
                     {coupleNames}
@@ -508,53 +526,66 @@ export function KagojerGhorDiorama({
                     </svg>
                   </motion.div>
 
-                  {/* Circular Burgundy Wax Seal — Physically CRACKS in Half! */}
+                  {/* Circular Burgundy Wax Seal — Clean Unclipped Bengali Text When Sealed, Cracks on Tap! */}
                   <button
                     type="button"
                     onClick={handleOpenEnvelope}
-                    className="absolute left-1/2 top-[48%] z-50 -translate-x-1/2 -translate-y-1/2 h-16 w-16 cursor-pointer focus:outline-none"
+                    className="absolute left-1/2 top-[48%] z-50 -translate-x-1/2 -translate-y-1/2 h-[72px] w-[72px] cursor-pointer focus:outline-none"
                     aria-label={isBn ? 'খাম খুলুন' : 'Open Invitation'}
                   >
-                    {/* Left half */}
-                    <motion.div
-                      className="absolute inset-0 rounded-full flex items-center justify-center shadow-[0_8px_18px_rgba(48,14,16,0.5)]"
-                      style={{
-                        clipPath: 'polygon(0 0, 51% 0, 46% 35%, 54% 62%, 49% 100%, 0 100%)',
-                        background:
-                          'radial-gradient(circle at 35% 32%, #A63E44 0%, #7C2429 60%, #4E1418 100%)',
-                        border: '2px solid rgba(206, 130, 130, 0.35)',
-                      }}
-                      animate={
-                        sealPhase === 'sealed'
-                          ? { x: 0, y: 0, rotate: 0, opacity: 1 }
-                          : { x: -34, y: 26, rotate: -34, opacity: 0 }
-                      }
-                      transition={{ duration: 0.65, ease: [0.32, 0, 0.67, 0] }}
-                    >
-                      <span className="font-bn-serif text-sm font-bold text-[#FBF0E4] drop-shadow">
-                        {initials}
-                      </span>
-                    </motion.div>
-                    {/* Right half */}
-                    <motion.div
-                      className="absolute inset-0 rounded-full flex items-center justify-center shadow-[0_8px_18px_rgba(48,14,16,0.5)]"
-                      style={{
-                        clipPath: 'polygon(51% 0, 100% 0, 100% 100%, 49% 100%, 54% 62%, 46% 35%)',
-                        background:
-                          'radial-gradient(circle at 35% 32%, #A63E44 0%, #7C2429 60%, #4E1418 100%)',
-                        border: '2px solid rgba(206, 130, 130, 0.35)',
-                      }}
-                      animate={
-                        sealPhase === 'sealed'
-                          ? { x: 0, y: 0, rotate: 0, opacity: 1 }
-                          : { x: 34, y: 28, rotate: 34, opacity: 0 }
-                      }
-                      transition={{ duration: 0.65, ease: [0.32, 0, 0.67, 0] }}
-                    >
-                      <span className="font-bn-serif text-sm font-bold text-[#FBF0E4] drop-shadow">
-                        {initials}
-                      </span>
-                    </motion.div>
+                    {sealPhase === 'sealed' ? (
+                      <motion.div
+                        whileHover={{ scale: 1.07 }}
+                        whileTap={{ scale: 0.94 }}
+                        className="absolute inset-0 rounded-full flex items-center justify-center shadow-[0_8px_18px_rgba(48,14,16,0.52)]"
+                        style={{
+                          background:
+                            'radial-gradient(circle at 35% 32%, #A63E44 0%, #7C2429 60%, #4E1418 100%)',
+                          border: '2px solid rgba(226, 178, 128, 0.45)',
+                        }}
+                      >
+                        <span className="font-bn-serif text-[15px] font-bold leading-none text-[#FBF0E4] drop-shadow whitespace-nowrap tracking-wide">
+                          {initials}
+                        </span>
+                      </motion.div>
+                    ) : (
+                      <>
+                        {/* Left cracked half */}
+                        <motion.div
+                          className="absolute inset-0 rounded-full flex items-center justify-center shadow-[0_8px_18px_rgba(48,14,16,0.5)]"
+                          style={{
+                            clipPath: 'polygon(0 0, 51% 0, 46% 35%, 54% 62%, 49% 100%, 0 100%)',
+                            background:
+                              'radial-gradient(circle at 35% 32%, #A63E44 0%, #7C2429 60%, #4E1418 100%)',
+                            border: '2px solid rgba(206, 130, 130, 0.35)',
+                          }}
+                          initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
+                          animate={{ x: -34, y: 26, rotate: -34, opacity: 0 }}
+                          transition={{ duration: 0.65, ease: [0.32, 0, 0.67, 0] }}
+                        >
+                          <span className="font-bn-serif text-[15px] font-bold text-[#FBF0E4] drop-shadow whitespace-nowrap">
+                            {initials}
+                          </span>
+                        </motion.div>
+                        {/* Right cracked half */}
+                        <motion.div
+                          className="absolute inset-0 rounded-full flex items-center justify-center shadow-[0_8px_18px_rgba(48,14,16,0.5)]"
+                          style={{
+                            clipPath: 'polygon(51% 0, 100% 0, 100% 100%, 49% 100%, 54% 62%, 46% 35%)',
+                            background:
+                              'radial-gradient(circle at 35% 32%, #A63E44 0%, #7C2429 60%, #4E1418 100%)',
+                            border: '2px solid rgba(206, 130, 130, 0.35)',
+                          }}
+                          initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
+                          animate={{ x: 34, y: 28, rotate: 34, opacity: 0 }}
+                          transition={{ duration: 0.65, ease: [0.32, 0, 0.67, 0] }}
+                        >
+                          <span className="font-bn-serif text-[15px] font-bold text-[#FBF0E4] drop-shadow whitespace-nowrap">
+                            {initials}
+                          </span>
+                        </motion.div>
+                      </>
+                    )}
                   </button>
                 </div>
 
@@ -656,7 +687,7 @@ export function KagojerGhorDiorama({
 
               {/* Standing Couple Paper Cutout */}
               <motion.img
-                src="/images/cutouts/couple-standing.png"
+                src={culture.standing}
                 alt={coupleNames}
                 className="relative z-30 h-[62%] w-auto object-contain drop-shadow-[0_14px_20px_rgba(44,30,18,0.34)]"
                 initial={{ y: 45, opacity: 0 }}
@@ -746,8 +777,8 @@ export function KagojerGhorDiorama({
 
             {/* Seated Mehendi Bride Cutout (Lower Left) */}
             <motion.img
-              src="/images/cutouts/bride-mehendi.png"
-              alt="Mehendi Bride"
+              src={culture.mehendi}
+              alt="Bride"
               className="absolute bottom-8 left-[-8%] z-30 w-[56%] max-w-[235px] object-contain drop-shadow-[0_14px_20px_rgba(52,36,18,0.34)]"
               initial={{ x: -50, opacity: 0 }}
               animate={{ x: 0, y: [0, -3, 0], opacity: 1 }}
@@ -786,7 +817,7 @@ export function KagojerGhorDiorama({
               }}
             >
               <span className="inline-block rounded-full bg-[#7E292E]/10 px-3 py-0.5 font-bengali text-[10px] font-semibold text-[#7E292E]">
-                {isBn ? 'আকদ ও দোয়া' : 'Akd & Ceremony'}
+                {isBn ? culture.ceremonyTitleBn : culture.ceremonyTitleEn}
               </span>
               <h3 className="mt-1 font-bn-serif text-2xl font-bold text-[#4E1B16]">{dateText}</h3>
               <p className="font-bengali text-xs text-[#6B4B44] mt-0.5">{timeText}</p>
@@ -805,11 +836,11 @@ export function KagojerGhorDiorama({
               </a>
             </motion.div>
 
-            {/* Akd Couple Seated on Tufted Sofa */}
+            {/* Ceremony Couple Seated / Standing */}
             <motion.img
-              src="/images/cutouts/couple-akd.png"
+              src={culture.akd}
               alt={coupleNames}
-              className="absolute inset-x-0 bottom-[13%] z-30 mx-auto w-[92%] max-w-[360px] object-contain drop-shadow-[0_18px_26px_rgba(62,32,28,0.3)]"
+              className="absolute inset-x-0 bottom-[13%] z-30 mx-auto max-h-[50%] w-auto max-w-[92%] object-contain drop-shadow-[0_18px_26px_rgba(62,32,28,0.3)]"
               initial={{ scale: 0.9, y: 40, opacity: 0 }}
               animate={{ scale: 1, y: [0, -3, 0], opacity: 1 }}
               transition={{
@@ -865,14 +896,14 @@ export function KagojerGhorDiorama({
               <div className="w-full h-14 bg-gradient-to-b from-[#6F1E25] to-[#4A1116] border-t-2 border-[#D6B062]" />
             </div>
 
-            {/* Royal Couple on Crimson Loveseat */}
+            {/* Reception Couple on Crimson Loveseat */}
             <motion.img
-              src="/images/cutouts/couple-loveseat.png"
+              src={culture.seated}
               alt={coupleNames}
               onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = '/images/cutouts/couple-akd.png';
+                (e.currentTarget as HTMLImageElement).src = culture.standing;
               }}
-              className="absolute inset-x-0 bottom-[16%] z-20 mx-auto w-[92%] max-w-[355px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)]"
+              className="absolute inset-x-0 bottom-[16%] z-20 mx-auto max-h-[52%] w-auto max-w-[92%] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)]"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, y: [0, -3, 0], opacity: 1 }}
               transition={{
@@ -883,7 +914,7 @@ export function KagojerGhorDiorama({
 
             <div className="absolute inset-x-6 bottom-5 z-30 text-center">
               <p className="font-bn-serif text-xl font-semibold text-[#FBE9BD] drop-shadow">
-                {isBn ? 'শুভ বৌভাত ও রিসেপশন' : 'Grand Reception Night'}
+                {isBn ? culture.receptionTitleBn : culture.receptionTitleEn}
               </p>
               <p className="font-bengali text-[11px] text-[#E9DEC8]/90">{coupleNames}</p>
             </div>
@@ -934,7 +965,7 @@ export function KagojerGhorDiorama({
 
             {/* Standing Couple overlooking the Pond */}
             <motion.img
-              src="/images/cutouts/couple-standing.png"
+              src={culture.standing}
               alt={coupleNames}
               className="absolute left-4 bottom-[16%] z-30 h-[44%] w-auto object-contain drop-shadow-[0_14px_20px_rgba(32,38,28,0.34)]"
               initial={{ y: 30, opacity: 0 }}
@@ -1107,7 +1138,7 @@ export function KagojerGhorDiorama({
                 />
               </svg>
               <motion.img
-                src="/images/cutouts/couple-standing.png"
+                src={culture.standing}
                 alt={coupleNames}
                 className="relative z-20 h-[62%] w-auto object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.55)]"
                 animate={{ y: [0, -4, 0] }}
@@ -1329,7 +1360,10 @@ export function KagojerGhorDiorama({
 
       {/* Bottom Navigation Controls */}
       {!compact && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-50 flex items-center justify-center gap-2 px-4">
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-3 z-50 flex items-center justify-center gap-2 px-4"
+          style={{ paddingBottom: fullScreenMobile ? 'env(safe-area-inset-bottom)' : undefined }}
+        >
           {scene > 0 && (
             <button
               type="button"

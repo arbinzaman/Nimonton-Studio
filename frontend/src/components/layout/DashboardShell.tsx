@@ -16,6 +16,7 @@ import {
   X,
   Sparkles,
   ExternalLink,
+  CreditCard,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useToast } from '@/components/feedback/ToastProvider';
@@ -35,9 +36,17 @@ const SIDEBAR_ITEMS = [
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { owner, logout } = useAuth();
+  const { owner, isAdmin, logout } = useAuth();
   const toast = useToast();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+
+  const visibleSidebarItems = React.useMemo(
+    () =>
+      isAdmin
+        ? [...SIDEBAR_ITEMS, { href: '/dashboard/payments', label: 'Payments (Admin)', icon: CreditCard }]
+        : SIDEBAR_ITEMS,
+    [isAdmin]
+  );
 
   // Use full-bleed workspace for the Invitation Editor
   const isEditorRoute = /^\/dashboard\/invitations\/[^/]+\/edit/.test(pathname || '');
@@ -76,7 +85,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <nav className="flex-1 overflow-y-auto px-4 py-6 space-y-1.5">
-        {SIDEBAR_ITEMS.map((item) => {
+        {visibleSidebarItems.map((item) => {
           const Icon = item.icon;
           const active = item.exact
             ? pathname === item.href
@@ -163,7 +172,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <Menu className="h-4 w-4" />
             </button>
             <span className="text-xs uppercase tracking-[0.2em] text-stone-muted">
-              Private Invitation Studio
+              Nimonton Studio · ৳600 / Card
             </span>
           </div>
           <div className="flex items-center gap-3">

@@ -7,10 +7,6 @@ import {
   ArrowLeft,
   Undo2,
   Redo2,
-  Monitor,
-  Smartphone,
-  Maximize2,
-  Minimize2,
   CheckCircle2,
   AlertCircle,
   Loader2,
@@ -19,20 +15,29 @@ import {
   Copy,
   ExternalLink,
   FileText,
-  Image as ImageIcon,
-  Music2,
   Palette,
+  Image as ImageIcon,
+  Send,
+  ChevronDown,
+  MessageCircle,
+  Lock,
 } from 'lucide-react';
 import { apiRequest, ApiError } from '@/lib/apiClient';
+import { useAuth } from '@/features/auth/AuthContext';
 import { useUndoRedo } from '@/hooks/useUndoRedo';
 import { useAutosave } from '@/hooks/useAutosave';
 import { useToast } from '@/components/feedback/ToastProvider';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { InvitationRenderer } from '@/features/templates/InvitationRenderer';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { AnimatedInvitationExperience } from '@/components/diorama/AnimatedInvitationExperience';
+import { CULTURE_OPTIONS, type CultureTheme } from '@/components/diorama/cultureAssets';
 import { getStorybookTheme } from '@/features/templates/storybookThemes';
+import { WhatsAppPaymentModal } from '@/features/payments/WhatsAppPaymentModal';
+import { CARD_PRICE_BDT, WHATSAPP_DISPLAY, buildPaymentWhatsAppUrl } from '@/lib/whatsapp';
 import { ContentPanel } from './ContentPanel';
 import { DesignPanel } from './DesignPanel';
 import { MediaPanel } from './MediaPanel';
@@ -46,6 +51,7 @@ import type {
   MediaItem,
   MusicSettings,
   MusicTrack,
+  PaymentStatus,
 } from '@/types';
 
 interface EditableInvitationState {
@@ -70,7 +76,7 @@ function toEditable(inv: Invitation): EditableInvitationState {
     eventTime: inv.eventTime || '',
     coverImageUrl: inv.coverImageUrl || null,
     content: inv.content,
-    design: inv.design,
+    design: { ...inv.design, cultureTheme: inv.design.cultureTheme || 'muslim' },
     musicTrackId: inv.musicTrackId || null,
     musicSettings: inv.musicSettings || {
       enabled: false,
@@ -84,6 +90,7 @@ function toEditable(inv: Invitation): EditableInvitationState {
 export function EditorWorkspace({ invitationId }: { invitationId: string }) {
   const qc = useQueryClient();
   const toast = useToast();
+  const { owner, isAdmin } = useAuth();
 
   const { data: invitation, isLoading, error, refetch } = useQuery({
     queryKey: ['invitation', invitationId],
@@ -94,13 +101,14 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
   const [galleryMedia, setGalleryMedia] = React.useState<MediaItem[]>([]);
   const [selectedMusicTrack, setSelectedMusicTrack] = React.useState<MusicTrack | null>(null);
   const [statusState, setStatusState] = React.useState<'draft' | 'published' | 'archived'>('draft');
-  const [recoveryBackup, setRecoveryBackup] = React.useState<EditableInvitationState | null>(null);
+  const [paymentStatus, setPaymentStatus] = React.useState<PaymentStatus>('unpaid');
+  const [paymentModalOpen, setPaymentModalOpen] = React.useState(false);
 
-  const [leftTab, setLeftTab] = React.useState<'content' | 'media' | 'music' | 'design'>('content');
-  const [mobilePane, setMobilePane] = React.useState<'edit' | 'preview' | 'design'>('edit');
-  const [previewDevice, setPreviewDevice] = React.useState<'desktop' | 'mobile'>('mobile');
-  const [previewStyle, setPreviewStyle] = React.useState<'storybook' | 'classic'>('storybook');
-  const [fullscreen, setFullscreen] = React.useState(false);
+  const [step, setStep] = React.useState<1 | 2 | 3 | 4>(1);
+  const [editLang, setEditLang] = React.useState<'bn' | 'en'>('bn');
+  const [mobilePane, setMobilePane] = React.useState<'edit' | 'preview'>('edit');
+  const [showAdvancedContent, setShowAdvancedContent] = React.useState(false);
+  const [showAdvancedDesign, setShowAdvancedDesign] = React.useState(false);
 
   const undoRedo = useUndoRedo<EditableInvitationState | null>(null);
 
@@ -141,31 +149,11 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
       setGalleryMedia((invitation.media || []).filter((m) => m.role === 'gallery'));
       setSelectedMusicTrack(invitation.musicTrack || null);
       setStatusState(invitation.status);
-
-      const backup = autosave.readBackup();
-      if (backup && JSON.stringify(backup) !== JSON.stringify(baseline)) {
-        setRecoveryBackup(backup);
-      }
-
+      setPaymentStatus(invitation.paymentStatus || (isAdmin ? 'paid' : 'unpaid'));
       autosave.markBaseline(baseline);
       setInitialized(true);
     }
-  }, [invitation, initialized, undoRedo, autosave]);
-
-  // Keyboard shortcuts for Undo / Redo
-  React.useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
-        const tag = (e.target as HTMLElement)?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        e.preventDefault();
-        if (e.shiftKey) undoRedo.redo();
-        else undoRedo.undo();
-      }
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [undoRedo]);
+  }, [invitation, initialized, undoRedo, autosave, isAdmin]);
 
   const publishMutation = useMutation({
     mutationFn: async (action: 'publish' | 'unpublish') => {
@@ -175,14 +163,16 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
     onSuccess: (updated, action) => {
       setStatusState(updated.status);
       void qc.invalidateQueries({ queryKey: ['invitations'] });
-      void qc.invalidateQueries({ queryKey: ['analytics'] });
-      if (action === 'publish') {
-        toast.success('Invitation published!', `Live at /i/${updated.slug}`);
-      } else {
-        toast.info('Invitation unpublished', 'It is now private again.');
-      }
+      toast.success(
+        action === 'publish' ? 'পাবলিশ সফল!' : 'আনপাবলিশ হয়েছে',
+        action === 'publish' ? `Live at /i/${updated.slug}` : 'কার্ডটি এখন প্রাইভেট।'
+      );
     },
     onError: (err) => {
+      if (err instanceof ApiError && err.status === 402) {
+        setPaymentModalOpen(true);
+        return;
+      }
       toast.error('Action failed', err instanceof ApiError ? err.message : 'Try again.');
     },
   });
@@ -198,76 +188,78 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
         </div>
       );
     }
-    return <LoadingState label="Opening invitation studio..." className="min-h-screen" />;
+    return <LoadingState label="Opening simple guided editor..." className="min-h-screen" />;
   }
 
   const draft = undoRedo.state;
   const updateDraft = (updater: (prev: EditableInvitationState) => EditableInvitationState) => {
     undoRedo.set((curr) => (curr ? updater(curr) : curr));
   };
-
-  const publicUrl = getPublicInvitationUrl(draft.slug);
-
-  const handleCopyUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(publicUrl);
-      toast.success('Link copied', publicUrl);
-    } catch {
-      toast.error('Could not copy link');
-    }
+  const updateLocaleField = (key: keyof InvitationContent['bn'], value: string) => {
+    updateDraft((p) => ({
+      ...p,
+      content: {
+        ...p.content,
+        [editLang]: {
+          ...p.content[editLang],
+          [key]: value,
+        },
+      },
+    }));
   };
 
+  const isPaid = isAdmin || paymentStatus === 'paid';
+  const publicUrl = getPublicInvitationUrl(draft.slug);
+
+  const handlePublishClick = () => {
+    if (statusState === 'published') {
+      publishMutation.mutate('unpublish');
+      return;
+    }
+    if (!isPaid) {
+      setPaymentModalOpen(true);
+      return;
+    }
+    publishMutation.mutate('publish');
+  };
+
+  const STEPS = [
+    { id: 1 as const, label: '১. তথ্য', icon: FileText },
+    { id: 2 as const, label: '২. সংস্কৃতি', icon: Palette },
+    { id: 3 as const, label: '৩. ছবি ও গান', icon: ImageIcon },
+    { id: 4 as const, label: '৪. প্রকাশ', icon: Send },
+  ];
+
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-ivory">
-      {/* Top Studio Bar */}
-      <header className="shrink-0 h-16 border-b border-sand bg-cream px-4 flex items-center justify-between gap-3 z-30">
-        <div className="flex items-center gap-3 min-w-0">
+    <div className="flex flex-col h-[100dvh] overflow-hidden bg-ivory">
+      {/* Top Studio Header */}
+      <header className="shrink-0 h-16 border-b border-sand bg-cream px-4 flex items-center justify-between gap-2 z-30">
+        <div className="flex items-center gap-2.5 min-w-0">
           <Link
             href="/dashboard/invitations"
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sand hover:bg-beige text-charcoal"
-            aria-label="Back to invitations"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="font-display text-lg sm:text-xl text-charcoal truncate leading-none">
+              <h1 className="font-display text-lg text-charcoal truncate leading-none">
                 {draft.title || 'Untitled Invitation'}
               </h1>
-              <Badge
-                variant={
-                  statusState === 'published'
-                    ? 'sage'
-                    : statusState === 'archived'
-                      ? 'outline'
-                      : 'gold'
-                }
-                className="hidden sm:inline-flex py-0.5 px-2.5 text-[10px]"
-              >
+              <Badge variant={statusState === 'published' ? 'sage' : 'gold'} className="hidden sm:inline-flex py-0.5 text-[10px]">
                 {statusState}
               </Badge>
             </div>
             <div className="flex items-center gap-2 mt-1 text-[11px] text-stone-muted">
               {autosave.status === 'saving' && (
-                <span className="inline-flex items-center gap-1">
-                  <Loader2 className="h-3 w-3 animate-spin text-gold" /> Saving...
-                </span>
+                <span className="inline-flex items-center gap-1"><Loader2 className="h-3 w-3 animate-spin text-gold" /> সেভ হচ্ছে...</span>
               )}
               {autosave.status === 'saved' && (
-                <span className="inline-flex items-center gap-1 text-sage">
-                  <CheckCircle2 className="h-3 w-3" /> All changes saved
-                </span>
-              )}
-              {autosave.status === 'unsaved' && (
-                <span className="text-gold-deep">Unsaved changes...</span>
+                <span className="inline-flex items-center gap-1 text-sage"><CheckCircle2 className="h-3 w-3" /> সেভ হয়েছে</span>
               )}
               {autosave.status === 'error' && (
-                <button
-                  type="button"
-                  onClick={() => void autosave.saveNow()}
-                  className="inline-flex items-center gap-1 text-crimson hover:underline"
-                >
-                  <AlertCircle className="h-3 w-3" /> Save failed — Retry
+                <button type="button" onClick={() => void autosave.saveNow()} className="inline-flex items-center gap-1 text-crimson hover:underline">
+                  <AlertCircle className="h-3 w-3" /> Retry save
                 </button>
               )}
             </div>
@@ -276,186 +268,245 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
 
         <div className="flex items-center gap-2 shrink-0">
           <div className="hidden sm:flex items-center gap-1 bg-beige p-1 rounded-full">
-            <button
-              type="button"
-              disabled={!undoRedo.canUndo}
-              onClick={undoRedo.undo}
-              className="p-1.5 rounded-full hover:bg-cream disabled:opacity-30"
-              aria-label="Undo"
-              title="Undo (Ctrl+Z)"
-            >
+            <button type="button" disabled={!undoRedo.canUndo} onClick={undoRedo.undo} className="p-1.5 rounded-full hover:bg-cream disabled:opacity-30" aria-label="Undo">
               <Undo2 className="h-4 w-4" />
             </button>
-            <button
-              type="button"
-              disabled={!undoRedo.canRedo}
-              onClick={undoRedo.redo}
-              className="p-1.5 rounded-full hover:bg-cream disabled:opacity-30"
-              aria-label="Redo"
-              title="Redo (Ctrl+Shift+Z)"
-            >
+            <button type="button" disabled={!undoRedo.canRedo} onClick={undoRedo.redo} className="p-1.5 rounded-full hover:bg-cream disabled:opacity-30" aria-label="Redo">
               <Redo2 className="h-4 w-4" />
             </button>
           </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void autosave.saveNow()}
-            className="hidden md:inline-flex"
-          >
-            <Save className="h-3.5 w-3.5" />
-            Save
+          <Button variant="outline" size="sm" onClick={() => void autosave.saveNow()} className="hidden md:inline-flex">
+            <Save className="h-3.5 w-3.5" /> Save
           </Button>
-
-          {statusState === 'published' && (
-            <>
-              <Button
-                variant="outline"
-                size="icon"
-                className="h-9 w-9 hidden sm:inline-flex"
-                onClick={handleCopyUrl}
-                title="Copy public URL"
-                aria-label="Copy public URL"
-              >
-                <Copy className="h-3.5 w-3.5" />
-              </Button>
-              <a
-                href={`/i/${draft.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden sm:inline-flex"
-              >
-                <Button variant="secondary" size="sm">
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  Live
-                </Button>
-              </a>
-            </>
-          )}
-
           <Button
             variant={statusState === 'published' ? 'outline' : 'gold'}
             size="sm"
             disabled={publishMutation.isPending}
-            onClick={() =>
-              publishMutation.mutate(statusState === 'published' ? 'unpublish' : 'publish')
-            }
+            onClick={handlePublishClick}
           >
             {publishMutation.isPending ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : !isPaid && statusState !== 'published' ? (
+              <Lock className="h-3.5 w-3.5" />
             ) : (
               <Globe className="h-3.5 w-3.5" />
             )}
-            {statusState === 'published' ? 'Unpublish' : 'Publish'}
+            <span className="font-bn">
+              {statusState === 'published' ? 'আনপাবলিশ' : isPaid ? 'পাবলিশ' : `পাবলিশ (৳${CARD_PRICE_BDT})`}
+            </span>
           </Button>
         </div>
       </header>
 
-      {/* Crash / Refresh Recovery Banner */}
-      {recoveryBackup && (
-        <div className="bg-gold-soft border-b border-gold/40 px-4 py-2 flex items-center justify-between gap-3 text-xs">
-          <span className="text-charcoal">
-            Unsaved edits were recovered from your previous browser session.
-          </span>
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant="gold"
-              className="h-7 px-3"
-              onClick={() => {
-                undoRedo.set(recoveryBackup);
-                setRecoveryBackup(null);
-              }}
-            >
-              Restore
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-7 px-3"
-              onClick={() => {
-                autosave.clearBackup();
-                setRecoveryBackup(null);
-              }}
-            >
-              Discard
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* Mobile Workspace Tabs */}
-      <div className="lg:hidden flex border-b border-sand bg-cream px-2 py-1.5 gap-1">
-        {([
-          { id: 'edit', label: 'Edit Content' },
-          { id: 'preview', label: 'Preview' },
-          { id: 'design', label: 'Design' },
-        ] as const).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setMobilePane(tab.id)}
-            className={`flex-1 rounded-full py-1.5 text-xs font-medium transition-colors ${
-              mobilePane === tab.id ? 'bg-charcoal text-cream' : 'text-stone-muted'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Mobile Edit / Preview Switcher */}
+      <div className="lg:hidden flex border-b border-sand bg-cream p-1.5 gap-1">
+        <button
+          type="button"
+          onClick={() => setMobilePane('edit')}
+          className={`flex-1 rounded-full py-1.5 font-bn text-xs font-semibold ${mobilePane === 'edit' ? 'bg-charcoal text-cream' : 'text-stone-muted'}`}
+        >
+          সহজ এডিটর
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobilePane('preview')}
+          className={`flex-1 rounded-full py-1.5 font-bn text-xs font-semibold ${mobilePane === 'preview' ? 'bg-charcoal text-cream' : 'text-stone-muted'}`}
+        >
+          লাইভ প্রিভিউ
+        </button>
       </div>
 
-      {/* Main 3-Pane Studio */}
+      {/* Clean 2-Pane Workspace */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        {/* LEFT PANE: Editing Tools */}
-        {!fullscreen && (
-          <aside
-            className={`w-full lg:w-[340px] xl:w-[360px] shrink-0 border-r border-sand bg-cream flex flex-col min-h-0 ${
-              mobilePane === 'edit' ? 'flex' : 'hidden lg:flex'
-            }`}
-          >
-            <div className="flex border-b border-sand px-2 pt-2 gap-1">
-              {([
-                { id: 'content', label: 'Content', icon: FileText },
-                { id: 'media', label: 'Photos', icon: ImageIcon },
-                { id: 'music', label: 'Music', icon: Music2 },
-                { id: 'design', label: 'Style', icon: Palette, mobileOnly: true },
-              ] as const).map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setLeftTab(tab.id)}
-                    className={`${
-                      'mobileOnly' in tab && tab.mobileOnly ? 'lg:hidden' : ''
-                    } flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium border-b-2 transition-colors ${
-                      leftTab === tab.id
-                        ? 'border-gold text-charcoal'
-                        : 'border-transparent text-stone-muted hover:text-charcoal'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
+        {/* LEFT: Guided 4-Step Simple Editor */}
+        <aside className={`w-full lg:w-[440px] xl:w-[480px] shrink-0 border-r border-sand bg-cream flex flex-col min-h-0 ${mobilePane === 'edit' ? 'flex' : 'hidden lg:flex'}`}>
+          {/* Step Progress Bar */}
+          <div className="grid grid-cols-4 border-b border-sand bg-ivory/70 p-1.5 gap-1">
+            {STEPS.map((s) => {
+              const Icon = s.icon;
+              const active = step === s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setStep(s.id)}
+                  className={`flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl py-2 px-1 font-bn text-[11px] font-semibold transition-all ${
+                    active ? 'bg-[#4E1B16] text-[#FFF8EA] shadow-sm' : 'text-stone-muted hover:bg-beige'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{s.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="flex-1 overflow-y-auto p-5">
-              {leftTab === 'content' && (
-                <ContentPanel
-                  draft={draft}
-                  onChange={(fn) =>
-                    updateDraft((prev) => ({
-                      ...prev,
-                      ...fn(prev),
-                    }))
-                  }
-                />
-              )}
+          {/* Active Step Body */}
+          <div className="flex-1 overflow-y-auto p-5 space-y-5">
+            {step === 1 && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="font-bn-serif text-xl font-bold text-charcoal">মূল তথ্য লিখুন</h2>
+                    <p className="font-bn text-xs text-stone-muted">নাম, তারিখ ও স্থানের তথ্য সহজভাবে পরিবর্তন করুন</p>
+                  </div>
+                  <div className="flex rounded-full bg-beige p-0.5 border border-sand">
+                    <button type="button" onClick={() => setEditLang('bn')} className={`rounded-full px-3 py-1 font-bn text-[11px] font-semibold ${editLang === 'bn' ? 'bg-charcoal text-cream' : 'text-stone-muted'}`}>বাংলা</button>
+                    <button type="button" onClick={() => setEditLang('en')} className={`rounded-full px-3 py-1 text-[11px] font-semibold ${editLang === 'en' ? 'bg-charcoal text-cream' : 'text-stone-muted'}`}>EN</button>
+                  </div>
+                </div>
 
-              {leftTab === 'media' && (
+                <div className="space-y-1.5">
+                  <Label className="font-bn text-xs">{editLang === 'bn' ? 'বর-কনে / প্রধান নাম' : 'Couple / Honouree Names'}</Label>
+                  <Input value={draft.content[editLang].coupleNames} onChange={(e) => updateLocaleField('coupleNames', e.target.value)} placeholder={editLang === 'bn' ? 'আরবিন ও সুমাইয়া' : 'Arbin & Sumaiya'} />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="font-bn text-xs">{editLang === 'bn' ? 'অনুষ্ঠানের শিরোনাম' : 'Event Title'}</Label>
+                  <Input value={draft.content[editLang].eventTitle} onChange={(e) => updateLocaleField('eventTitle', e.target.value)} placeholder={editLang === 'bn' ? 'শুভ নিকাহ ও ওয়ালিমা' : 'Wedding Celebration'} />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="font-bn text-xs">{editLang === 'bn' ? 'তারিখ (লেখা)' : 'Date Label'}</Label>
+                    <Input value={draft.content[editLang].dateLabel} onChange={(e) => updateLocaleField('dateLabel', e.target.value)} placeholder={editLang === 'bn' ? '১৮ ডিসেম্বর ২০২৬' : '18 December 2026'} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="font-bn text-xs">{editLang === 'bn' ? 'সময়' : 'Time Label'}</Label>
+                    <Input value={draft.content[editLang].timeLabel} onChange={(e) => updateLocaleField('timeLabel', e.target.value)} placeholder={editLang === 'bn' ? 'সন্ধ্যা ৬:৩০' : '6:30 PM'} />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="font-bn text-xs">{editLang === 'bn' ? 'অনুষ্ঠানস্থলের নাম' : 'Venue Name'}</Label>
+                  <Input value={draft.content[editLang].venueName} onChange={(e) => updateLocaleField('venueName', e.target.value)} />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="font-bn text-xs">{editLang === 'bn' ? 'ঠিকানা' : 'Venue Address'}</Label>
+                  <Input value={draft.content[editLang].venueAddress} onChange={(e) => updateLocaleField('venueAddress', e.target.value)} />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="font-bn text-xs">{editLang === 'bn' ? 'আমন্ত্রণ বার্তা' : 'Invitation Message'}</Label>
+                  <Textarea rows={3} value={draft.content[editLang].message} onChange={(e) => updateLocaleField('message', e.target.value)} />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="font-bn text-xs">Google Maps লিংক (ঐচ্ছিক)</Label>
+                  <Input
+                    value={draft.content.googleMapsUrl}
+                    onChange={(e) => updateDraft((p) => ({ ...p, content: { ...p.content, googleMapsUrl: e.target.value } }))}
+                    placeholder="https://maps.google.com/..."
+                  />
+                </div>
+
+                {/* Collapsible Advanced Schedule & Extra Sections */}
+                <button
+                  type="button"
+                  onClick={() => setShowAdvancedContent((v) => !v)}
+                  className="flex w-full items-center justify-between rounded-xl border border-sand bg-ivory px-4 py-3 font-bn text-xs font-semibold text-charcoal"
+                >
+                  <span>অনুষ্ঠানসূচি ও অতিরিক্ত অপশন (Advanced)</span>
+                  <ChevronDown className={`h-4 w-4 transition-transform ${showAdvancedContent ? 'rotate-180' : ''}`} />
+                </button>
+                {showAdvancedContent && (
+                  <div className="rounded-xl border border-sand bg-ivory/60 p-4">
+                    <ContentPanel draft={draft} onChange={(fn) => updateDraft((prev) => ({ ...prev, ...fn(prev) }))} />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="space-y-5">
+                <div>
+                  <h2 className="font-bn-serif text-xl font-bold text-charcoal">সংস্কৃতি ও চরিত্র নির্বাচন</h2>
+                  <p className="font-bn text-xs text-stone-muted">আপনার অনুষ্ঠান অনুযায়ী পছন্দের চিত্র ও ভাষা বেছে নিন</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  {CULTURE_OPTIONS.map((opt) => {
+                    const selected = (draft.design.cultureTheme || 'muslim') === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() =>
+                          updateDraft((p) => ({
+                            ...p,
+                            design: { ...p.design, cultureTheme: opt.id as CultureTheme },
+                          }))
+                        }
+                        className={`rounded-2xl border p-3 text-center transition-all flex flex-col items-center gap-2 ${
+                          selected
+                            ? 'border-[#7E292E] bg-[#FDF4E7] ring-2 ring-[#C5A059] shadow-md'
+                            : 'border-sand bg-ivory hover:border-gold'
+                        }`}
+                      >
+                        <img src={opt.previewImage} alt={opt.labelEn} className="h-24 w-auto object-contain" />
+                        <div>
+                          <p className="font-bn text-xs font-bold text-charcoal">{opt.labelBn}</p>
+                          <p className="text-[10px] text-stone-muted mt-0.5">{opt.labelEn}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-sand">
+                  <Label className="font-bn text-xs">সহজ সুইচ (Show / Hide)</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {([
+                      { key: 'showEnvelope', label: 'খাম খোলা অ্যানিমেশন' },
+                      { key: 'showCountdown', label: 'কাউন্টডাউন টাইমার' },
+                      { key: 'showSchedule', label: 'অনুষ্ঠানসূচি' },
+                      { key: 'showRsvp', label: 'RSVP ফর্ম' },
+                    ] as const).map((toggle) => {
+                      const active = Boolean(draft.design[toggle.key]);
+                      return (
+                        <button
+                          key={toggle.key}
+                          type="button"
+                          onClick={() =>
+                            updateDraft((p) => ({
+                              ...p,
+                              design: { ...p.design, [toggle.key]: !active },
+                            }))
+                          }
+                          className={`rounded-xl border px-3 py-2 font-bn text-xs font-medium text-left transition-colors ${
+                            active ? 'border-sage bg-sage/10 text-charcoal' : 'border-sand bg-ivory text-stone-muted'
+                          }`}
+                        >
+                          {active ? '✓ ' : ''}{toggle.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowAdvancedDesign((v) => !v)}
+                  className="flex w-full items-center justify-between rounded-xl border border-sand bg-ivory px-4 py-3 font-bn text-xs font-semibold text-charcoal"
+                >
+                  <span>ফন্ট, রঙ ও অ্যাডভান্সড স্টাইল</span>
+                  <ChevronDown className={`h-4 w-4 transition-transform ${showAdvancedDesign ? 'rotate-180' : ''}`} />
+                </button>
+                {showAdvancedDesign && (
+                  <div className="rounded-xl border border-sand bg-ivory/60 p-4">
+                    <DesignPanel design={draft.design} onChange={(fn) => updateDraft((p) => ({ ...p, design: fn(p.design) }))} />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {step === 3 && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="font-bn-serif text-xl font-bold text-charcoal">ছবি ও ব্যাকগ্রাউন্ড গান</h2>
+                  <p className="font-bn text-xs text-stone-muted">নিজের ছবি আপলোড করুন এবং পছন্দের মিউজিক যুক্ত করুন</p>
+                </div>
                 <MediaPanel
                   invitationId={invitationId}
                   coverImageUrl={draft.coverImageUrl}
@@ -463,160 +514,163 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
                   galleryMedia={galleryMedia}
                   onCoverChange={(url) => updateDraft((p) => ({ ...p, coverImageUrl: url }))}
                   onFocalChange={(focal) =>
-                    updateDraft((p) => ({
-                      ...p,
-                      design: { ...p.design, coverFocalPoint: focal },
-                    }))
+                    updateDraft((p) => ({ ...p, design: { ...p.design, coverFocalPoint: focal } }))
                   }
                   onGalleryChange={setGalleryMedia}
                 />
-              )}
+                <div className="border-t border-sand pt-5">
+                  <EditorMusicPanel
+                    selectedTrackId={draft.musicTrackId}
+                    musicSettings={draft.musicSettings}
+                    onSelectTrack={(track) => {
+                      setSelectedMusicTrack(track);
+                      updateDraft((p) => ({ ...p, musicTrackId: track?.id ?? null }));
+                    }}
+                    onSettingsChange={(next) => updateDraft((p) => ({ ...p, musicSettings: next }))}
+                  />
+                </div>
+              </div>
+            )}
 
-              {leftTab === 'music' && (
-                <EditorMusicPanel
-                  selectedTrackId={draft.musicTrackId}
-                  musicSettings={draft.musicSettings}
-                  onSelectTrack={(track) => {
-                    setSelectedMusicTrack(track);
-                    updateDraft((p) => ({
-                      ...p,
-                      musicTrackId: track?.id ?? null,
-                    }));
-                  }}
-                  onSettingsChange={(next) =>
-                    updateDraft((p) => ({ ...p, musicSettings: next }))
-                  }
-                />
-              )}
+            {step === 4 && (
+              <div className="space-y-5">
+                <div>
+                  <h2 className="font-bn-serif text-xl font-bold text-charcoal">প্রকাশ ও শেয়ার করুন</h2>
+                  <p className="font-bn text-xs text-stone-muted">লিংক তৈরি করে অতিথিদের সাথে শেয়ার করুন</p>
+                </div>
 
-              {leftTab === 'design' && (
-                <DesignPanel
-                  design={draft.design}
-                  onChange={(fn) => updateDraft((p) => ({ ...p, design: fn(p.design) }))}
-                />
-              )}
-            </div>
-          </aside>
-        )}
+                {/* Payment Status Card */}
+                <div className={`rounded-2xl border p-4 space-y-2 ${isPaid ? 'border-sage/40 bg-sage/10' : 'border-gold/50 bg-gold-soft/60'}`}>
+                  <div className="flex items-center justify-between">
+                    <span className="font-bn text-xs font-bold text-charcoal">পেমেন্ট স্ট্যাটাস</span>
+                    <Badge variant={isPaid ? 'sage' : 'gold'}>
+                      {isPaid ? 'Paid · Unlocked' : paymentStatus === 'pending_verification' ? 'Pending Verification' : `৳${CARD_PRICE_BDT} Due`}
+                    </Badge>
+                  </div>
+                  {!isPaid && (
+                    <>
+                      <p className="font-bn text-xs text-stone-muted">
+                        এই কার্ডটি পাবলিশ করতে WhatsApp ({WHATSAPP_DISPLAY})-এ এককালীন ৳{CARD_PRICE_BDT} টাকা পেমেন্ট করুন।
+                      </p>
+                      <div className="flex flex-col gap-2 pt-1">
+                        <a
+                          href={buildPaymentWhatsAppUrl({
+                            invitationTitle: draft.title,
+                            invitationId,
+                            slug: draft.slug,
+                            userEmail: owner?.email,
+                          })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] font-bn text-xs font-bold text-white shadow"
+                        >
+                          <MessageCircle className="h-4 w-4" /> WhatsApp-এ পেমেন্ট ({WHATSAPP_DISPLAY})
+                        </a>
+                        <Button variant="outline" size="sm" onClick={() => setPaymentModalOpen(true)}>
+                          TrxID / রেফারেন্স জমা দিন
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </div>
 
-        {/* CENTER PANE: Live Preview Canvas */}
-        <section
-          className={`flex-1 flex flex-col min-w-0 bg-beige/65 ${
-            mobilePane === 'preview' ? 'flex' : 'hidden lg:flex'
-          }`}
-        >
-          <div className="shrink-0 h-11 border-b border-sand bg-ivory/80 px-4 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1 rounded-full bg-beige p-0.5 border border-sand">
-              <button
-                type="button"
-                onClick={() => setPreviewStyle('storybook')}
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium transition-colors ${
-                  previewStyle === 'storybook' ? 'bg-charcoal text-cream' : 'text-stone-muted'
-                }`}
-              >
-                3D Storybook
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewStyle('classic')}
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium transition-colors ${
-                  previewStyle === 'classic' ? 'bg-charcoal text-cream' : 'text-stone-muted'
-                }`}
-              >
-                Classic Card
-              </button>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setPreviewDevice('desktop')}
-                className={`p-1.5 rounded-full ${
-                  previewDevice === 'desktop' ? 'bg-charcoal text-cream' : 'text-stone-muted hover:bg-beige'
-                }`}
-                aria-label="Desktop view"
-              >
-                <Monitor className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewDevice('mobile')}
-                className={`p-1.5 rounded-full ${
-                  previewDevice === 'mobile' ? 'bg-charcoal text-cream' : 'text-stone-muted hover:bg-beige'
-                }`}
-                aria-label="Mobile view"
-              >
-                <Smartphone className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setFullscreen((v) => !v)}
-                className="p-1.5 rounded-full text-stone-muted hover:bg-beige hidden lg:inline-flex"
-                aria-label="Toggle fullscreen preview"
-              >
-                {fullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-              </button>
-            </div>
+                <div className="space-y-1.5">
+                  <Label className="font-bn text-xs">পাবলিক লিংক স্লাগ (/i/...)</Label>
+                  <Input
+                    value={draft.slug}
+                    onChange={(e) => updateDraft((p) => ({ ...p, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-') }))}
+                  />
+                  <p className="text-[11px] text-stone-muted break-all">{publicUrl}</p>
+                </div>
+
+                <Button
+                  variant={statusState === 'published' ? 'outline' : 'gold'}
+                  size="lg"
+                  className="w-full"
+                  disabled={publishMutation.isPending}
+                  onClick={handlePublishClick}
+                >
+                  {publishMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Globe className="h-4 w-4" />}
+                  <span className="font-bn">
+                    {statusState === 'published' ? 'আনপাবলিশ করুন' : isPaid ? 'এখনই পাবলিশ করুন' : `পেমেন্ট করে পাবলিশ করুন (৳${CARD_PRICE_BDT})`}
+                  </span>
+                </Button>
+
+                {statusState === 'published' && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(publicUrl);
+                        toast.success('লিংক কপি হয়েছে!');
+                      }}
+                    >
+                      <Copy className="h-4 w-4" /> Copy Link
+                    </Button>
+                    <a href={`/i/${draft.slug}`} target="_blank" rel="noopener noreferrer">
+                      <Button variant="secondary" className="w-full">
+                        <ExternalLink className="h-4 w-4" /> Open Live
+                      </Button>
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center items-start">
-            <div
-              className={`transition-all duration-300 ${
-                previewStyle === 'storybook'
-                  ? 'w-full max-w-[420px]'
-                  : previewDevice === 'mobile'
-                    ? 'w-full max-w-[390px]'
-                    : 'w-full max-w-3xl'
-              }`}
-            >
-              {previewStyle === 'storybook' ? (
-                <AnimatedInvitationExperience
-                  title={draft.title}
-                  content={draft.content}
-                  design={draft.design}
-                  languageMode={draft.languageMode}
-                  eventDate={draft.eventDate}
-                  eventTime={draft.eventTime}
-                  coverImageUrl={draft.coverImageUrl}
-                  media={galleryMedia}
-                  theme={getStorybookTheme(invitation?.slug, invitation?.eventCategory)}
-                  isPreviewMode
-                  embedded
-                />
-              ) : (
-                <InvitationRenderer
-                  content={draft.content}
-                  design={draft.design}
-                  languageMode={draft.languageMode}
-                  coverImageUrl={draft.coverImageUrl}
-                  galleryMedia={galleryMedia}
-                />
-              )}
-              {selectedMusicTrack && draft.musicSettings.enabled && (
-                <p className="text-center text-[11px] text-stone-muted mt-3">
-                  ♪ {selectedMusicTrack.title}
-                </p>
-              )}
-            </div>
+          {/* Step Navigation Footer */}
+          <div className="shrink-0 border-t border-sand bg-ivory px-5 py-3 flex items-center justify-between">
+            <Button variant="outline" size="sm" disabled={step === 1} onClick={() => setStep((s) => Math.max(1, s - 1) as 1 | 2 | 3 | 4)}>
+              ← আগের ধাপ
+            </Button>
+            {step < 4 ? (
+              <Button variant="gold" size="sm" onClick={() => setStep((s) => Math.min(4, s + 1) as 1 | 2 | 3 | 4)}>
+                পরের ধাপ →
+              </Button>
+            ) : (
+              <span className="font-bn text-[11px] text-stone-muted">সব ধাপ সম্পন্ন</span>
+            )}
+          </div>
+        </aside>
+
+        {/* RIGHT: Prominent Live Animated Phone Preview */}
+        <section className={`flex-1 bg-beige/70 overflow-y-auto p-4 sm:p-8 flex flex-col items-center justify-start ${mobilePane === 'preview' ? 'flex' : 'hidden lg:flex'}`}>
+          <div className="w-full max-w-[420px]">
+            <AnimatedInvitationExperience
+              title={draft.title}
+              content={draft.content}
+              design={draft.design}
+              languageMode={draft.languageMode}
+              eventDate={draft.eventDate}
+              eventTime={draft.eventTime}
+              coverImageUrl={draft.coverImageUrl}
+              media={galleryMedia}
+              theme={getStorybookTheme(invitation?.slug, invitation?.eventCategory)}
+              isPreviewMode
+              embedded
+            />
+            {selectedMusicTrack && draft.musicSettings.enabled && (
+              <p className="text-center text-[11px] text-stone-muted mt-3">
+                ♪ {selectedMusicTrack.title}
+              </p>
+            )}
           </div>
         </section>
-
-        {/* RIGHT PANE: Design Properties (Desktop) */}
-        {!fullscreen && (
-          <aside
-            className={`w-full lg:w-[300px] xl:w-[320px] shrink-0 border-l border-sand bg-cream overflow-y-auto p-5 ${
-              mobilePane === 'design' ? 'block' : 'hidden lg:block'
-            }`}
-          >
-            <h2 className="text-xs font-medium uppercase tracking-[0.18em] text-gold-deep mb-4">
-              Design Properties
-            </h2>
-            <DesignPanel
-              design={draft.design}
-              onChange={(fn) => updateDraft((p) => ({ ...p, design: fn(p.design) }))}
-            />
-          </aside>
-        )}
       </div>
+
+      <WhatsAppPaymentModal
+        open={paymentModalOpen}
+        onOpenChange={setPaymentModalOpen}
+        invitationId={invitationId}
+        invitationTitle={draft.title}
+        slug={draft.slug}
+        userEmail={owner?.email}
+        currentPaymentStatus={paymentStatus}
+        onSubmitted={() => {
+          setPaymentStatus('pending_verification');
+          void qc.invalidateQueries({ queryKey: ['invitation', invitationId] });
+        }}
+      />
     </div>
   );
 }
