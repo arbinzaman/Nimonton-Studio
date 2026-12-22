@@ -164,7 +164,7 @@ export function KagojerGhorDiorama({
   const localeContent = isBn ? content.bn : content.en;
   const coupleNames =
     localeContent.coupleNames?.trim() || (isBn ? 'আরবিন ও সুমাইয়া' : 'Arbin & Sumaiya');
-  const initials = extractInitials(coupleNames, isBn);
+  const initials = design.sealText?.trim() || extractInitials(coupleNames, isBn);
   const eventTitle =
     localeContent.eventTitle?.trim() || (isBn ? culture.ceremonyTitleBn : culture.ceremonyTitleEn);
   const dateText =
@@ -434,161 +434,178 @@ export function KagojerGhorDiorama({
             <WroughtIronGates parted={sealPhase === 'opened'} className="z-10" />
             <SwayingBotanicalFrame parted={sealPhase === 'opened'} tone="ivory" className="z-20" />
 
-            {/* Center 3D Cream Envelope with Satin Ribbon, Cracking Wax Seal & Swaying Tag */}
-            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center px-7 pb-6">
+            {/* Center 3D Cream Envelope with Satin Ribbon, Realistic Melted Wax Seal & Swaying Tag */}
+            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center px-6 pt-16 pb-10">
               <motion.div
-                className="relative w-full max-w-[300px]"
+                className="relative w-full max-w-[310px]"
                 style={{ perspective: 1200 }}
-                animate={sealPhase === 'sealed' ? { y: [0, -5, 0] } : { y: 12 }}
+                animate={sealPhase === 'sealed' ? { y: [0, -5, 0] } : { y: 48 }}
                 transition={
                   sealPhase === 'sealed'
                     ? { duration: 4.6, repeat: Infinity, ease: 'easeInOut' }
-                    : { duration: 0.7 }
+                    : { duration: 0.75, ease: [0.22, 1, 0.36, 1] }
                 }
               >
-                {/* Rising Invitation Letter Card inside Envelope */}
-                <motion.div
-                  className="absolute inset-x-3 top-2 z-20 rounded-md border border-[#DFC9A4] bg-[#FCF8EF] p-4 text-center shadow-[0_12px_28px_rgba(45,28,16,0.22)]"
-                  initial={{ y: 14, opacity: 0, scale: 0.94 }}
-                  animate={
-                    sealPhase === 'opened'
-                      ? { y: -116, opacity: 1, scale: 1 }
-                      : { y: 14, opacity: 0, scale: 0.94 }
-                  }
-                  transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <p className="font-bengali text-[10px] tracking-wide text-[#8C6432]">
-                    {isBn ? culture.eyebrowBn : culture.eyebrowEn}
-                  </p>
-                  <h2 className="mt-1 font-bn-serif text-2xl font-bold text-[#4E1B16] leading-tight">
-                    {coupleNames}
-                  </h2>
-                  <div className="mx-auto my-2 h-px w-16 bg-[#C5A059]" />
-                  <p className="font-bengali text-xs font-medium text-[#5A4230]">{dateText}</p>
-                  <button
-                    type="button"
-                    onClick={() => goTo(1)}
-                    className="mt-3 inline-flex items-center gap-1 rounded-full bg-[#4E1B16] px-4 py-1.5 font-bengali text-[11px] font-semibold text-[#FFF8E8] shadow hover:bg-[#6A241E] transition-colors"
-                  >
-                    <span>{isBn ? 'প্রবেশ করুন' : 'Enter Story'}</span>
-                    <ChevronDown className="h-3 w-3" />
-                  </button>
-                </motion.div>
-
-                {/* Envelope Back Body */}
+                {/* Envelope Back Body (z-10) */}
                 <div
-                  className="relative w-full aspect-[1.48/1] rounded-[3px] shadow-[0_20px_38px_-10px_rgba(62,38,24,0.42)]"
+                  className="paper-grain relative z-10 w-full aspect-[1.48/1] rounded-[4px] shadow-[0_24px_46px_-10px_rgba(58,34,20,0.44)]"
                   style={{ backgroundColor: envelopeColors.inner }}
                 >
-                  {/* Side & Bottom Folded Flaps */}
-                  <svg viewBox="0 0 300 202" className="absolute inset-0 h-full w-full z-20 pointer-events-none">
-                    <polygon points="0,0 150,104 0,202" fill={envelopeColors.front} stroke="rgba(160,136,104,0.22)" strokeWidth="1" />
-                    <polygon points="300,0 150,104 300,202" fill={envelopeColors.front} stroke="rgba(160,136,104,0.22)" strokeWidth="1" />
-                    <polygon points="0,202 150,88 300,202" fill="#F2E9D9" stroke="rgba(155,130,96,0.28)" strokeWidth="1" />
-                  </svg>
-
-                  {/* Top Triangular 3D Flipping Flap */}
+                  {/* Top Triangular 3D Flipping Flap — flips BEHIND the rising card once opened! */}
                   <motion.div
-                    className="absolute inset-x-0 top-0 h-[58%] origin-top z-30 pointer-events-none"
+                    className={`absolute inset-x-0 top-0 h-[58%] origin-top pointer-events-none ${
+                      sealPhase === 'opened' ? 'z-10' : 'z-30'
+                    }`}
                     style={{
                       transformStyle: 'preserve-3d',
                       filter: 'drop-shadow(0 6px 8px rgba(72,48,30,0.18))',
                     }}
-                    animate={{ rotateX: sealPhase === 'opened' ? 178 : 0 }}
-                    transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                    animate={{ rotateX: sealPhase === 'opened' ? 176 : 0 }}
+                    transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <svg viewBox="0 0 300 118" className="h-full w-full" preserveAspectRatio="none">
                       <polygon
                         points="0,0 300,0 150,116"
                         fill={envelopeColors.flap}
-                        stroke="rgba(160,136,104,0.26)"
+                        stroke="rgba(160,136,104,0.28)"
                         strokeWidth="1"
                       />
                     </svg>
                   </motion.div>
 
-                  {/* Horizontal Slate-Blue Satin Ribbon & Sculpted Bow */}
+                  {/* Rising Invitation Letter Card — emerges at z-40 completely uncropped! */}
                   <motion.div
-                    className="pointer-events-none absolute inset-x-[-2px] top-[46%] -translate-y-1/2 z-40"
+                    className={`absolute inset-x-3 top-2 rounded-lg border border-[#D8C19A] bg-[#FCF8EF] px-4 py-4 text-center shadow-[0_18px_38px_rgba(45,28,16,0.26)] paper-grain ${
+                      sealPhase === 'opened' ? 'z-40' : 'z-20 pointer-events-none'
+                    }`}
+                    initial={{ y: 18, opacity: 0, scale: 0.94 }}
+                    animate={
+                      sealPhase === 'opened'
+                        ? { y: -124, opacity: 1, scale: 1 }
+                        : { y: 18, opacity: 0, scale: 0.94 }
+                    }
+                    transition={{ duration: 0.85, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <p className="font-bengali text-[10.5px] font-medium tracking-wide text-[#8C6432]">
+                      {isBn ? culture.eyebrowBn : culture.eyebrowEn}
+                    </p>
+                    <h2 className="mt-1.5 font-bn-serif text-[22px] font-bold text-[#4E1B16] leading-snug">
+                      {coupleNames}
+                    </h2>
+                    <div className="mx-auto my-2 h-px w-16 bg-gradient-to-r from-transparent via-[#C5A059] to-transparent" />
+                    <p className="font-bengali text-xs font-semibold text-[#5A4230]">{dateText}</p>
+                    <button
+                      type="button"
+                      onClick={() => goTo(1)}
+                      className="mt-3 inline-flex items-center gap-1 rounded-full bg-[#4E1B16] px-5 py-1.5 font-bengali text-[11px] font-semibold text-[#FFF8E8] shadow-md hover:bg-[#6A241E] transition-colors cursor-pointer"
+                    >
+                      <span>{isBn ? 'প্রবেশ করুন' : 'Enter Story'}</span>
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    </button>
+                  </motion.div>
+
+                  {/* Front Side & Bottom Folded Pocket Flaps (z-30) */}
+                  <svg viewBox="0 0 300 202" className="absolute inset-0 h-full w-full z-30 pointer-events-none">
+                    <polygon points="0,0 150,104 0,202" fill={envelopeColors.front} stroke="rgba(160,136,104,0.22)" strokeWidth="1" />
+                    <polygon points="300,0 150,104 300,202" fill={envelopeColors.front} stroke="rgba(160,136,104,0.22)" strokeWidth="1" />
+                    <polygon points="0,202 150,88 300,202" fill="#F2E9D9" stroke="rgba(155,130,96,0.3)" strokeWidth="1" />
+                  </svg>
+
+                  {/* Lush Slate-Blue Satin Ribbon & Multi-Layer Draped Bow */}
+                  <motion.div
+                    className="pointer-events-none absolute inset-x-[-2px] top-[48%] -translate-y-1/2 z-40"
                     animate={
                       sealPhase === 'sealed'
                         ? { opacity: 1, scaleX: 1 }
                         : sealPhase === 'cracked'
-                          ? { opacity: 0.9, scaleX: 1.03 }
+                          ? { opacity: 0.85, scaleX: 1.03 }
                           : { opacity: 0, scaleX: 1.15 }
                     }
-                    transition={{ duration: 0.5 }}
+                    transition={{ duration: 0.45 }}
                   >
                     <div
-                      className="h-3.5 w-full shadow-md"
+                      className="h-4 w-full shadow-[0_3px_8px_rgba(32,42,56,0.28)]"
                       style={{
-                        background: `linear-gradient(180deg, #98ACC2 0%, ${envelopeColors.ribbon} 55%, ${envelopeColors.ribbonDark} 100%)`,
+                        background: `linear-gradient(180deg, #A8BACD 0%, ${envelopeColors.ribbon} 48%, ${envelopeColors.ribbonDark} 100%)`,
                       }}
                     />
-                    {/* Bow loops */}
-                    <svg viewBox="0 0 180 78" className="absolute left-1/2 top-1/2 w-44 -translate-x-1/2 -translate-y-[42%] drop-shadow-md">
-                      <path d="M88 32 C62 12 36 16 42 34 C46 46 72 42 88 34 Z" fill={envelopeColors.ribbon} stroke="#4C6076" strokeWidth="1" />
-                      <path d="M92 32 C118 12 144 16 138 34 C134 46 108 42 92 34 Z" fill={envelopeColors.ribbon} stroke="#4C6076" strokeWidth="1" />
-                      <path d="M86 35 L58 68 L69 69 L89 40 Z" fill={envelopeColors.ribbonDark} />
-                      <path d="M94 35 L122 68 L111 69 L91 40 Z" fill={envelopeColors.ribbonDark} />
+                    <svg viewBox="0 0 240 96" className="absolute left-1/2 top-1/2 w-56 -translate-x-1/2 -translate-y-[42%] drop-shadow-[0_6px_10px_rgba(32,44,58,0.32)]">
+                      {/* Left & Right draped satin loops with inner highlight */}
+                      <path d="M116 40 C86 14 42 18 48 42 C52 56 84 52 116 42 Z" fill={envelopeColors.ribbon} stroke={envelopeColors.ribbonDark} strokeWidth="1" />
+                      <path d="M108 38 C86 22 58 26 60 39 C64 46 86 44 108 38 Z" fill="rgba(255,255,255,0.2)" />
+                      <path d="M124 40 C154 14 198 18 192 42 C188 56 156 52 124 42 Z" fill={envelopeColors.ribbon} stroke={envelopeColors.ribbonDark} strokeWidth="1" />
+                      <path d="M132 38 C154 22 182 26 180 39 C176 46 154 44 132 38 Z" fill="rgba(255,255,255,0.2)" />
+                      {/* Flowing silk ribbon tails */}
+                      <path d="M114 42 C96 58 76 74 62 90 L76 86 L82 94 C94 74 108 58 119 46 Z" fill={envelopeColors.ribbonDark} />
+                      <path d="M126 42 C144 58 164 74 178 90 L164 86 L158 94 C146 74 132 58 121 46 Z" fill={envelopeColors.ribbonDark} />
                     </svg>
                   </motion.div>
 
-                  {/* Circular Burgundy Wax Seal — Clean Unclipped Bengali Text When Sealed, Cracks on Tap! */}
+                  {/* Organic Hand-Melted Burgundy Wax Seal SVG — Clean Embossed Bengali Monogram! */}
                   <button
                     type="button"
                     onClick={handleOpenEnvelope}
-                    className="absolute left-1/2 top-[48%] z-50 -translate-x-1/2 -translate-y-1/2 h-[72px] w-[72px] cursor-pointer focus:outline-none"
+                    className="absolute left-1/2 top-[49%] z-50 -translate-x-1/2 -translate-y-1/2 h-[84px] w-[84px] cursor-pointer focus:outline-none"
                     aria-label={isBn ? 'খাম খুলুন' : 'Open Invitation'}
                   >
                     {sealPhase === 'sealed' ? (
                       <motion.div
                         whileHover={{ scale: 1.07 }}
                         whileTap={{ scale: 0.94 }}
-                        className="absolute inset-0 rounded-full flex items-center justify-center shadow-[0_8px_18px_rgba(48,14,16,0.52)]"
-                        style={{
-                          background:
-                            'radial-gradient(circle at 35% 32%, #A63E44 0%, #7C2429 60%, #4E1418 100%)',
-                          border: '2px solid rgba(226, 178, 128, 0.45)',
-                        }}
+                        className="relative h-full w-full flex items-center justify-center"
                       >
-                        <span className="font-bn-serif text-[15px] font-bold leading-none text-[#FBF0E4] drop-shadow whitespace-nowrap tracking-wide">
+                        <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full drop-shadow-[0_9px_16px_rgba(52,12,16,0.52)]">
+                          <defs>
+                            <radialGradient id="waxMeltGrad" cx="35%" cy="30%" r="72%">
+                              <stop offset="0%" stopColor="#B24A50" />
+                              <stop offset="48%" stopColor="#84272D" />
+                              <stop offset="85%" stopColor="#5B161B" />
+                              <stop offset="100%" stopColor="#420E12" />
+                            </radialGradient>
+                          </defs>
+                          {/* Organic wavy hand-poured wax silhouette */}
+                          <path
+                            d="M50 5 C62 3 72 10 80 18 C90 25 96 37 94 50 C96 63 89 75 79 83 C70 92 59 95 49 94 C36 96 24 90 17 80 C8 72 4 61 6 48 C4 35 11 23 21 15 C30 8 40 4 50 5 Z"
+                            fill="url(#waxMeltGrad)"
+                          />
+                          {/* Recessed stamped inner ring */}
+                          <circle cx="50" cy="50" r="32" fill="none" stroke="rgba(232,172,158,0.42)" strokeWidth="2.2" />
+                          <circle cx="50" cy="50" r="28" fill="none" stroke="rgba(42,6,10,0.4)" strokeWidth="1.2" />
+                        </svg>
+                        <span
+                          className="relative z-10 font-bn-serif text-[14.5px] font-bold leading-[1.2] text-[#FBF0E2] whitespace-nowrap px-1"
+                          style={{ textShadow: '0 1px 2px rgba(42, 6, 8, 0.72)' }}
+                        >
                           {initials}
                         </span>
                       </motion.div>
                     ) : (
                       <>
-                        {/* Left cracked half */}
                         <motion.div
-                          className="absolute inset-0 rounded-full flex items-center justify-center shadow-[0_8px_18px_rgba(48,14,16,0.5)]"
+                          className="absolute inset-0 flex items-center justify-center rounded-full"
                           style={{
                             clipPath: 'polygon(0 0, 51% 0, 46% 35%, 54% 62%, 49% 100%, 0 100%)',
-                            background:
-                              'radial-gradient(circle at 35% 32%, #A63E44 0%, #7C2429 60%, #4E1418 100%)',
-                            border: '2px solid rgba(206, 130, 130, 0.35)',
+                            background: 'radial-gradient(circle at 35% 32%, #A63E44 0%, #7C2429 60%, #4E1418 100%)',
                           }}
                           initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
-                          animate={{ x: -34, y: 26, rotate: -34, opacity: 0 }}
+                          animate={{ x: -38, y: 30, rotate: -34, opacity: 0 }}
                           transition={{ duration: 0.65, ease: [0.32, 0, 0.67, 0] }}
                         >
-                          <span className="font-bn-serif text-[15px] font-bold text-[#FBF0E4] drop-shadow whitespace-nowrap">
+                          <span className="font-bn-serif text-[14px] font-bold text-[#FBF0E4] whitespace-nowrap">
                             {initials}
                           </span>
                         </motion.div>
-                        {/* Right cracked half */}
                         <motion.div
-                          className="absolute inset-0 rounded-full flex items-center justify-center shadow-[0_8px_18px_rgba(48,14,16,0.5)]"
+                          className="absolute inset-0 flex items-center justify-center rounded-full"
                           style={{
                             clipPath: 'polygon(51% 0, 100% 0, 100% 100%, 49% 100%, 54% 62%, 46% 35%)',
-                            background:
-                              'radial-gradient(circle at 35% 32%, #A63E44 0%, #7C2429 60%, #4E1418 100%)',
-                            border: '2px solid rgba(206, 130, 130, 0.35)',
+                            background: 'radial-gradient(circle at 35% 32%, #A63E44 0%, #7C2429 60%, #4E1418 100%)',
                           }}
                           initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
-                          animate={{ x: 34, y: 28, rotate: 34, opacity: 0 }}
+                          animate={{ x: 38, y: 32, rotate: 34, opacity: 0 }}
                           transition={{ duration: 0.65, ease: [0.32, 0, 0.67, 0] }}
                         >
-                          <span className="font-bn-serif text-[15px] font-bold text-[#FBF0E4] drop-shadow whitespace-nowrap">
+                          <span className="font-bn-serif text-[14px] font-bold text-[#FBF0E4] whitespace-nowrap">
                             {initials}
                           </span>
                         </motion.div>
@@ -613,19 +630,6 @@ export function KagojerGhorDiorama({
                   )}
                 </AnimatePresence>
               </motion.div>
-
-              {sealPhase === 'opened' && (
-                <motion.button
-                  type="button"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  onClick={() => goTo(1)}
-                  className="mt-6 flex items-center gap-1.5 rounded-full bg-[#FFFDF8]/90 px-4 py-1.5 font-bengali text-[11px] font-semibold text-[#4E1B16] shadow-md"
-                >
-                  <span>{isBn ? 'নিচে স্ক্রল করুন' : 'Scroll to Begin'}</span>
-                  <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
-                </motion.button>
-              )}
             </div>
           </motion.div>
         )}
@@ -998,7 +1002,7 @@ export function KagojerGhorDiorama({
             <div className="absolute inset-x-4 bottom-4 z-30 rounded-2xl border border-[#D8C7A6] bg-[#FFFDF8]/92 px-4 py-3 text-center shadow-lg backdrop-blur-sm">
               <p className="font-bn-serif text-base font-bold text-[#3E2417]">{venueText}</p>
               <p className="font-bengali text-[11px] text-[#634C3B]">{addressText}</p>
-              {media.length > 0 && (
+              {design.showGallery !== false && media.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setGalleryOpen(true)}

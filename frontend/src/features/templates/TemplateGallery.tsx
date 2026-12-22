@@ -185,6 +185,16 @@ export function DualPhoneTemplateCard({
               />
             </div>
           )}
+          {theme.engine === 'old-dhaka-lane' && (
+            <div className="absolute inset-0 flex items-center justify-center p-2 pointer-events-none">
+              <img src="/images/props/palace-gate-arch.png" alt="" className="w-[82%] h-auto object-contain drop-shadow-lg" />
+            </div>
+          )}
+          {theme.engine === 'lotus-pond' && (
+            <div className="absolute inset-0 flex items-center justify-center p-2 pointer-events-none">
+              <img src="/images/textures/pink-lotus-bloom.png" alt="" className="w-[88%] h-auto object-contain drop-shadow-lg" />
+            </div>
+          )}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent p-2 text-center">
             <span className="font-bn text-[9px] text-[#FFFDF8] drop-shadow">
               {template.defaultContent.bn.coupleNames}
@@ -325,13 +335,36 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
     });
   }, [fetchedTemplates, error, isLoading, category, search, language, favoritesOnly]);
 
+  const handledQuerySlugRef = React.useRef<string | null>(null);
+
+  const closePreview = React.useCallback(() => {
+    const querySlug = searchParams.get('preview');
+    if (querySlug) handledQuerySlugRef.current = querySlug;
+    setPreviewTemplate(null);
+    if (querySlug) {
+      router.replace(authenticatedView ? '/dashboard/templates' : '/templates', { scroll: false });
+    }
+  }, [searchParams, router, authenticatedView]);
+
   React.useEffect(() => {
     const previewSlug = searchParams.get('preview');
-    if (previewSlug && templates.length > 0 && !previewTemplate) {
+    if (previewSlug && previewSlug !== handledQuerySlugRef.current && templates.length > 0 && !previewTemplate) {
       const found = templates.find((t) => t.slug === previewSlug);
-      if (found) setPreviewTemplate(found);
+      if (found) {
+        handledQuerySlugRef.current = previewSlug;
+        setPreviewTemplate(found);
+      }
     }
   }, [searchParams, templates, previewTemplate]);
+
+  React.useEffect(() => {
+    if (!previewTemplate) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closePreview();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewTemplate, closePreview]);
 
   const toggleFavorite = useMutation({
     mutationFn: (templateId: string) =>
@@ -519,14 +552,14 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
       {previewTemplate && previewTheme && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/70 backdrop-blur-sm p-3 sm:p-5"
-          onClick={() => setPreviewTemplate(null)}
+          onClick={closePreview}
         >
           <div
             className="w-full max-w-[420px] max-h-[94vh] rounded-[1.5rem] border border-[#E5D8C1] bg-[#FAF5E9] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="shrink-0 flex items-center justify-between px-4 py-2.5 border-b border-[#EDE3D0] bg-[#FAF5E9]">
+            <div className="shrink-0 relative z-50 flex items-center justify-between px-4 py-2.5 border-b border-[#EDE3D0] bg-[#FAF5E9]">
               <div className="min-w-0">
                 <p className="font-bn-serif text-base font-semibold text-[#3C221B] truncate">
                   {previewTheme.headerTitleBn}
@@ -534,8 +567,11 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
               </div>
               <button
                 type="button"
-                onClick={() => setPreviewTemplate(null)}
-                className="h-8 w-8 rounded-full border border-[#DFD2BA] bg-[#FFFDF8] flex items-center justify-center text-[#5A4638] hover:bg-[#EFE6D6]"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  closePreview();
+                }}
+                className="relative z-50 h-9 w-9 cursor-pointer rounded-full border border-[#DFD2BA] bg-[#FFFDF8] flex items-center justify-center text-[#5A4638] hover:bg-[#EFE6D6] hover:text-[#2F1B14] transition-colors"
                 aria-label="Close preview"
               >
                 <X className="h-4 w-4" />

@@ -79,6 +79,7 @@ const designSchema = z.object({
   layoutVariant: z.string().max(80),
   motif: z.string().max(80),
   cultureTheme: z.enum(['muslim', 'hindu', 'christian', 'general']).optional(),
+  sealText: z.string().max(16).optional(),
   envelopeStyle: z.enum([
     'ivory',
     'gold',

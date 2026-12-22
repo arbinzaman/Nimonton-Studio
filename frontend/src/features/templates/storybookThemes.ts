@@ -3,7 +3,9 @@ import type { ParticleMode } from '@/components/invitation-3d/ThreeAtmosphere';
 export type DioramaEngineType =
   | 'papercut-garden'
   | 'vintage-diary'
+  | 'old-dhaka-lane'
   | 'bengali-watercolor'
+  | 'lotus-pond'
   | 'blush-floral'
   | 'festive-celebration';
 
@@ -39,6 +41,8 @@ const BASE = {
   lanternsFinale: '/images/storybook/scene-lanterns-finale.jpg',
   vintageDiary: '/images/storybook/theme-vintage-diary.jpg',
   watercolorBengal: '/images/storybook/theme-watercolor-bengal.jpg',
+  oldDhakaLane: '/images/storybook/scene-bengal-village.jpg',
+  lotusPond: '/images/storybook/scene-lanterns-finale.jpg',
   blushFloral: '/images/storybook/theme-blush-floral.jpg',
   holudMarigold: '/images/storybook/theme-holud-marigold.jpg',
 };
@@ -99,15 +103,15 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'royal-gold-wedding': {
     ...DEFAULT_STORYBOOK,
     slug: 'royal-gold-wedding',
-    engine: 'papercut-garden',
-    headerTitleBn: 'স্বর্ণালি প্রহর',
-    headerTitleEn: 'Shonali Prohor',
-    cardTint: '#EFE6D5',
-    ribbonBg: '#E3D3B3',
-    ribbonText: '#4C3618',
-    coverBackdrop: BASE.royalCouple,
-    interiorPreview: BASE.lanternsFinale,
-    particleMode: 'fireflies',
+    engine: 'old-dhaka-lane',
+    headerTitleBn: 'পুরান ঢাকার গলি',
+    headerTitleEn: 'Old Dhaka Lane',
+    cardTint: '#EFE1CC',
+    ribbonBg: '#E2CCA9',
+    ribbonText: '#532A14',
+    coverBackdrop: BASE.oldDhakaLane,
+    interiorPreview: BASE.bengalVillage,
+    particleMode: 'marigold',
     envelopeStyle: 'cream',
   },
   'romantic-modern-wedding': {
@@ -184,13 +188,13 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'elegant-anniversary': {
     ...DEFAULT_STORYBOOK,
     slug: 'elegant-anniversary',
-    engine: 'blush-floral',
-    headerTitleBn: 'চিরন্তন ভালোবাসা',
-    headerTitleEn: 'Chironton Bhalobasha',
-    cardTint: '#E0E8E3',
-    ribbonBg: '#CBD9D0',
-    ribbonText: '#1F3A2F',
-    coverBackdrop: BASE.mehendiCourtyard,
+    engine: 'lotus-pond',
+    headerTitleBn: 'পদ্মপুকুর',
+    headerTitleEn: 'Lotus Pond',
+    cardTint: '#DCECE8',
+    ribbonBg: '#C4DDD7',
+    ribbonText: '#19453F',
+    coverBackdrop: BASE.lotusPond,
     interiorPreview: BASE.lanternsFinale,
     particleMode: 'fireflies',
     envelopeStyle: 'emerald',
@@ -212,12 +216,13 @@ const THEME_MAP: Record<string, StorybookThemeConfig> = {
   'botanical-baby-shower': {
     ...DEFAULT_STORYBOOK,
     slug: 'botanical-baby-shower',
-    headerTitleBn: 'নবাগত স্বাগত',
-    headerTitleEn: 'Nobagoto Shagoto',
-    cardTint: '#E4EDE4',
-    ribbonBg: '#D1DFD1',
-    ribbonText: '#2A472D',
-    coverBackdrop: BASE.papercutGarden,
+    engine: 'lotus-pond',
+    headerTitleBn: 'পদ্মপুকুর · স্বাগত',
+    headerTitleEn: 'Lotus Pond Baby',
+    cardTint: '#DEECE6',
+    ribbonBg: '#C6DFD4',
+    ribbonText: '#1D4738',
+    coverBackdrop: BASE.lotusPond,
     interiorPreview: BASE.bengalVillage,
     particleMode: 'petals',
     envelopeStyle: 'emerald',

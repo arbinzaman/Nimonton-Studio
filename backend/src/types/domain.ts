@@ -59,6 +59,7 @@ export interface InvitationDesign {
   layoutVariant: string;
   motif: string;
   cultureTheme?: CultureTheme;
+  sealText?: string;
   envelopeStyle: 'ivory' | 'gold' | 'crimson' | 'emerald' | 'obsidian' | 'blush' | 'marigold' | 'slate';
   palette: {
     background: string;

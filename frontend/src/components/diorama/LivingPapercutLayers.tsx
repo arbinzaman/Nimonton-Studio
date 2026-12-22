@@ -158,181 +158,67 @@ export function SwayingBotanicalFrame({
   showHills?: boolean;
   className?: string;
 }) {
-  const leafDark = tone === 'marigold' ? '#4F6B46' : '#6A836B';
-  const leafMid = tone === 'marigold' ? '#6D8A5E' : '#8BA388';
-  const leafLight = tone === 'marigold' ? '#91AE7F' : '#B2C3AD';
-  const trunk = '#B89E82';
-  const roseTone = tone === 'blush' ? 'blush' : tone === 'marigold' ? 'marigold' : 'ivory';
+  const toneFilter =
+    tone === 'blush'
+      ? 'hue-rotate(-14deg) saturate(1.06) brightness(1.02)'
+      : tone === 'marigold'
+        ? 'sepia(0.18) saturate(1.22)'
+        : 'none';
 
   return (
     <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
-      {/* LEFT TREE & HANGING VINE */}
-      <motion.div
-        className="absolute left-[-6%] top-[-2%] bottom-[8%] w-[46%] origin-bottom-left"
-        style={{ filter: 'drop-shadow(5px 6px 10px rgba(48, 60, 44, 0.25))' }}
+      {/* LEFT 3D HANDCRAFTED CARDSTOCK WING */}
+      <motion.img
+        src="/images/textures/garden-left-wing.png"
+        alt=""
+        className="absolute left-[-2%] top-0 h-[92%] w-[48%] object-cover object-left-top origin-bottom-left"
+        style={{
+          filter: `${toneFilter !== 'none' ? toneFilter + ' ' : ''}drop-shadow(6px 6px 12px rgba(42, 48, 36, 0.24))`,
+        }}
         animate={
           parted
-            ? { x: '-38%', rotate: -6 }
-            : { x: 0, rotate: [0, 1.5, -0.8, 1.2, 0] }
+            ? { x: '-44%', rotate: -5, opacity: 0.78 }
+            : { x: 0, rotate: [0, 1.3, -0.7, 1.0, 0], opacity: 1 }
         }
         transition={
           parted
-            ? { duration: 1.2, ease: [0.22, 1, 0.36, 1] }
-            : { duration: 7.5, repeat: Infinity, ease: 'easeInOut' }
+            ? { duration: 1.15, ease: [0.22, 1, 0.36, 1] }
+            : { duration: 7.4, repeat: Infinity, ease: 'easeInOut' }
         }
-      >
-        <svg viewBox="0 0 210 580" className="h-full w-full" preserveAspectRatio="xMinYMin slice">
-          {/* Tree trunk & arching branch */}
-          <path d="M18 580 C16 420 26 240 16 140 C12 96 68 58 148 34" stroke={trunk} strokeWidth="18" fill="none" strokeLinecap="round" />
-          <path d="M22 180 C62 150 96 130 132 108" stroke={trunk} strokeWidth="9" fill="none" strokeLinecap="round" />
-          {/* Background deep sage foliage */}
-          <path d="M-10 0 H185 C170 46 138 66 105 88 C75 110 70 155 48 195 C30 228 24 275 34 328 C16 365 6 410 -10 430 Z" fill={leafDark} />
-          {/* Mid sage layered leaf clusters */}
-          <motion.g
-            animate={{ rotate: [-1.2, 1.8, -1.2] }}
-            transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '45px 80px' }}
-          >
-            <path d="M-10 0 H148 C132 34 106 48 84 68 C58 92 48 124 22 146 L-10 150 Z" fill={leafMid} />
-            {[
-              [42, 34, 1.05],
-              [78, 22, 0.88],
-              [28, 72, 0.92],
-              [62, 62, 0.8],
-              [108, 38, 0.72],
-            ].map(([rx, ry, sc], i) => (
-              <PaperRose key={i} x={rx} y={ry} scale={sc} tone={roseTone} />
-            ))}
-          </motion.g>
-          {/* Hanging left sage vine */}
-          <motion.g
-            animate={{ rotate: [-2.2, 2.5, -2.2] }}
-            transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '30px 140px' }}
-          >
-            <path d="M26 140 Q38 250 28 360 Q22 435 38 500" stroke={leafMid} strokeWidth="3.5" fill="none" />
-            {[160, 198, 236, 274, 312, 350, 388, 426, 464].map((vy, i) => {
-              const side = i % 2 === 0 ? 1 : -1;
-              return (
-                <ellipse
-                  key={vy}
-                  cx={30 + side * 14}
-                  cy={vy}
-                  rx="13"
-                  ry="6.5"
-                  transform={`rotate(${side * -28} ${30 + side * 14} ${vy})`}
-                  fill={i % 3 === 0 ? leafLight : leafMid}
-                />
-              );
-            })}
-            <PaperRose x={24} y={248} scale={0.68} tone={roseTone} />
-            <PaperRose x={34} y={372} scale={0.74} tone={roseTone} />
-          </motion.g>
-          {/* Lower shrub */}
-          <path d="M-10 290 C28 292 58 320 66 365 C76 410 52 470 72 520 L-10 580 Z" fill={leafLight} opacity="0.95" />
-          <PaperRose x={36} y={470} scale={0.82} tone={roseTone} />
-          <PaperRose x={54} y={512} scale={0.7} tone={roseTone} />
-        </svg>
-      </motion.div>
+      />
 
-      {/* RIGHT TREE & HANGING VINE */}
-      <motion.div
-        className="absolute right-[-6%] top-[-2%] bottom-[8%] w-[46%] origin-bottom-right"
-        style={{ filter: 'drop-shadow(-5px 6px 10px rgba(48, 60, 44, 0.25))' }}
+      {/* RIGHT 3D HANDCRAFTED CARDSTOCK WING */}
+      <motion.img
+        src="/images/textures/garden-right-wing.png"
+        alt=""
+        className="absolute right-[-2%] top-0 h-[92%] w-[48%] object-cover object-right-top origin-bottom-right"
+        style={{
+          filter: `${toneFilter !== 'none' ? toneFilter + ' ' : ''}drop-shadow(-6px 6px 12px rgba(42, 48, 36, 0.24))`,
+        }}
         animate={
           parted
-            ? { x: '38%', rotate: 6 }
-            : { x: 0, rotate: [0, -1.6, 0.9, -1.1, 0] }
+            ? { x: '44%', rotate: 5, opacity: 0.78 }
+            : { x: 0, rotate: [0, -1.3, 0.8, -1.0, 0], opacity: 1 }
         }
         transition={
           parted
-            ? { duration: 1.2, ease: [0.22, 1, 0.36, 1] }
-            : { duration: 8.1, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }
+            ? { duration: 1.15, ease: [0.22, 1, 0.36, 1] }
+            : { duration: 8.1, repeat: Infinity, ease: 'easeInOut', delay: 0.35 }
         }
-      >
-        <svg viewBox="0 0 210 580" className="h-full w-full" preserveAspectRatio="xMaxYMin slice">
-          <g transform="translate(210 0) scale(-1 1)">
-            <path d="M18 580 C16 420 26 240 16 140 C12 96 68 58 148 34" stroke={trunk} strokeWidth="18" fill="none" strokeLinecap="round" />
-            <path d="M22 180 C62 150 96 130 132 108" stroke={trunk} strokeWidth="9" fill="none" strokeLinecap="round" />
-            <path d="M-10 0 H185 C170 46 138 66 105 88 C75 110 70 155 48 195 C30 228 24 275 34 328 C16 365 6 410 -10 430 Z" fill={leafDark} />
-            <motion.g
-              animate={{ rotate: [1.4, -1.6, 1.4] }}
-              transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut' }}
-              style={{ transformOrigin: '45px 80px' }}
-            >
-              <path d="M-10 0 H148 C132 34 106 48 84 68 C58 92 48 124 22 146 L-10 150 Z" fill={leafMid} />
-              {[
-                [46, 36, 1.0],
-                [86, 26, 0.85],
-                [32, 76, 0.92],
-                [72, 66, 0.78],
-                [112, 42, 0.72],
-              ].map(([rx, ry, sc], i) => (
-                <PaperRose key={i} x={rx} y={ry} scale={sc} tone={roseTone} />
-              ))}
-            </motion.g>
-            <motion.g
-              animate={{ rotate: [2.4, -2.2, 2.4] }}
-              transition={{ duration: 6.7, repeat: Infinity, ease: 'easeInOut' }}
-              style={{ transformOrigin: '30px 140px' }}
-            >
-              <path d="M26 140 Q38 250 28 360 Q22 435 38 500" stroke={leafMid} strokeWidth="3.5" fill="none" />
-              {[168, 206, 244, 282, 320, 358, 396, 434, 472].map((vy, i) => {
-                const side = i % 2 === 0 ? 1 : -1;
-                return (
-                  <ellipse
-                    key={vy}
-                    cx={30 + side * 14}
-                    cy={vy}
-                    rx="13"
-                    ry="6.5"
-                    transform={`rotate(${side * -28} ${30 + side * 14} ${vy})`}
-                    fill={i % 3 === 0 ? leafLight : leafMid}
-                  />
-                );
-              })}
-              <PaperRose x={24} y={288} scale={0.68} tone={roseTone} />
-              <PaperRose x={34} y={412} scale={0.76} tone={roseTone} />
-            </motion.g>
-            <path d="M-10 290 C28 292 58 320 66 365 C76 410 52 470 72 520 L-10 580 Z" fill={leafLight} opacity="0.95" />
-            <PaperRose x={34} y={468} scale={0.8} tone={roseTone} />
-          </g>
-        </svg>
-      </motion.div>
+      />
 
-      {/* BOTTOM ROLLING SAGE HILLS & WHITE FLOWER BEDS */}
+      {/* BOTTOM ROLLING 3D ROSE HILLS STRIP */}
       {showHills && (
-        <motion.div
-          className="absolute inset-x-0 bottom-[-2%] h-[28%]"
-          style={{ filter: 'drop-shadow(0 -5px 8px rgba(48, 60, 44, 0.22))' }}
-          animate={{ y: [0, -3, 0] }}
-          transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <svg viewBox="0 0 420 180" className="h-full w-full" preserveAspectRatio="none">
-            {/* Back hill */}
-            <path d="M0 95 Q95 36 210 88 Q325 40 420 82 V180 H0 Z" fill={leafLight} />
-            {/* Front hill left */}
-            <path d="M-10 112 Q85 52 225 140 L215 180 H-10 Z" fill={leafMid} />
-            {/* Front hill right */}
-            <path d="M195 146 Q315 58 430 118 V180 H195 Z" fill={leafDark} />
-            {/* Tiny leaf blades */}
-            {[
-              [24, 108, 12], [58, 92, -8], [108, 102, 10], [156, 128, -14],
-              [274, 118, 12], [326, 98, -10], [374, 106, 8],
-            ].map(([bx, by, rot], idx) => (
-              <ellipse key={idx} cx={bx} cy={by} rx="18" ry="6" transform={`rotate(${rot} ${bx} ${by})`} fill={idx % 2 === 0 ? leafLight : leafDark} opacity="0.85" />
-            ))}
-            {/* Flower beds */}
-            <PaperRose x={34} y={122} scale={1.18} tone={roseTone} />
-            <PaperRose x={72} y={136} scale={0.95} tone={roseTone} />
-            <PaperRose x={118} y={148} scale={0.86} tone={roseTone} />
-            <PaperRose x={148} y={126} scale={0.72} tone={roseTone} />
-            <PaperRose x={278} y={134} scale={0.85} tone={roseTone} />
-            <PaperRose x={316} y={146} scale={1.08} tone={roseTone} />
-            <PaperRose x={364} y={122} scale={1.25} tone={roseTone} />
-            <PaperRose x={392} y={150} scale={0.88} tone={roseTone} />
-          </svg>
-        </motion.div>
+        <motion.img
+          src="/images/textures/garden-bottom-roses.png"
+          alt=""
+          className="absolute inset-x-[-2%] bottom-[-1%] w-[104%] h-auto max-h-[30%] object-cover object-bottom"
+          style={{
+            filter: `${toneFilter !== 'none' ? toneFilter + ' ' : ''}drop-shadow(0 -6px 12px rgba(42, 52, 38, 0.22))`,
+          }}
+          animate={{ y: [0, -3.5, 0] }}
+          transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut' }}
+        />
       )}
     </div>
   );

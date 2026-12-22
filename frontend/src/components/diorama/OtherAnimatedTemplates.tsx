@@ -438,8 +438,9 @@ export function VintageDiaryEngine(props: DioramaInvitationProps) {
 
       <AnimatePresence mode="wait">
         {pager.scene === 0 && (
-          <motion.div key="vd-0" initial={{ opacity: 1 }} exit={{ rotateY: -90, opacity: 0 }} transition={{ duration: 0.7 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-7 origin-left">
-            <motion.div animate={{ y: [0, -5, 0] }} transition={{ duration: 4.5, repeat: Infinity }} className="relative w-full max-w-[300px] aspect-[3/4.1] rounded-r-2xl rounded-l-sm border-2 border-[#C7A15A]/65 bg-gradient-to-br from-[#6D4732] via-[#593826] to-[#3E261A] shadow-[16px_22px_38px_rgba(0,0,0,0.55)] p-6 flex flex-col items-center justify-between text-center">
+          <motion.div key="vd-0" initial={{ opacity: 1 }} exit={{ rotateY: -90, opacity: 0 }} transition={{ duration: 0.7 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 origin-left">
+            <img src="/images/storybook/theme-vintage-diary.jpg" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-50" />
+            <motion.div animate={{ y: [0, -5, 0] }} transition={{ duration: 4.5, repeat: Infinity }} className="relative z-10 w-full max-w-[300px] aspect-[3/4.1] rounded-r-2xl rounded-l-sm border-2 border-[#C7A15A]/75 bg-gradient-to-br from-[#6D4732]/92 via-[#593826]/92 to-[#3E261A]/95 shadow-[16px_22px_38px_rgba(0,0,0,0.58)] p-6 flex flex-col items-center justify-between text-center paper-grain">
               <motion.div className="absolute -top-2 right-8 w-5 h-16 bg-gradient-to-b from-[#D4AE52] to-[#9E7422] shadow-md origin-top" style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)' }} animate={{ rotate: [-4, 4, -4] }} transition={{ duration: 3.4, repeat: Infinity }} />
               <p className="mt-4 font-bengali text-[11px] text-[#E9CA82]">{f.isBn ? f.culture.eyebrowBn : f.culture.eyebrowEn}</p>
               <div className="space-y-3">
@@ -547,14 +548,22 @@ export function BengaliWatercolorEngine(props: DioramaInvitationProps) {
       <AnimatePresence mode="wait">
         {pager.scene === 0 && (
           <motion.div key="bw-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative z-20 flex h-full flex-col items-center justify-center px-6 text-center space-y-4">
+            <img src="/images/storybook/theme-watercolor-bengal.jpg" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30" />
             <svg viewBox="0 0 420 720" className="pointer-events-none absolute inset-0 h-full w-full" fill="none">
               <motion.path d="M-20 120 C120 80 100 280 240 240 C360 210 310 420 440 390" stroke="#A12429" strokeWidth="4" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2.2 }} />
               <motion.path d="M-20 132 C128 92 108 292 248 252 C368 222 318 432 440 402" stroke="#D4A64A" strokeWidth="1.6" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2.6, delay: 0.2 }} />
             </svg>
             <FallingRosePetals tone="rose" className="z-0" />
-            <span className="relative z-10 rounded-full bg-[#8B1E24]/10 px-4 py-1 font-bengali text-xs font-semibold text-[#8B1E24]">{f.isBn ? f.culture.eyebrowBn : f.culture.eyebrowEn}</span>
-            <motion.img src={f.culture.standing} alt={f.coupleNames} className="relative z-10 h-52 w-auto object-contain drop-shadow-xl" animate={{ y: [0, -5, 0] }} transition={{ duration: 4.4, repeat: Infinity }} />
-            <h2 className="relative z-10 font-bn-serif text-3xl font-bold text-[#6B1A1F]">{f.coupleNames}</h2>
+            <span className="relative z-10 rounded-full bg-[#8B1E24]/12 px-4 py-1 font-bengali text-xs font-semibold text-[#8B1E24]">{f.isBn ? f.culture.eyebrowBn : f.culture.eyebrowEn}</span>
+            <motion.img src={f.culture.standing} alt={f.coupleNames} className="relative z-10 h-44 w-auto object-contain drop-shadow-xl -mb-7" animate={{ y: [0, -5, 0] }} transition={{ duration: 4.4, repeat: Infinity }} />
+            {/* Stitched Cream Envelope (সেলাই করা খাম) */}
+            <div className="relative z-20 w-[88%] max-w-[290px] rounded-md border-2 border-dashed border-[#A12429]/65 bg-[#FCF5E8]/95 px-5 py-6 shadow-2xl paper-grain">
+              <div className="mx-auto mb-2 h-8 w-8 rounded-full bg-[#84272D] border border-[#E2B2A2] shadow flex items-center justify-center">
+                <span className="font-bn-serif text-[10px] font-bold text-[#FFF3E2]">আ</span>
+              </div>
+              <h2 className="font-bn-serif text-2xl font-bold text-[#6B1A1F]">{f.coupleNames}</h2>
+              <p className="font-bengali text-[11px] text-[#7A4B38] mt-1">{f.dateText}</p>
+            </div>
             <SwayingWaxSealTag label={f.isBn ? 'আমন্ত্রণ\nদেখুন' : 'View\nInvitation'} onClick={() => pager.goTo(1)} />
           </motion.div>
         )}
@@ -658,13 +667,23 @@ export function BlushFloralEngine(props: DioramaInvitationProps) {
       <AnimatePresence mode="wait">
         {pager.scene === 0 && (
           <motion.div key="bf-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center px-6 text-center space-y-4">
+            <img src="/images/storybook/theme-blush-floral.jpg" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" />
             <SwayingBotanicalFrame tone="blush" className="z-0" />
             <FlutteringButterflies tone="blush" className="z-10" />
-            <div className="relative z-20 w-[86%] max-w-[290px] aspect-[1.45/1] rounded-md bg-[#F7E7E6] border border-[#E2C2C0] shadow-2xl flex flex-col items-center justify-center p-5">
+            <div className="relative z-20 w-[86%] max-w-[290px] aspect-[1.45/1] rounded-md bg-[#F9EAE9]/95 border-2 border-dashed border-[#D3A0A3] shadow-2xl flex flex-col items-center justify-center p-5 paper-grain">
               <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-3 bg-[#C89295]/85" />
               <div className="relative z-10 h-14 w-14 rounded-full bg-[#9E5258] border-2 border-[#F4D5D3] flex items-center justify-center shadow-lg">
                 <Sparkles className="h-5 w-5 text-[#FFF5F2]" />
               </div>
+              {/* Swinging Silk Pink Tassel */}
+              <motion.div
+                className="relative z-10 mt-1 flex flex-col items-center origin-top"
+                animate={{ rotate: [-5, 5, -5] }}
+                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <div className="h-6 w-[2px] bg-[#C88D88]" />
+                <div className="h-8 w-3 rounded-b-full bg-gradient-to-b from-[#D4979A] to-[#B0696F] shadow" />
+              </motion.div>
             </div>
             <h2 className="relative z-20 font-bn-serif text-3xl font-bold text-[#612C30]">{f.coupleNames}</h2>
             <SwayingWaxSealTag label={f.isBn ? 'ফুলের খাম\nখুলুন' : 'Open Floral\nEnvelope'} onClick={() => pager.goTo(1)} />

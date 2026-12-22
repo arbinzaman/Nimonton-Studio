@@ -151,50 +151,60 @@ export const FALLBACK_TEMPLATES: TemplateItem[] = [
     'Kagojer Ghor · Papercut Garden',
     'কাগজের ঘর',
     'Wedding',
-    '10-scene handcrafted 3D papercut garden diorama with swaying trees, drifting clouds, cracking wax seal, parting velvet curtains, swinging lanterns, postbox wishes & hanging-tag RSVP.',
-    'সাদা গোলাপের বাগান, উড়ন্ত মেঘ, মোম-সিল ভাঙা খাম, পর্দা সরানো মঞ্চ, ঝুলন্ত লণ্ঠন, ডাকবাক্স ও ট্যাগ RSVP সহ ১০ দৃশ্যের জীবন্ত ৩ডি আমন্ত্রণ।',
+    '10-scene handcrafted 3D papercut garden diorama with swaying rose trees, drifting clouds, realistic melted wax seal, parting velvet curtains, chandeliers, postbox wishes & hanging-tag RSVP.',
+    'সাদা গোলাপের বাগান, উড়ন্ত মেঘ, মোম-সিল ভাঙা খাম, পর্দা সরানো মঞ্চ, ঝাড়বাতি, ডাকবাক্স ও ট্যাগ RSVP সহ ১০ দৃশ্যের জীবন্ত ৩ডি আমন্ত্রণ।',
     'Wedding Celebration',
     'শুভ বিবাহ অনুষ্ঠান'
   ),
   makeFallback(
-    'traditional-bengali-wedding',
-    'Aacholer Shuto · Bengali Watercolor',
-    'আঁচলের সুতো',
-    'Wedding',
-    'Animated red silk Benarasi threads, rotating Alpona mandalas & floating rose petals celebrating timeless Bengali heritage.',
-    'লাল বেনারসি সুতো, ঘূর্ণায়মান আলপনা ও ঝরা গোলাপের পাপড়িতে বাঙালি ঐতিহ্যের জীবন্ত বিবাহপত্র।',
-    'Traditional Bengali Wedding',
-    'ঐতিহ্যবাহী বাঙালি বিয়ে'
-  ),
-  makeFallback(
     'minimalist-wedding',
-    'Amader Khata · Vintage Diary',
+    'Amader Khata · Vintage Scrapbook',
     'আমাদের খাতা',
     'Wedding',
-    '3D page-flipping leather-bound hardcover diary with a swaying gold ribbon bookmark and ruled memory pages.',
-    'সোনালি ফিতা বুকমার্ক ও পাতা উল্টানো ভিন্টেজ ডায়েরির আদলে হৃদয়ছোঁয়া আমন্ত্রণপত্র।',
+    'Handcrafted kraft-paper scrapbook diary with jute twine, brass gramophone, floating musical notes, washi-taped memory pages & RSVP.',
+    'পাটের দড়ি বাঁধা ক্রাফট পেপার ডায়েরি, ভিন্টেজ গ্রামোফোন ও পাতা উল্টানো স্মৃতির আমন্ত্রণপত্র।',
     'Our Story Begins',
     'আমাদের গল্পের খাতা'
   ),
   makeFallback(
-    'royal-gold-wedding',
-    'Shonali Prohor · Royal Gold',
-    'স্বর্ণালি প্রহর',
+    'traditional-bengali-wedding',
+    'Aacholer Shuto · Stitched Silk',
+    'আঁচলের সুতো',
     'Wedding',
-    'Full 10-scene papercut wedding diorama elevated with antique gold accents and glowing fireflies.',
-    'সোনালি জ্যোতি ও প্রজ্বলিত জোনাকির আবহে রাজকীয় ১০ দৃশ্যের বিবাহপত্র।',
-    'Royal Wedding Soirée',
-    'রাজকীয় শুভ বিবাহ'
+    'Stitched cream Jamdani envelope opening into a weaving red silk thread journey with gliding bridal palanquin, palace archway & rotating Alpona.',
+    'সেলাই করা খাম, লাল বেনারসি সুতো, পালকি ও আলপনার ছোঁয়ায় বাঙালি ঐতিহ্যের জীবন্ত বিবাহপত্র।',
+    'Traditional Bengali Wedding',
+    'ঐতিহ্যবাহী বাঙালি বিয়ে'
   ),
   makeFallback(
     'romantic-modern-wedding',
-    'Fuler Kham · Blush Floral',
+    'Fuler Kham · Blush Tassel',
     'ফুলের খাম',
     'Wedding',
-    'Blush silk envelope unfolding into floating pressed roses, pastel botanicals & warm modern typography.',
-    'গোলাপি সিল্ক খাম, ভাসমান ফুল ও কোমল প্যাস্টেল রঙে রোমান্টিক আধুনিক আমন্ত্রণ।',
+    'Blush stitched envelope with swinging pink silk tassel unfolding into a Parisian floral gazebo, butterflies & crystal chandelier ballroom.',
+    'গোলাপি সিল্ক ঝালরওয়ালা খাম, প্যারিসিয়ান ফুলের গ্যাজেবো ও ঝাড়বাতি বলরুমের রোমান্টিক আমন্ত্রণ।',
     'Together Forever',
     'ভালোবাসার ফুলের খাম'
+  ),
+  makeFallback(
+    'royal-gold-wedding',
+    'Old Dhaka Lane · পুরান ঢাকার গলি',
+    'পুরান ঢাকার গলি',
+    'Wedding',
+    'Charming Old Dhaka heritage alleyway with animated bicycle couple, painted street posters, waving bunting, optional clothesline photos & postbox wishes.',
+    'পুরান ঢাকার ঐতিহ্যবাহী গলি, সাইকেলে বর-কনে, দেয়াল পোস্টার, দড়িতে ঝোলানো ছবি ও লাল ডাকবাক্সের জীবন্ত আমন্ত্রণ।',
+    'Old Dhaka Wedding Story',
+    'পুরান ঢাকার বিয়ের গল্প'
+  ),
+  makeFallback(
+    'elegant-anniversary',
+    'Lotus Pond · পদ্মপুকুর',
+    'পদ্মপুকুর',
+    'Anniversary',
+    'Story-style watercolor emerald lotus pond with blooming tap-to-open pink lotus, gliding lantern boat, floating lotus schedule & RSVP.',
+    'পদ্মফুল ছুঁলেই নৌকায় ভেসে আসে বর-কনে, জলের ঢেউ ও স্টোরি সোয়াইপের মায়াবী পদ্মপুকুর আমন্ত্রণ।',
+    'Lotus Pond Celebration',
+    'পদ্মপুকুরের আমন্ত্রণ'
   ),
   makeFallback(
     'dark-elegant-wedding',
@@ -235,16 +245,6 @@ export const FALLBACK_TEMPLATES: TemplateItem[] = [
     'আংটি বদল ও বাগদানের আনন্দঘন মুহূর্তের জন্য জীবন্ত কাগজের বাগান।',
     'Engagement Ceremony',
     'শুভ বাগদান অনুষ্ঠান'
-  ),
-  makeFallback(
-    'elegant-anniversary',
-    'Chironton Bhalobasha · Anniversary',
-    'চিরন্তন ভালোবাসা',
-    'Anniversary',
-    'Romantic floral envelope celebrating years of shared warmth and memories.',
-    'দাম্পত্য জীবনের মধুর বছরগুলো উদযাপনের জন্য স্নিগ্ধ আমন্ত্রণ।',
-    'Anniversary Celebration',
-    'শুভ বিবাহবার্ষিকী'
   ),
   makeFallback(
     'birthday-celebration',

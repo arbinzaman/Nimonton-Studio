@@ -362,6 +362,18 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
                 </div>
 
                 <div className="space-y-1.5">
+                  <Label className="font-bn text-xs">{editLang === 'bn' ? 'মোম-সিলের লেখা (ঐচ্ছিক, খামের সিল)' : 'Wax Seal Monogram (Optional)'}</Label>
+                  <Input
+                    value={draft.design.sealText || ''}
+                    maxLength={12}
+                    onChange={(e) =>
+                      updateDraft((p) => ({ ...p, design: { ...p.design, sealText: e.target.value } }))
+                    }
+                    placeholder={editLang === 'bn' ? 'যেমন: আ · সু' : 'e.g. A · S'}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
                   <Label className="font-bn text-xs">{editLang === 'bn' ? 'অনুষ্ঠানের শিরোনাম' : 'Event Title'}</Label>
                   <Input value={draft.content[editLang].eventTitle} onChange={(e) => updateLocaleField('eventTitle', e.target.value)} placeholder={editLang === 'bn' ? 'শুভ নিকাহ ও ওয়ালিমা' : 'Wedding Celebration'} />
                 </div>
@@ -504,20 +516,52 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
             {step === 3 && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="font-bn-serif text-xl font-bold text-charcoal">ছবি ও ব্যাকগ্রাউন্ড গান</h2>
-                  <p className="font-bn text-xs text-stone-muted">নিজের ছবি আপলোড করুন এবং পছন্দের মিউজিক যুক্ত করুন</p>
+                  <h2 className="font-bn-serif text-xl font-bold text-charcoal">ছবি (ঐচ্ছিক) ও ব্যাকগ্রাউন্ড গান</h2>
+                  <p className="font-bn text-xs text-stone-muted">ছবি না দিলেও কার্ডটি সুন্দর অ্যানিমেটেড ইলাস্ট্রেশন সহ সম্পূর্ণ দেখাবে।</p>
                 </div>
-                <MediaPanel
-                  invitationId={invitationId}
-                  coverImageUrl={draft.coverImageUrl}
-                  coverFocalPoint={draft.design.coverFocalPoint}
-                  galleryMedia={galleryMedia}
-                  onCoverChange={(url) => updateDraft((p) => ({ ...p, coverImageUrl: url }))}
-                  onFocalChange={(focal) =>
-                    updateDraft((p) => ({ ...p, design: { ...p.design, coverFocalPoint: focal } }))
-                  }
-                  onGalleryChange={setGalleryMedia}
-                />
+
+                {/* Explicit Optional Photo Toggle */}
+                <div className="rounded-2xl border border-sand bg-ivory p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-bn text-xs font-bold text-charcoal">ব্যক্তিগত ছবি দেখান (ঐচ্ছিক)</p>
+                      <p className="font-bn text-[11px] text-stone-muted">
+                        বন্ধ রাখলে শুধু হাতে-আঁকা ইলাস্ট্রেশন ও অ্যানিমেশন দেখাবে।
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateDraft((p) => ({
+                          ...p,
+                          design: { ...p.design, showGallery: !p.design.showGallery },
+                        }))
+                      }
+                      className={`rounded-full px-3.5 py-1.5 font-bn text-[11px] font-bold transition-all shrink-0 ${
+                        draft.design.showGallery
+                          ? 'bg-[#4E1B16] text-[#FFF8EA]'
+                          : 'bg-beige text-stone-muted border border-sand'
+                      }`}
+                    >
+                      {draft.design.showGallery ? 'চালু' : 'বন্ধ (ঐচ্ছিক)'}
+                    </button>
+                  </div>
+                </div>
+
+                {(draft.design.showGallery || galleryMedia.length > 0 || Boolean(draft.coverImageUrl)) && (
+                  <MediaPanel
+                    invitationId={invitationId}
+                    coverImageUrl={draft.coverImageUrl}
+                    coverFocalPoint={draft.design.coverFocalPoint}
+                    galleryMedia={galleryMedia}
+                    onCoverChange={(url) => updateDraft((p) => ({ ...p, coverImageUrl: url }))}
+                    onFocalChange={(focal) =>
+                      updateDraft((p) => ({ ...p, design: { ...p.design, coverFocalPoint: focal } }))
+                    }
+                    onGalleryChange={setGalleryMedia}
+                  />
+                )}
+
                 <div className="border-t border-sand pt-5">
                   <EditorMusicPanel
                     selectedTrackId={draft.musicTrackId}
