@@ -13,7 +13,11 @@ import {
 } from 'lucide-react';
 import { ThreeAtmosphere } from '@/components/invitation-3d/ThreeAtmosphere';
 import { getCultureAssets } from './cultureAssets';
-import { LiveCountdownBoxes, CalendarAndMapActions } from './StorytellingHelpers';
+import {
+  LiveCountdownBoxes,
+  CalendarAndMapActions,
+  useDiscreteWheelTrap,
+} from './StorytellingHelpers';
 import {
   SwayingMarigoldGarlands,
   SwayingBuntingFlags,
@@ -625,12 +629,22 @@ export function LotusPondEngine(props: DioramaInvitationProps) {
   const [lang, setLang] = React.useState<'bn' | 'en'>(props.languageMode === 'en' ? 'en' : 'bn');
   const f = useFields(props, lang);
   const pager = usePager(props.defaultOpen ? 1 : 0, props.onAudioUnlock);
+  const stageRef = React.useRef<HTMLDivElement | null>(null);
+  useDiscreteWheelTrap(
+    stageRef,
+    (dir) => {
+      if (dir > 0 && pager.scene < EIGHT - 1) pager.goTo(pager.scene + 1);
+      else if (dir < 0 && pager.scene > 0) pager.goTo(pager.scene - 1);
+    },
+    !props.compact
+  );
 
   return (
     <div
-      className={`relative mx-auto overflow-hidden border-[#2A6F67] ${frameClass(props)}`}
+      ref={stageRef}
+      className={`relative mx-auto overflow-hidden overscroll-contain border-[#2A6F67] ${frameClass(props)}`}
       style={{ background: 'linear-gradient(180deg, #0D2D33 0%, #144A4D 48%, #0E3439 100%)' }}
-      onWheel={pager.onWheel} onTouchStart={pager.onTouchStart} onTouchEnd={pager.onTouchEnd}
+      onTouchStart={pager.onTouchStart} onTouchEnd={pager.onTouchEnd}
     >
       {/* Story-Style Progress Bars Across Top */}
       <div className="pointer-events-none absolute inset-x-3 top-2.5 z-50 flex gap-1">

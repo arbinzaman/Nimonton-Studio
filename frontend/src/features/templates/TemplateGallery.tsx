@@ -359,11 +359,16 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
 
   React.useEffect(() => {
     if (!previewTemplate) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closePreview();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [previewTemplate, closePreview]);
 
   const toggleFavorite = useMutation({
@@ -596,8 +601,8 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
               ))}
             </div>
 
-            {/* Full Living Multi-Layer Animated Diorama */}
-            <div className="flex-1 overflow-hidden p-2 bg-[#EFE5D5] flex items-center justify-center">
+            {/* Full Living Multi-Layer Animated Diorama (strictly scroll-isolated) */}
+            <div className="flex-1 overflow-hidden overscroll-contain p-2 bg-[#EFE5D5] flex items-center justify-center">
               <AnimatedInvitationExperience
                 title={previewTemplate.name}
                 content={previewTemplate.defaultContent}

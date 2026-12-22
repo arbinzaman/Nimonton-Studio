@@ -193,3 +193,69 @@ export function splitCoupleNames(coupleNames: string, isBn: boolean): [string, s
   }
   return isBn ? ['আরবিন', 'সুমাইয়া'] : ['Arbin', 'Sumaiya'];
 }
+
+/**
+ * Strictly isolates wheel scrolling inside a scrollable invitation container so
+ * the outer website NEVER scrolls — even when hitting top/bottom bounds or when
+ * the inner canvas is currently non-scrollable (e.g. sealed cover screen).
+ */
+export function useIsolateScrollContainer(
+  ref: React.RefObject<HTMLDivElement | null>,
+  active = true
+) {
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || !active) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      const { scrollTop, scrollHeight, clientHeight } = el;
+      const canScroll = scrollHeight > clientHeight + 1;
+      e.stopPropagation();
+
+      if (!canScroll) {
+        e.preventDefault();
+        return;
+      }
+
+      const atTop = scrollTop <= 0 && e.deltaY < 0;
+      const atBottom = scrollTop + clientHeight >= scrollHeight - 1 && e.deltaY > 0;
+      if (atTop || atBottom) {
+        e.preventDefault();
+      }
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [ref, active]);
+}
+
+/**
+ * Attaches a non-passive wheel trap for discrete scene-by-scene diorama engines
+ * so scrolling inside the frame advances scenes without scrolling the outer page.
+ */
+export function useDiscreteWheelTrap(
+  ref: React.RefObject<HTMLDivElement | null>,
+  onDelta: (dir: 1 | -1) => void,
+  enabled = true
+) {
+  const lockRef = React.useRef(0);
+  const callbackRef = React.useRef(onDelta);
+  callbackRef.current = onDelta;
+
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || !enabled) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - lockRef.current < 620 || Math.abs(e.deltaY) < 20) return;
+      lockRef.current = now;
+      callbackRef.current(e.deltaY > 0 ? 1 : -1);
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [ref, enabled]);
+}

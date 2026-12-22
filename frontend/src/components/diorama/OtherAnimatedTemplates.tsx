@@ -24,6 +24,7 @@ import {
   LiveCountdownBoxes,
   CalendarAndMapActions,
   splitCoupleNames,
+  useDiscreteWheelTrap,
 } from './StorytellingHelpers';
 import {
   DriftingPaperClouds,
@@ -1207,12 +1208,22 @@ export function BlushFloralEngine(props: DioramaInvitationProps) {
   const [lang, setLang] = React.useState<'bn' | 'en'>(props.languageMode === 'en' ? 'en' : 'bn');
   const f = useLocalizedFields(props, lang);
   const pager = useScenePager(props.defaultOpen ? 1 : 0, EIGHT_SCENES, props.compact, props.onAudioUnlock);
+  const stageRef = React.useRef<HTMLDivElement | null>(null);
+  useDiscreteWheelTrap(
+    stageRef,
+    (dir) => {
+      if (dir > 0 && pager.scene < EIGHT_SCENES - 1) pager.goTo(pager.scene + 1);
+      else if (dir < 0 && pager.scene > 0) pager.goTo(pager.scene - 1);
+    },
+    !props.compact
+  );
 
   return (
     <div
-      className={`relative mx-auto overflow-hidden border-[#E5C9C8] ${getFrameClass(props)}`}
+      ref={stageRef}
+      className={`relative mx-auto overflow-hidden overscroll-contain border-[#E5C9C8] ${getFrameClass(props)}`}
       style={{ background: 'linear-gradient(180deg, #F8ECEA 0%, #EFE0DF 55%, #E7D2D1 100%)' }}
-      onWheel={pager.onWheel} onTouchStart={pager.onTouchStart} onTouchEnd={pager.onTouchEnd}
+      onTouchStart={pager.onTouchStart} onTouchEnd={pager.onTouchEnd}
     >
       <StageChrome scene={pager.scene} total={EIGHT_SCENES} lang={lang} setLang={setLang} goTo={pager.goTo} compact={props.compact} fullScreenMobile={props.fullScreenMobile} />
       <DriftingPaperClouds tint="#FFF8F7" />
@@ -1313,17 +1324,27 @@ export function FestiveCelebrationEngine(props: DioramaInvitationProps) {
   const f = useLocalizedFields(props, lang);
   const isHolud = props.theme.slug === 'holud-invitation';
   const pager = useScenePager(props.defaultOpen ? 1 : 0, EIGHT_SCENES, props.compact, props.onAudioUnlock);
+  const stageRef = React.useRef<HTMLDivElement | null>(null);
+  useDiscreteWheelTrap(
+    stageRef,
+    (dir) => {
+      if (dir > 0 && pager.scene < EIGHT_SCENES - 1) pager.goTo(pager.scene + 1);
+      else if (dir < 0 && pager.scene > 0) pager.goTo(pager.scene - 1);
+    },
+    !props.compact
+  );
 
   return (
     <div
-      className={`relative mx-auto overflow-hidden ${getFrameClass(props)}`}
+      ref={stageRef}
+      className={`relative mx-auto overflow-hidden overscroll-contain ${getFrameClass(props)}`}
       style={{
         borderColor: isHolud ? '#E6C275' : '#3C4662',
         background: isHolud
           ? 'linear-gradient(180deg, #FFF3CC 0%, #FCE2A2 55%, #F2CA6C 100%)'
           : 'linear-gradient(180deg, #0D1628 0%, #1B2945 58%, #2B2235 100%)',
       }}
-      onWheel={pager.onWheel} onTouchStart={pager.onTouchStart} onTouchEnd={pager.onTouchEnd}
+      onTouchStart={pager.onTouchStart} onTouchEnd={pager.onTouchEnd}
     >
       <StageChrome scene={pager.scene} total={EIGHT_SCENES} lang={lang} setLang={setLang} goTo={pager.goTo} compact={props.compact} fullScreenMobile={props.fullScreenMobile} />
       {isHolud ? (

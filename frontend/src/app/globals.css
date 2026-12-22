@@ -149,6 +149,45 @@
     repeating-linear-gradient(transparent, transparent 27px, rgba(135, 112, 86, 0.22) 28px);
 }
 
+/* Hide scrollbars cleanly inside continuous-scroll phone storyboards */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tactile crumpled kraft paper canvas for আমাদের খাতা */
+.kraft-paper-canvas {
+  background-color: #d8c2a2;
+  background-image:
+    radial-gradient(ellipse at 22% 18%, rgba(255, 246, 228, 0.42) 0%, transparent 45%),
+    radial-gradient(ellipse at 78% 36%, rgba(124, 92, 58, 0.16) 0%, transparent 48%),
+    radial-gradient(ellipse at 30% 72%, rgba(255, 242, 218, 0.34) 0%, transparent 42%),
+    radial-gradient(ellipse at 82% 84%, rgba(118, 86, 52, 0.2) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23k)' opacity='0.14'/%3E%3C/svg%3E");
+}
+
+/* Warm letterpress ivory cotton paper scroll for আঁচলের সুতো */
+.ivory-cotton-paper {
+  background-color: #f5ece0;
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(255, 252, 245, 0.65), transparent 45%),
+    radial-gradient(circle at 80% 60%, rgba(212, 185, 152, 0.22), transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23c)' opacity='0.06'/%3E%3C/svg%3E");
+}
+
+/* Realistic jagged torn paper sheet polygon */
+.jagged-torn-sheet {
+  clip-path: polygon(
+    1% 2%, 8% 0.5%, 16% 2%, 25% 0.5%, 35% 1.8%, 46% 0.4%, 58% 2%, 70% 0.6%,
+    82% 1.8%, 92% 0.5%, 99% 2%, 100% 97.5%, 92% 99.5%, 83% 97.8%, 72% 99.4%,
+    60% 97.5%, 48% 99.5%, 36% 97.8%, 24% 99.4%, 13% 97.6%, 4% 99.2%, 0% 97.5%
+  );
+}
+
 .velvet-atelier {
   background-color: #1c0d11;
   background-image:

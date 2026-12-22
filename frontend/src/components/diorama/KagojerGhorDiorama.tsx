@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ThreeAtmosphere } from '@/components/invitation-3d/ThreeAtmosphere';
 import { getCultureAssets } from './cultureAssets';
+import { useDiscreteWheelTrap } from './StorytellingHelpers';
 import {
   DriftingPaperClouds,
   SwayingBotanicalFrame,
@@ -157,7 +158,7 @@ export function KagojerGhorDiorama({
   const [rsvpError, setRsvpError] = React.useState<string | null>(null);
 
   const touchStartY = React.useRef<number | null>(null);
-  const wheelLock = React.useRef<number>(0);
+  const stageRef = React.useRef<HTMLDivElement | null>(null);
 
   const isBn = lang === 'bn';
   const culture = getCultureAssets(design.cultureTheme);
@@ -230,15 +231,14 @@ export function KagojerGhorDiorama({
     }
   };
 
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (compact) return;
-    const now = Date.now();
-    if (now - wheelLock.current < 650) return;
-    if (Math.abs(e.deltaY) < 24) return;
-    wheelLock.current = now;
-    if (e.deltaY > 0 && scene < TOTAL_SCENES - 1) goTo(scene + 1);
-    else if (e.deltaY < 0 && scene > 0) goTo(scene - 1);
-  };
+  useDiscreteWheelTrap(
+    stageRef,
+    (dir) => {
+      if (dir > 0 && scene < TOTAL_SCENES - 1) goTo(scene + 1);
+      else if (dir < 0 && scene > 0) goTo(scene - 1);
+    },
+    !compact
+  );
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     touchStartY.current = e.touches[0]?.clientY ?? null;
@@ -357,8 +357,8 @@ export function KagojerGhorDiorama({
 
   return (
     <div
-      className={`relative mx-auto select-none overflow-hidden border-[#DFCEB3] bg-[#F1C9B0] ${frameHeightClass}`}
-      onWheel={handleWheel}
+      ref={stageRef}
+      className={`relative mx-auto select-none overflow-hidden overscroll-contain border-[#DFCEB3] bg-[#F1C9B0] ${frameHeightClass}`}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >

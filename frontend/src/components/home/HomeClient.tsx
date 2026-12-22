@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { apiRequest } from '@/lib/apiClient';
-import { KagojerGhorDiorama } from '@/components/diorama/KagojerGhorDiorama';
+import { AnimatedInvitationExperience } from '@/components/diorama/AnimatedInvitationExperience';
 import { FallingRosePetals } from '@/components/diorama/LivingPapercutLayers';
 import { ThreeAtmosphere } from '@/components/invitation-3d/ThreeAtmosphere';
 import { CULTURE_OPTIONS, type CultureTheme } from '@/components/diorama/cultureAssets';
@@ -156,9 +156,17 @@ const FAQS = [
   },
 ];
 
+const HERO_STORIES = [
+  { slug: 'traditional-bengali-wedding', labelBn: 'আঁচলের সুতো', category: 'Wedding' },
+  { slug: 'royal-gold-wedding', labelBn: 'পুরান ঢাকার গলি', category: 'Wedding' },
+  { slug: 'minimalist-wedding', labelBn: 'আমাদের খাতা', category: 'Wedding' },
+  { slug: 'luxury-floral-wedding', labelBn: 'কাগজের ঘর', category: 'Wedding' },
+];
+
 export function HomeClient() {
   const [liveTemplates, setLiveTemplates] = React.useState<TemplateItem[]>([]);
   const [heroCulture, setHeroCulture] = React.useState<CultureTheme>('muslim');
+  const [heroSlug, setHeroSlug] = React.useState<string>('traditional-bengali-wedding');
   const [openFaq, setOpenFaq] = React.useState<number | null>(0);
 
   React.useEffect(() => {
@@ -173,7 +181,11 @@ export function HomeClient() {
     };
   }, []);
 
-  const heroTemplate = FALLBACK_TEMPLATES[0];
+  const heroStoryMeta = HERO_STORIES.find((s) => s.slug === heroSlug) || HERO_STORIES[0];
+  const heroTemplate =
+    liveTemplates.find((t) => t.slug === heroStoryMeta.slug) ||
+    FALLBACK_TEMPLATES.find((t) => t.slug === heroStoryMeta.slug) ||
+    FALLBACK_TEMPLATES[0];
 
   return (
     <div className="overflow-x-hidden">
@@ -292,21 +304,39 @@ export function HomeClient() {
               </div>
             </motion.div>
 
-            {/* Interactive 10-Scene Live Hero Diorama + Live Culture Switcher */}
+            {/* Interactive 4-Story Live Hero Preview (strictly scroll-isolated) */}
             <motion.div
               initial={{ opacity: 0, y: 26 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.12 }}
-              className="lg:col-span-5 flex flex-col items-center gap-3"
+              className="lg:col-span-5 flex flex-col items-center gap-2.5"
             >
+              {/* 4-Story Live Switcher */}
+              <div className="flex flex-wrap items-center justify-center gap-1 rounded-full border border-[#DFC795]/80 bg-[#FFFDF8]/95 p-1 shadow-sm">
+                {HERO_STORIES.map((story) => (
+                  <button
+                    key={story.slug}
+                    type="button"
+                    onClick={() => setHeroSlug(story.slug)}
+                    className={`rounded-full px-3 py-1 font-bn text-[11px] font-semibold transition-all ${
+                      heroSlug === story.slug
+                        ? 'bg-[#7A1E24] text-[#FFF8EA] shadow-sm'
+                        : 'text-[#5A3F2E] hover:bg-[#F5EBD8]'
+                    }`}
+                  >
+                    {story.labelBn}
+                  </button>
+                ))}
+              </div>
+
               {/* 1-click Live Culture Preview Toggle */}
-              <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#DFC795]/70 bg-[#FFFDF8]/92 p-1 shadow-sm">
+              <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#DFC795]/70 bg-[#FFFDF8]/90 px-1.5 py-0.5 shadow-sm">
                 {CULTURE_OPTIONS.map((opt) => (
                   <button
                     key={opt.id}
                     type="button"
                     onClick={() => setHeroCulture(opt.id)}
-                    className={`rounded-full px-3 py-1 font-bn text-[11px] font-semibold transition-all ${
+                    className={`rounded-full px-2.5 py-0.5 font-bn text-[10px] font-semibold transition-all ${
                       heroCulture === opt.id
                         ? 'bg-[#4E1B16] text-[#FFF8EA] shadow-sm'
                         : 'text-[#5A3F2E] hover:bg-[#F5EBD8]'
@@ -317,17 +347,18 @@ export function HomeClient() {
                 ))}
               </div>
 
-              <div className="relative w-full max-w-[400px]">
+              <div className="relative w-full max-w-[400px] overscroll-contain">
                 <div className="pointer-events-none absolute -inset-6 rounded-[2.6rem] bg-gradient-to-br from-[#E7BC9B]/50 via-[#D4AE52]/25 to-[#8A3B40]/15 blur-3xl" />
-                <div className="relative z-10">
-                  <KagojerGhorDiorama
+                <div className="relative z-10 overscroll-contain">
+                  <AnimatedInvitationExperience
+                    key={`${heroStoryMeta.slug}-${heroCulture}`}
                     title={heroTemplate.name}
                     content={heroTemplate.defaultContent}
                     design={{ ...heroTemplate.defaultDesign, cultureTheme: heroCulture }}
                     languageMode="bilingual"
                     eventDate="2026-12-18"
                     eventTime="18:30"
-                    theme={getStorybookTheme('luxury-floral-wedding', 'Wedding')}
+                    theme={getStorybookTheme(heroStoryMeta.slug, heroStoryMeta.category)}
                     isPreviewMode
                     embedded
                   />
