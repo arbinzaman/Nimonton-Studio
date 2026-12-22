@@ -195,38 +195,40 @@ export function splitCoupleNames(coupleNames: string, isBn: boolean): [string, s
 }
 
 /**
- * Strictly isolates wheel scrolling inside a scrollable invitation container so
- * the outer website NEVER scrolls — even when hitting top/bottom bounds or when
- * the inner canvas is currently non-scrollable (e.g. sealed cover screen).
+ * Permanently isolates wheel scrolling inside an invitation frame by attaching
+ * a non-passive `wheel` listener to the stable outer `frameRef`.
+ * Unconditionally calls `preventDefault()` + `stopPropagation()` so the outer
+ * webpage NEVER scrolls — even when `scrollRef` hits bounds or mounts later
+ * (e.g. after opening a cover). Normalized `deltaY` is forwarded smoothly to
+ * `scrollRef.current`.
  */
 export function useIsolateScrollContainer(
-  ref: React.RefObject<HTMLDivElement | null>,
-  active = true
+  frameRef: React.RefObject<HTMLDivElement | null>,
+  scrollRef: React.RefObject<HTMLDivElement | null>,
+  active = true,
+  rebindKey?: unknown
 ) {
   React.useEffect(() => {
-    const el = ref.current;
-    if (!el || !active) return;
+    const frameEl = frameRef.current;
+    if (!frameEl || !active) return;
 
     const handleWheel = (e: WheelEvent) => {
-      const { scrollTop, scrollHeight, clientHeight } = el;
-      const canScroll = scrollHeight > clientHeight + 1;
+      e.preventDefault();
       e.stopPropagation();
 
-      if (!canScroll) {
-        e.preventDefault();
-        return;
-      }
+      const scrollEl = scrollRef.current;
+      if (!scrollEl) return;
+      if (scrollEl.scrollHeight <= scrollEl.clientHeight + 1) return;
 
-      const atTop = scrollTop <= 0 && e.deltaY < 0;
-      const atBottom = scrollTop + clientHeight >= scrollHeight - 1 && e.deltaY > 0;
-      if (atTop || atBottom) {
-        e.preventDefault();
-      }
+      const deltaMultiplier =
+        e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 300 : 1;
+      const dy = e.deltaY * deltaMultiplier;
+      scrollEl.scrollTop += dy;
     };
 
-    el.addEventListener('wheel', handleWheel, { passive: false });
-    return () => el.removeEventListener('wheel', handleWheel);
-  }, [ref, active]);
+    frameEl.addEventListener('wheel', handleWheel, { passive: false });
+    return () => frameEl.removeEventListener('wheel', handleWheel);
+  }, [frameRef, scrollRef, active, rebindKey]);
 }
 
 /**

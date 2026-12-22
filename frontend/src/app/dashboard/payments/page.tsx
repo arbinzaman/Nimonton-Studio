@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, XCircle, Clock, Loader2 } from 'lucide-react';
 import { apiRequest, ApiError } from '@/lib/apiClient';
 import { useAuth } from '@/features/auth/AuthContext';
+import { useDashboardLang } from '@/features/dashboard/DashboardLangContext';
 import { useToast } from '@/components/feedback/ToastProvider';
 import { LoadingState, ErrorState, EmptyState } from '@/components/feedback/States';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,7 @@ interface AdminPaymentRow {
 
 export default function AdminPaymentsPage() {
   const { isAdmin } = useAuth();
+  const { isBn, t } = useDashboardLang();
   const qc = useQueryClient();
   const toast = useToast();
 
@@ -66,9 +68,11 @@ export default function AdminPaymentsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-gold-deep mb-1">Admin · Billing</p>
-          <h1 className="font-display text-4xl font-medium text-charcoal">
-            WhatsApp Payment Approvals
+          <p className={`text-gold-deep mb-1 ${isBn ? 'font-bn text-xs font-semibold' : 'text-xs uppercase tracking-[0.2em]'}`}>
+            {t('অ্যাডমিন · বিলিং', 'Admin · Billing')}
+          </p>
+          <h1 className={`${isBn ? 'font-bn-serif text-3xl sm:text-4xl font-bold' : 'font-display text-4xl font-medium'} text-charcoal`}>
+            {t('WhatsApp পেমেন্ট অনুমোদন', 'WhatsApp Payment Approvals')}
           </h1>
           <p className="font-bn text-xs text-stone-muted mt-1">
             প্রতি কার্ড ৳{CARD_PRICE_BDT} · WhatsApp-এ পেমেন্ট যাচাই করুন
@@ -77,11 +81,11 @@ export default function AdminPaymentsPage() {
       </div>
 
       {isLoading ? (
-        <LoadingState label="Loading payment requests..." />
+        <LoadingState label={t('পেমেন্ট তালিকা লোড হচ্ছে...', 'Loading payment requests...')} />
       ) : error ? (
-        <ErrorState message={error instanceof ApiError ? error.message : 'Failed to load'} onRetry={() => refetch()} />
+        <ErrorState message={error instanceof ApiError ? error.message : t('লোড করা যায়নি।', 'Failed to load')} onRetry={() => refetch()} />
       ) : rows.length === 0 ? (
-        <EmptyState title="No cards yet" description="User invitations and payment requests will appear here." />
+        <EmptyState title={t('কোনো কার্ড নেই', 'No cards yet')} description={t('ব্যবহারকারীদের পেমেন্ট রিকোয়েস্ট এখানে দেখা যাবে।', 'User invitations and payment requests will appear here.')} />
       ) : (
         <div className="space-y-3">
           {rows.map((row) => (
@@ -130,6 +134,7 @@ export default function AdminPaymentsPage() {
                   <Button
                     size="sm"
                     variant="gold"
+                    className={isBn ? 'font-bn' : ''}
                     disabled={action.isPending}
                     onClick={() => action.mutate({ id: row.id, op: 'approve-payment' })}
                   >
@@ -138,18 +143,19 @@ export default function AdminPaymentsPage() {
                     ) : (
                       <CheckCircle2 className="h-3.5 w-3.5" />
                     )}
-                    Approve (Paid)
+                    {t('অনুমোদন দিন (Paid)', 'Approve (Paid)')}
                   </Button>
                 )}
                 {row.paymentStatus !== 'unpaid' && (
                   <Button
                     size="sm"
                     variant="outline"
+                    className={isBn ? 'font-bn' : ''}
                     disabled={action.isPending}
                     onClick={() => action.mutate({ id: row.id, op: 'reject-payment' })}
                   >
                     <XCircle className="h-3.5 w-3.5" />
-                    Mark Unpaid
+                    {t('আনপেইড করুন', 'Mark Unpaid')}
                   </Button>
                 )}
               </div>

@@ -19,6 +19,7 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest, ApiError } from '@/lib/apiClient';
 import { useToast } from '@/components/feedback/ToastProvider';
+import { useDashboardLang } from '@/features/dashboard/DashboardLangContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,13 +29,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { formatDate, getPublicInvitationUrl } from '@/lib/utils';
+import { formatDate, getPublicInvitationUrl, toBengaliDigits } from '@/lib/utils';
 import type { Invitation } from '@/types';
 
 export function InvitationCard({ invitation }: { invitation: Invitation }) {
   const qc = useQueryClient();
   const toast = useToast();
+  const { isBn, t } = useDashboardLang();
   const [confirmDelete, setConfirmDelete] = React.useState(false);
+  const num = (v: number) => (isBn ? toBengaliDigits(v) : String(v));
+  const badgeLabel =
+    invitation.status === 'published'
+      ? t('পাবলিশড', 'published')
+      : invitation.status === 'archived'
+        ? t('আর্কাইভ', 'archived')
+        : t('ড্রাফট', 'draft');
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['invitations'] });
@@ -132,8 +141,9 @@ export function InvitationCard({ invitation }: { invitation: Invitation }) {
                     ? 'outline'
                     : 'gold'
               }
+              className={isBn ? 'font-bn' : ''}
             >
-              {invitation.status}
+              {badgeLabel}
             </Badge>
           </div>
         </Link>
@@ -144,21 +154,21 @@ export function InvitationCard({ invitation }: { invitation: Invitation }) {
             <h3 className="font-display text-2xl font-medium text-charcoal leading-tight truncate">
               {invitation.title}
             </h3>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-muted">
+            <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-muted ${isBn ? 'font-bn' : ''}`}>
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5 text-gold-deep" />
                 {formatDate(invitation.eventDate)}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Eye className="h-3.5 w-3.5 text-gold-deep" />
-                {invitation.viewCount ?? 0} views
+                {num(invitation.viewCount ?? 0)} {t('ভিউ', 'views')}
               </span>
               <Link
                 href={`/dashboard/invitations/${invitation.id}/rsvps`}
                 className="inline-flex items-center gap-1.5 hover:text-gold-deep transition-colors"
               >
                 <Users className="h-3.5 w-3.5 text-gold-deep" />
-                {invitation.rsvpCount ?? 0} RSVPs
+                {num(invitation.rsvpCount ?? 0)} RSVP
               </Link>
             </div>
           </div>
@@ -167,15 +177,15 @@ export function InvitationCard({ invitation }: { invitation: Invitation }) {
           <div className="space-y-2">
             <div className="grid grid-cols-2 gap-2">
               <Link href={`/dashboard/invitations/${invitation.id}/edit`}>
-                <Button variant="primary" size="sm" className="w-full">
+                <Button variant="primary" size="sm" className={`w-full ${isBn ? 'font-bn' : ''}`}>
                   <Edit3 className="h-3.5 w-3.5" />
-                  Edit
+                  {t('এডিট করুন', 'Edit')}
                 </Button>
               </Link>
               <Link href={`/dashboard/invitations/${invitation.id}/rsvps`}>
-                <Button variant="outline" size="sm" className="w-full">
+                <Button variant="outline" size="sm" className={`w-full ${isBn ? 'font-bn' : ''}`}>
                   <Users className="h-3.5 w-3.5" />
-                  RSVPs
+                  {t('অতিথি RSVP', 'RSVPs')}
                 </Button>
               </Link>
             </div>
@@ -187,11 +197,11 @@ export function InvitationCard({ invitation }: { invitation: Invitation }) {
                   actionMutation.mutate(invitation.status === 'published' ? 'unpublish' : 'publish')
                 }
                 disabled={actionMutation.isPending}
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-gold-deep hover:bg-gold-soft transition-colors"
-                title={invitation.status === 'published' ? 'Unpublish' : 'Publish'}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-gold-deep hover:bg-gold-soft transition-colors ${isBn ? 'font-bn' : ''}`}
+                title={invitation.status === 'published' ? t('আনপাবলিশ', 'Unpublish') : t('পাবলিশ করুন', 'Publish')}
               >
                 <Globe className="h-3.5 w-3.5" />
-                {invitation.status === 'published' ? 'Unpublish' : 'Publish'}
+                {invitation.status === 'published' ? t('আনপাবলিশ', 'Unpublish') : t('পাবলিশ করুন', 'Publish')}
               </button>
 
               <div className="flex items-center gap-0.5">
@@ -258,24 +268,29 @@ export function InvitationCard({ invitation }: { invitation: Invitation }) {
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Delete Invitation?</DialogTitle>
-            <DialogDescription>
-              This permanently removes <strong>{invitation.title}</strong> along with all associated
-              RSVP responses and view logs. This action cannot be undone.
+            <DialogTitle className={isBn ? 'font-bn-serif' : ''}>
+              {t('নিমন্ত্রণপত্র মুছে ফেলবেন?', 'Delete Invitation?')}
+            </DialogTitle>
+            <DialogDescription className={isBn ? 'font-bn' : ''}>
+              {t(
+                `এটি "${invitation.title}" এবং এর সব RSVP ও ভিউ তথ্য স্থায়ীভাবে মুছে ফেলবে।`,
+                `This permanently removes ${invitation.title} along with all associated RSVP responses and view logs. This action cannot be undone.`
+              )}
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" size="sm" onClick={() => setConfirmDelete(false)}>
-              Cancel
+            <Button variant="outline" size="sm" className={isBn ? 'font-bn' : ''} onClick={() => setConfirmDelete(false)}>
+              {t('বাতিল', 'Cancel')}
             </Button>
             <Button
               variant="danger"
               size="sm"
+              className={isBn ? 'font-bn' : ''}
               disabled={actionMutation.isPending}
               onClick={() => actionMutation.mutate('delete')}
             >
               {actionMutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              Delete Permanently
+              {t('স্থায়ীভাবে মুছুন', 'Delete Permanently')}
             </Button>
           </div>
         </DialogContent>

@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Save, ShieldCheck } from 'lucide-react';
 import { apiRequest, ApiError, setCsrfToken } from '@/lib/apiClient';
 import { useToast } from '@/components/feedback/ToastProvider';
+import { useDashboardLang } from '@/features/dashboard/DashboardLangContext';
 import { LoadingState, ErrorState } from '@/components/feedback/States';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ import type { AppSettings, LanguageMode } from '@/types';
 export default function SettingsPage() {
   const toast = useToast();
   const qc = useQueryClient();
+  const { isBn, t } = useDashboardLang();
 
   const { data: settings, isLoading, error, refetch } = useQuery({
     queryKey: ['settings'],
@@ -105,11 +107,11 @@ export default function SettingsPage() {
     updatePassword.mutate();
   };
 
-  if (isLoading) return <LoadingState label="Loading studio settings..." />;
+  if (isLoading) return <LoadingState label={t('সেটিংস লোড হচ্ছে...', 'Loading studio settings...')} />;
   if (error) {
     return (
       <ErrorState
-        message={error instanceof ApiError ? error.message : 'Failed to load settings.'}
+        message={error instanceof ApiError ? error.message : t('সেটিংস লোড করা যায়নি।', 'Failed to load settings.')}
         onRetry={() => refetch()}
       />
     );
@@ -118,17 +120,24 @@ export default function SettingsPage() {
   return (
     <div className="space-y-8 max-w-3xl">
       <div>
-        <p className="text-xs uppercase tracking-[0.2em] text-gold-deep mb-1">Preferences</p>
-        <h1 className="font-display text-4xl font-medium text-charcoal">Studio Settings</h1>
-        <p className="text-sm text-stone-muted mt-1">
-          Configure defaults for new invitations and manage your single-owner security credentials.
+        <p className={`text-gold-deep mb-1 ${isBn ? 'font-bn text-xs font-semibold' : 'text-xs uppercase tracking-[0.2em]'}`}>
+          {t('পছন্দসমূহ', 'Preferences')}
+        </p>
+        <h1 className={`${isBn ? 'font-bn-serif text-3xl sm:text-4xl font-bold' : 'font-display text-4xl font-medium'} text-charcoal`}>
+          {t('স্টুডিও সেটিংস', 'Studio Settings')}
+        </h1>
+        <p className={`text-sm text-stone-muted mt-1 ${isBn ? 'font-bn' : ''}`}>
+          {t(
+            'নতুন নিমন্ত্রণপত্রের ডিফল্ট সেটিংস ও আপনার অ্যাকাউন্টের পাসওয়ার্ড পরিবর্তন করুন।',
+            'Configure defaults for new invitations and manage your security credentials.'
+          )}
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Studio Profile &amp; Defaults</CardTitle>
-          <CardDescription>Applied when creating fresh invitation drafts.</CardDescription>
+          <CardTitle className={isBn ? 'font-bn-serif' : ''}>{t('স্টুডিও প্রোফাইল ও ডিফল্ট', 'Studio Profile & Defaults')}</CardTitle>
+          <CardDescription className={isBn ? 'font-bn' : ''}>{t('নতুন ড্রাফট তৈরির সময় এই তথ্যগুলো ব্যবহৃত হবে।', 'Applied when creating fresh invitation drafts.')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -211,6 +220,7 @@ export default function SettingsPage() {
 
           <Button
             variant="gold"
+            className={isBn ? 'font-bn' : ''}
             onClick={() => saveSettings.mutate()}
             disabled={saveSettings.isPending}
           >
@@ -219,25 +229,28 @@ export default function SettingsPage() {
             ) : (
               <Save className="h-4 w-4" />
             )}
-            Save Preferences
+            {t('সেটিংস সংরক্ষণ করুন', 'Save Preferences')}
           </Button>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className={`flex items-center gap-2 ${isBn ? 'font-bn-serif' : ''}`}>
             <ShieldCheck className="h-5 w-5 text-gold-deep" />
-            Change Owner Password
+            {t('পাসওয়ার্ড পরিবর্তন', 'Change Owner Password')}
           </CardTitle>
-          <CardDescription>
-            Updating your password immediately revokes all other active sessions.
+          <CardDescription className={isBn ? 'font-bn' : ''}>
+            {t(
+              'পাসওয়ার্ড আপডেট করলে অন্য সব সেশন স্বয়ংক্রিয়ভাবে বন্ধ হয়ে যাবে।',
+              'Updating your password immediately revokes all other active sessions.'
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handlePasswordSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="currentPassword">Current Password</Label>
+              <Label htmlFor="currentPassword" className={isBn ? 'font-bn' : ''}>{t('বর্তমান পাসওয়ার্ড', 'Current Password')}</Label>
               <Input
                 id="currentPassword"
                 type="password"
@@ -247,7 +260,7 @@ export default function SettingsPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="newPassword">New Password (min 10 chars)</Label>
+                <Label htmlFor="newPassword" className={isBn ? 'font-bn' : ''}>{t('নতুন পাসওয়ার্ড (ন্যূনতম ১০ অক্ষর)', 'New Password (min 10 chars)')}</Label>
                 <Input
                   id="newPassword"
                   type="password"
@@ -256,7 +269,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                <Label htmlFor="confirmPassword" className={isBn ? 'font-bn' : ''}>{t('নতুন পাসওয়ার্ড নিশ্চিত করুন', 'Confirm New Password')}</Label>
                 <Input
                   id="confirmPassword"
                   type="password"
@@ -265,9 +278,9 @@ export default function SettingsPage() {
                 />
               </div>
             </div>
-            <Button type="submit" variant="primary" disabled={updatePassword.isPending}>
+            <Button type="submit" variant="primary" className={isBn ? 'font-bn' : ''} disabled={updatePassword.isPending}>
               {updatePassword.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              Update Password
+              {t('পাসওয়ার্ড আপডেট করুন', 'Update Password')}
             </Button>
           </form>
         </CardContent>

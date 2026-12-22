@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Search, Plus, Palette, Loader2 } from 'lucide-react';
 import { apiRequest, ApiError } from '@/lib/apiClient';
+import { useDashboardLang } from '@/features/dashboard/DashboardLangContext';
 import { useToast } from '@/components/feedback/ToastProvider';
 import { LoadingState, EmptyState, ErrorState } from '@/components/feedback/States';
 import { Button } from '@/components/ui/button';
@@ -19,8 +20,16 @@ export default function InvitationsListPage() {
   const router = useRouter();
   const qc = useQueryClient();
   const toast = useToast();
+  const { isBn, t } = useDashboardLang();
   const [status, setStatus] = React.useState<(typeof STATUS_TABS)[number]>('all');
   const [search, setSearch] = React.useState('');
+
+  const statusTabLabel = (tab: (typeof STATUS_TABS)[number]) => {
+    if (tab === 'all') return t('সব', 'all');
+    if (tab === 'published') return t('পাবলিশড', 'published');
+    if (tab === 'draft') return t('ড্রাফট', 'draft');
+    return t('আর্কাইভ', 'archived');
+  };
 
   const { data: invitations = [], isLoading, error, refetch } = useQuery({
     queryKey: ['invitations', status, search],
@@ -53,16 +62,24 @@ export default function InvitationsListPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-gold-deep mb-1">Collection</p>
-          <h1 className="font-display text-4xl font-medium text-charcoal">All Invitations</h1>
-          <p className="text-sm text-stone-muted mt-1">
-            Create, customize, publish, duplicate, or archive your personal digital invitations.
+          <p className={`text-gold-deep mb-1 ${isBn ? 'font-bn text-xs font-semibold' : 'text-xs uppercase tracking-[0.2em]'}`}>
+            {t('সংগ্রহশালা', 'Collection')}
+          </p>
+          <h1 className={`${isBn ? 'font-bn-serif text-3xl sm:text-4xl font-bold' : 'font-display text-4xl font-medium'} text-charcoal`}>
+            {t('সব নিমন্ত্রণপত্র', 'All Invitations')}
+          </h1>
+          <p className={`text-sm text-stone-muted mt-1 ${isBn ? 'font-bn' : ''}`}>
+            {t(
+              'আপনার ডিজিটাল নিমন্ত্রণপত্র তৈরি, সাজানো, পাবলিশ, ডুপ্লিকেট বা আর্কাইভ করুন।',
+              'Create, customize, publish, duplicate, or archive your personal digital invitations.'
+            )}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
+            className={isBn ? 'font-bn' : ''}
             onClick={() => createBlank.mutate()}
             disabled={createBlank.isPending}
           >
@@ -71,12 +88,12 @@ export default function InvitationsListPage() {
             ) : (
               <Plus className="h-4 w-4" />
             )}
-            Blank Draft
+            {t('খালি ড্রাফট', 'Blank Draft')}
           </Button>
           <Link href="/dashboard/templates">
-            <Button variant="gold">
+            <Button variant="gold" className={isBn ? 'font-bn' : ''}>
               <Palette className="h-4 w-4" />
-              From Template
+              {t('টেমপ্লেট থেকে তৈরি', 'From Template')}
             </Button>
           </Link>
         </div>
@@ -90,13 +107,13 @@ export default function InvitationsListPage() {
               key={tab}
               type="button"
               onClick={() => setStatus(tab)}
-              className={`rounded-full px-4 py-1.5 text-xs font-medium capitalize transition-colors ${
+              className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${isBn ? 'font-bn' : 'capitalize'} ${
                 status === tab
                   ? 'bg-cream text-charcoal shadow-subtle'
                   : 'text-stone-muted hover:text-charcoal'
               }`}
             >
-              {tab}
+              {statusTabLabel(tab)}
             </button>
           ))}
         </div>
@@ -104,26 +121,29 @@ export default function InvitationsListPage() {
         <div className="relative w-full sm:w-72">
           <Search className="h-4 w-4 text-stone-light absolute left-3.5 top-1/2 -translate-y-1/2" />
           <Input
-            placeholder="Search title, slug, couple..."
+            placeholder={t('শিরোনাম, লিংক বা নাম খুঁজুন...', 'Search title, slug, couple...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 h-10"
+            className={`pl-10 h-10 ${isBn ? 'font-bn' : ''}`}
           />
         </div>
       </div>
 
       {isLoading ? (
-        <LoadingState label="Loading invitations..." />
+        <LoadingState label={t('নিমন্ত্রণপত্র লোড হচ্ছে...', 'Loading invitations...')} />
       ) : error ? (
         <ErrorState
-          message={error instanceof ApiError ? error.message : 'Failed to load invitations.'}
+          message={error instanceof ApiError ? error.message : t('লোড করা যায়নি।', 'Failed to load invitations.')}
           onRetry={() => refetch()}
         />
       ) : invitations.length === 0 ? (
         <EmptyState
-          title="No invitations found"
-          description="Pick an original design from the template library or create a blank draft to begin."
-          actionLabel="Browse Templates"
+          title={t('কোনো নিমন্ত্রণপত্র পাওয়া যায়নি', 'No invitations found')}
+          description={t(
+            'টেমপ্লেট লাইব্রেরি থেকে একটি ডিজাইন বেছে নিন অথবা খালি ড্রাফট তৈরি করুন।',
+            'Pick an original design from the template library or create a blank draft to begin.'
+          )}
+          actionLabel={t('টেমপ্লেট দেখুন', 'Browse Templates')}
           onAction={() => router.push('/dashboard/templates')}
         />
       ) : (

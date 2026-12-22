@@ -297,6 +297,8 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
   const [previewTemplate, setPreviewTemplate] = React.useState<TemplateItem | null>(null);
   const [previewCulture, setPreviewCulture] = React.useState<CultureTheme>('muslim');
   const [detailsTemplate, setDetailsTemplate] = React.useState<TemplateItem | null>(null);
+  const backdropRef = React.useRef<HTMLDivElement | null>(null);
+  const previewStageRef = React.useRef<HTMLDivElement | null>(null);
 
   const queryString = React.useMemo(() => {
     const params = new URLSearchParams();
@@ -359,14 +361,30 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
 
   React.useEffect(() => {
     if (!previewTemplate) return;
-    const prevOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
+
+    const backdrop = backdropRef.current;
+    const handleBackdropWheel = (e: WheelEvent) => {
+      const stageEl = previewStageRef.current;
+      if (stageEl && stageEl.contains(e.target as Node)) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    backdrop?.addEventListener('wheel', handleBackdropWheel, { passive: false });
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closePreview();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      backdrop?.removeEventListener('wheel', handleBackdropWheel);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [previewTemplate, closePreview]);
@@ -556,7 +574,8 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
       {/* Full Tall 3D Storybook Preview Modal */}
       {previewTemplate && previewTheme && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/70 backdrop-blur-sm p-3 sm:p-5"
+          ref={backdropRef}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/70 backdrop-blur-sm p-3 sm:p-5 overscroll-contain"
           onClick={closePreview}
         >
           <div
@@ -602,7 +621,10 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
             </div>
 
             {/* Full Living Multi-Layer Animated Diorama (strictly scroll-isolated) */}
-            <div className="flex-1 overflow-hidden overscroll-contain p-2 bg-[#EFE5D5] flex items-center justify-center">
+            <div
+              ref={previewStageRef}
+              className="flex-1 overflow-hidden overscroll-contain p-2 bg-[#EFE5D5] flex items-center justify-center"
+            >
               <AnimatedInvitationExperience
                 title={previewTemplate.name}
                 content={previewTemplate.defaultContent}
