@@ -4,39 +4,6 @@ import * as React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 /* -------------------------------------------------------------------------- */
-/*  Tiny Reusable Handcrafted Paper Rose SVG                                   */
-/* -------------------------------------------------------------------------- */
-function PaperRose({
-  x,
-  y,
-  scale = 1,
-  tone = 'ivory',
-}: {
-  x: number;
-  y: number;
-  scale?: number;
-  tone?: 'ivory' | 'blush' | 'marigold' | 'crimson';
-}) {
-  const palette =
-    tone === 'blush'
-      ? { outer: '#F3D5D2', mid: '#E8BBB6', core: '#C98982' }
-      : tone === 'marigold'
-        ? { outer: '#F59E0B', mid: '#D97706', core: '#B45309' }
-        : tone === 'crimson'
-          ? { outer: '#9E3A3E', mid: '#7E282C', core: '#5A191D' }
-          : { outer: '#FAF5EC', mid: '#EDE4D5', core: '#D4C3A8' };
-
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <circle cx="0" cy="0" r="11" fill={palette.outer} />
-      <path d="M-7 -3 Q0 -11 8 -2 Q9 6 0 9 Q-9 6 -7 -3 Z" fill={palette.mid} />
-      <path d="M-4 -2 Q0 -7 5 -1 Q5 4 0 5 Q-5 4 -4 -2 Z" fill={palette.outer} />
-      <path d="M-2 -1 Q1 -4 3 0 Q2 3 -1 2 Z" fill={palette.core} />
-    </g>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
 /*  1. Drifting Paper Clouds (soft layered cardstock with shadows)             */
 /* -------------------------------------------------------------------------- */
 export function DriftingPaperClouds({

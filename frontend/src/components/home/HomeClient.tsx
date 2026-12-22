@@ -17,10 +17,19 @@ import {
   MailOpen,
   CheckCircle2,
   Wand2,
+  Heart,
+  Crown,
+  Gift,
+  Flower2,
+  PartyPopper,
+  Baby,
+  GlassWater,
+  Gem,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { apiRequest } from '@/lib/apiClient';
 import { KagojerGhorDiorama } from '@/components/diorama/KagojerGhorDiorama';
+import { FallingRosePetals } from '@/components/diorama/LivingPapercutLayers';
 import { ThreeAtmosphere } from '@/components/invitation-3d/ThreeAtmosphere';
 import { CULTURE_OPTIONS, type CultureTheme } from '@/components/diorama/cultureAssets';
 import { CustomBuildBanner } from '@/components/marketing/CustomBuildBanner';
@@ -32,33 +41,58 @@ import type { TemplateItem } from '@/types';
 
 const MARQUEE_ITEMS = [
   'কাগজের ঘর · ১০ দৃশ্য',
-  'আঁচলের সুতো · পালকি ও আলপনা',
-  'আমাদের খাতা · ভিন্টেজ গ্রামোফোন',
+  'আমাদের খাতা · স্ক্র্যাপবুক ও কলাপাতা মেনু',
+  'পুরান ঢাকার গলি · দেয়াল পোস্টার ও ডাকবাক্স',
+  'আঁচলের সুতো · লাল সুতার হৃদস্পন্দন',
   'ফুলের খাম · প্যারিসিয়ান গ্যাজেবো',
   'গাঁদা ফুলের ছোঁয়া · হলুদের দোলনা',
-  'জ্যোৎস্নার রাত · জ্যোৎস্নার ভেলা',
   'মুসলিম · হিন্দু · খ্রিস্টান · সাধারণ',
   'মাত্র ৳৬০০ / কার্ড',
 ];
 
 const CATEGORIES = [
-  { name: 'Wedding', bn: 'বিবাহ ও নিকাহ', tone: 'bg-[#F8EBE4] text-[#6E3622]' },
-  { name: 'Holud', bn: 'গায়ে হলুদ', tone: 'bg-[#FDF0CC] text-[#8A5A0A]' },
-  { name: 'Reception', bn: 'ওয়ালিমা ও বৌভাত', tone: 'bg-[#F6E4E4] text-[#7A3236]' },
-  { name: 'Engagement', bn: 'বাগদান', tone: 'bg-[#E9EFE8] text-[#3F5940]' },
-  { name: 'Birthday', bn: 'জন্মদিন', tone: 'bg-[#F3E8F4] text-[#613E66]' },
-  { name: 'Anniversary', bn: 'বিবাহবার্ষিকী', tone: 'bg-[#EFECE5] text-[#4C4234]' },
-  { name: 'Baby Shower', bn: 'নবাগত স্বাগত', tone: 'bg-[#E6F1F1] text-[#2F5B5E]' },
-  { name: 'Graduation', bn: 'সমাবর্তন', tone: 'bg-[#E7EBF5] text-[#34406A]' },
-  { name: 'Corporate', bn: 'কর্পোরেট গালা', tone: 'bg-[#E8E5DF] text-[#2A251F]' },
-  { name: 'General Events', bn: 'মিলনমেলা', tone: 'bg-[#F6ECD5] text-[#74541C]' },
+  { name: 'Wedding', bn: 'বিবাহ ও নিকাহ', sub: 'অ্যানিমেটেড গল্প ও খাম', tone: 'bg-[#F8EBE4] text-[#6E3622]', icon: Crown },
+  { name: 'Holud', bn: 'গায়ে হলুদ', sub: 'গাঁদা ফুল ও দোলনা', tone: 'bg-[#FDF0CC] text-[#8A5A0A]', icon: Flower2 },
+  { name: 'Reception', bn: 'ওয়ালিমা ও বৌভাত', sub: 'ভোজ ও রিসেপশন টিকিট', tone: 'bg-[#F6E4E4] text-[#7A3236]', icon: GlassWater },
+  { name: 'Engagement', bn: 'বাগদান ও আংটি বদল', sub: 'দুই হৃদয়ের সূচনা', tone: 'bg-[#E9EFE8] text-[#3F5940]', icon: Gem },
+  { name: 'Anniversary', bn: 'বিবাহবার্ষিকী', sub: 'ভালোবাসার স্মৃতিচারণ', tone: 'bg-[#EFECE5] text-[#4C4234]', icon: Heart },
+  { name: 'Birthday', bn: 'জন্মদিন উৎসব', sub: 'রঙিন ও আনন্দময় আমন্ত্রণ', tone: 'bg-[#F3E8F4] text-[#613E66]', icon: Gift },
+  { name: 'Baby Shower', bn: 'নবাগত স্বাগত', sub: 'আকিকা ও সাধভক্ষণ', tone: 'bg-[#E6F1F1] text-[#2F5B5E]', icon: Baby },
+  { name: 'General Events', bn: 'পারিবারিক মিলনমেলা', sub: 'সব ঘরোয়া আয়োজন', tone: 'bg-[#F6ECD5] text-[#74541C]', icon: PartyPopper },
 ];
 
 const DISTINCT_SHOWCASE = [
-  { slug: 'luxury-floral-wedding', prop: '/images/props/palace-gate-arch.png', scenes: '১০ দৃশ্য' },
-  { slug: 'traditional-bengali-wedding', prop: '/images/props/palki-palanquin.png', scenes: '৮ দৃশ্য' },
-  { slug: 'minimalist-wedding', prop: '/images/props/vintage-gramophone-books.png', scenes: '৮ দৃশ্য' },
-  { slug: 'holud-invitation', prop: '/images/props/holud-stage-marigold.png', scenes: '৮ দৃশ্য' },
+  {
+    slug: 'luxury-floral-wedding',
+    prop: '/images/props/palace-gate-arch.png',
+    scenes: '১০ দৃশ্য',
+    storyTag: 'মোম-সিল ভাঙা ৩ডি খাম ও গোলাপ বাগান',
+  },
+  {
+    slug: 'minimalist-wedding',
+    prop: '/images/props/vintage-gramophone-books.png',
+    scenes: '১০ দৃশ্য',
+    storyTag: 'স্ক্র্যাপবুক, ভিআইপি টিকিট ও কলাপাতা মেনু',
+  },
+  {
+    slug: 'royal-gold-wedding',
+    prop: '/images/cutouts/postbox.png',
+    scenes: '৯ দৃশ্য',
+    storyTag: 'খড়খড়ি জানালা, দেয়াল পোস্টার ও ডাকবাক্স',
+  },
+  {
+    slug: 'traditional-bengali-wedding',
+    prop: '/images/props/palki-palanquin.png',
+    scenes: '১০ দৃশ্য',
+    storyTag: 'লাল সুতার হৃদস্পন্দন, পালকি ও আলপনা',
+  },
+];
+
+const WEDDING_STEPS = [
+  { step: '১', title: 'গল্পের টেমপ্লেট বাছুন', desc: 'স্ক্র্যাপবুক, পুরান ঢাকার গলি, লাল সুতা বা কাগজের ঘর।' },
+  { step: '২', title: 'নাম, সংস্কৃতি ও তারিখ লিখুন', desc: 'মুসলিম, হিন্দু, খ্রিস্টান বা সাধারণ — মাত্র ২ মিনিটে।' },
+  { step: '৩', title: 'ছবি ও গান (ঐচ্ছিক)', desc: 'চাইলে নিজের ছবি বা প্রিয় MP3 সুর যোগ করুন।' },
+  { step: '৪', title: '৳৬০০-এ পাবলিশ ও শেয়ার', desc: 'WhatsApp-এ লিংক পাঠান, অতিথিদের RSVP ট্র্যাক করুন।' },
 ];
 
 const FEATURES = [
@@ -143,10 +177,55 @@ export function HomeClient() {
 
   return (
     <div className="overflow-x-hidden">
-      {/* 1. POSH LUMINOUS HERO */}
-      <section className="relative bg-atelier-hero border-b border-[#DFC795]/45 overflow-hidden">
-        <ThreeAtmosphere mode="fireflies" className="opacity-55 z-0" />
-        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 pt-12 pb-16 lg:pt-16 lg:pb-24">
+      {/* 1. FESTIVE WEDDING & CELEBRATION HERO */}
+      <section className="relative bg-wedding-hero border-b border-[#DFC795]/55 overflow-hidden">
+        {/* Swaying Golden Fairy-Light & Marigold Toran Canopy */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 overflow-hidden" aria-hidden="true">
+          <svg viewBox="0 0 1440 84" className="w-full h-14 sm:h-20" preserveAspectRatio="none" fill="none">
+            <path d="M0 10 Q180 68 360 10 T720 10 T1080 10 T1440 10" stroke="#C7993C" strokeWidth="2" opacity="0.65" />
+            <path d="M0 18 Q180 54 360 18 T720 18 T1080 18 T1440 18" stroke="#D9A35B" strokeWidth="1.2" opacity="0.45" />
+            {[90, 270, 450, 630, 810, 990, 1170, 1350].map((x) => (
+              <g key={x}>
+                <circle cx={x} cy="40" r="8" fill="#F2B84B" opacity="0.72" />
+                <circle cx={x} cy="40" r="4" fill="#FFF3C4" />
+                <circle cx={x - 36} cy="29" r="5" fill="#E88B5A" opacity="0.6" />
+                <circle cx={x + 36} cy="29" r="5" fill="#E88B5A" opacity="0.6" />
+              </g>
+            ))}
+          </svg>
+        </div>
+
+        {/* Giant Rotating Golden Alpona Mandala Watermarks */}
+        <motion.svg
+          viewBox="0 0 400 400"
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 -top-16 h-80 w-80 sm:h-96 sm:w-96 opacity-[0.14] z-0"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 70, repeat: Infinity, ease: 'linear' }}
+        >
+          <circle cx="200" cy="200" r="165" stroke="#B6882C" strokeWidth="2" fill="none" strokeDasharray="10 8" />
+          <circle cx="200" cy="200" r="120" stroke="#8C3B3E" strokeWidth="1.4" fill="none" />
+          {[0, 30, 60, 90, 120, 150].map((deg) => (
+            <ellipse key={deg} cx="200" cy="200" rx="145" ry="38" transform={`rotate(${deg} 200 200)`} stroke="#B6882C" strokeWidth="1.5" fill="none" />
+          ))}
+        </motion.svg>
+        <motion.svg
+          viewBox="0 0 400 400"
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-28 -bottom-24 h-80 w-80 sm:h-[26rem] sm:w-[26rem] opacity-[0.14] z-0"
+          animate={{ rotate: -360 }}
+          transition={{ duration: 84, repeat: Infinity, ease: 'linear' }}
+        >
+          <circle cx="200" cy="200" r="165" stroke="#B6882C" strokeWidth="2" fill="none" strokeDasharray="8 8" />
+          {[0, 22.5, 45, 67.5, 90, 112.5, 135, 157.5].map((deg) => (
+            <ellipse key={deg} cx="200" cy="200" rx="150" ry="30" transform={`rotate(${deg} 200 200)`} stroke="#9A5344" strokeWidth="1.3" fill="none" />
+          ))}
+        </motion.svg>
+
+        <FallingRosePetals tone="gold" className="z-0 opacity-65" />
+        <ThreeAtmosphere mode="fireflies" className="opacity-50 z-0" />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 pt-16 pb-16 lg:pt-20 lg:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <motion.div
               initial={{ opacity: 0, y: 22 }}
@@ -154,26 +233,25 @@ export function HomeClient() {
               transition={{ duration: 0.65 }}
               className="lg:col-span-7 space-y-6"
             >
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AE52]/55 bg-[#FFFDF8]/90 px-4 py-1.5 shadow-sm">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AE52]/65 bg-[#FFFDF8]/92 px-4 py-1.5 shadow-sm">
                 <span className="h-2 w-2 rounded-full bg-[#C5A059] animate-pulse" />
                 <span className="font-bn text-[11px] font-semibold text-[#5A3A1A] tracking-wide">
-                  বাংলাদেশের প্রিমিয়াম ৩ডি ডিজিটাল নিমন্ত্রণ স্টুডিও · ৳{CARD_PRICE_BDT} / কার্ড
+                  বিবাহ · গায়ে হলুদ · বৌভাত · সব উৎসবের প্রিমিয়াম ডিজিটাল নিমন্ত্রণপত্র · ৳{CARD_PRICE_BDT} / কার্ড
                 </span>
               </div>
 
-              <h1 className="font-display text-5xl sm:text-6xl lg:text-[4.5rem] font-medium tracking-tight text-[#231411] leading-[1.03]">
-                Invitations that feel like{' '}
-                <span className="italic gold-shimmer-text font-semibold">living cinema</span>
+              <h1 className="font-bn-serif text-4xl sm:text-5xl lg:text-[4.1rem] font-bold tracking-tight text-[#2A1412] leading-[1.15]">
+                আপনার বিয়ের গল্প বলুক{' '}
+                <span className="italic gold-shimmer-text">জীবন্ত নিমন্ত্রণপত্র</span>
               </h1>
 
-              <p className="font-bn-serif text-xl sm:text-2xl font-semibold text-[#4E1B16] leading-snug">
-                উড়ন্ত প্রজাপতি, দুলন্ত ঝাড়বাতি, পালকি ও মোম-সিল ভাঙা খাম — প্রতিটি নিমন্ত্রণপত্র একটি জীবন্ত গল্প।
+              <p className="font-display text-xl sm:text-2xl italic text-[#5B2622] leading-snug">
+                Interactive storytelling wedding &amp; celebration invitations — crafted with love in Bangladesh.
               </p>
 
-              <p className="text-sm sm:text-base text-[#5E4D3F] max-w-xl leading-relaxed">
-                Craft bespoke digital invitations in Bengali &amp; English with 8–10 animated scenes,
-                cultural choices (Muslim, Hindu, Christian &amp; General), personal photos, music,
-                and full phone-responsive guest links.
+              <p className="font-bn text-sm sm:text-base text-[#5E4D3F] max-w-xl leading-relaxed">
+                মোম-সিল ভাঙা ৩ডি খাম, স্ক্র্যাপবুক, কলাপাতা মেনু, পুরান ঢাকার গলি ও লাল সুতার হৃদস্পন্দন —
+                আপনার ছবি (ঐচ্ছিক), পছন্দের গান ও সংস্কৃতি দিয়ে সাজান জীবন্ত আমন্ত্রণ।
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
@@ -272,19 +350,19 @@ export function HomeClient() {
         </div>
       </div>
 
-      {/* 3. SIGNATURE DISTINCT PROP SHOWCASE */}
+      {/* 3. INTERACTIVE STORYTELLING EXPERIENCES SHOWCASE */}
       <section className="mx-auto max-w-7xl px-5 sm:px-8 py-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
           <div>
             <p className="text-xs uppercase tracking-[0.24em] text-[#9E7628] font-semibold mb-2">
-              Signature Animated Worlds
+              Interactive Storytelling Formats
             </p>
             <h2 className="font-bn-serif text-3xl sm:text-5xl font-bold text-[#231411]">
-              প্রতিটি টেমপ্লেটে আলাদা দৃশ্য ও নিজস্ব অ্যানিমেশন
+              কীভাবে গল্প বলে আপনার নিমন্ত্রণপত্র?
             </h2>
           </div>
           <Link href="/templates" className="inline-flex items-center gap-1.5 font-bn text-sm font-semibold text-[#7E292E] hover:underline">
-            সব ১৫টি ডিজাইন দেখুন <ArrowRight className="h-4 w-4" />
+            সব অ্যানিমেটেড টেমপ্লেট দেখুন <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
@@ -305,7 +383,7 @@ export function HomeClient() {
               >
                 <Link
                   href={`/templates?preview=${encodeURIComponent(tpl.slug)}`}
-                  className="group block rounded-[1.6rem] border border-[#E2D0B1] p-4 shadow-[0_14px_38px_-18px_rgba(48,26,18,0.22)] hover:-translate-y-1.5 hover:shadow-[0_24px_56px_-18px_rgba(78,27,22,0.3)] transition-all"
+                  className="group block h-full rounded-[1.6rem] border border-[#E2D0B1] p-4 shadow-[0_14px_38px_-18px_rgba(48,26,18,0.22)] hover:-translate-y-1.5 hover:shadow-[0_24px_56px_-18px_rgba(78,27,22,0.3)] transition-all"
                   style={{ backgroundColor: theme.cardTint }}
                 >
                   <div className="relative h-56 rounded-2xl overflow-hidden border border-white/70 bg-gradient-to-b from-white/30 to-black/10 flex items-center justify-center p-3 mb-4">
@@ -319,15 +397,15 @@ export function HomeClient() {
                     <img
                       src={item.prop}
                       alt={theme.headerTitleBn}
-                      className="relative z-10 max-h-[82%] w-auto object-contain drop-shadow-2xl group-hover:scale-110 transition-transform duration-500"
+                      className="relative z-10 max-h-[80%] w-auto object-contain drop-shadow-2xl group-hover:scale-110 transition-transform duration-500"
                     />
                   </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-1">
                       <h3 className="font-bn-serif text-xl font-bold text-[#2D1B14]">{theme.headerTitleBn}</h3>
-                      <p className="text-[11px] text-[#6B5441]">{theme.headerTitleEn}</p>
+                      <p className="font-bn text-[11.5px] font-medium text-[#6B4A35] leading-snug">{item.storyTag}</p>
                     </div>
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#4E1B16] text-[#F4D689] group-hover:translate-x-1 transition-transform">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#4E1B16] text-[#F4D689] group-hover:translate-x-1 transition-transform mt-0.5">
                       <ArrowRight className="h-4 w-4" />
                     </span>
                   </div>
@@ -338,33 +416,72 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* 4. CURATED OCCASIONS */}
-      <section className="border-y border-[#E6D7BE] bg-[#F5EDE0]/75 py-16">
+      {/* 4. CURATED WEDDING & FUNCTION OCCASIONS (BALANCED 8-CARD STATIONERY GRID) */}
+      <section className="border-y border-[#E6D7BE] bg-[#F5EDE0]/80 py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <p className="text-xs uppercase tracking-[0.22em] text-[#9E7628] font-semibold mb-2">
+          <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
+            <p className="text-xs uppercase tracking-[0.22em] text-[#9E7628] font-semibold">
               Every Celebration Covered
             </p>
             <h2 className="font-bn-serif text-3xl sm:text-4xl font-bold text-[#231411]">
               প্রতিটি বিশেষ মুহূর্তের জন্য আলাদা আমন্ত্রণ
             </h2>
+            <p className="font-bn text-sm text-[#6B5441]">
+              বিবাহ থেকে শুরু করে পারিবারিক মিলনমেলা — প্রতিটি আয়োজনের জন্য আলাদা আবহ ও গল্প।
+            </p>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-            {CATEGORIES.map((cat) => (
-              <Link
-                key={cat.name}
-                href={`/templates?category=${encodeURIComponent(cat.name)}`}
-                className="group rounded-2xl border border-[#E4D5BC] bg-[#FFFDF8] p-4.5 shadow-sm hover:-translate-y-0.5 hover:border-[#C5A059] hover:shadow-md transition-all"
-              >
-                <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider mb-2.5 ${cat.tone}`}>
-                  {cat.name}
-                </span>
-                <p className="font-bn-serif text-lg font-semibold text-[#2C1A13] group-hover:text-[#7E292E] transition-colors">
-                  {cat.bn}
-                </p>
-              </Link>
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {CATEGORIES.map((cat) => {
+              const Icon = cat.icon;
+              return (
+                <Link
+                  key={cat.name}
+                  href={`/templates?category=${encodeURIComponent(cat.name)}`}
+                  className="group relative rounded-2xl border border-[#E2CFAF] bg-[#FFFDF8] p-5 sm:p-6 shadow-[0_10px_28px_-18px_rgba(78,27,22,0.28)] hover:-translate-y-1 hover:border-[#C5A059] hover:shadow-lg transition-all"
+                >
+                  {/* Delicate inner stationery gold border frame */}
+                  <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#DFC795]/45 group-hover:border-[#C5A059]/70 transition-colors" />
+                  <div className="relative z-10 flex items-start justify-between gap-3 mb-3.5">
+                    <span className={`inline-block rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${cat.tone}`}>
+                      {cat.name}
+                    </span>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F8EFE0] text-[#9E7628] border border-[#E5D3AE] group-hover:bg-[#4E1B16] group-hover:text-[#F6E2AD] transition-colors">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                  </div>
+                  <div className="relative z-10 space-y-1">
+                    <p className="font-bn-serif text-xl font-bold text-[#2C1A13] group-hover:text-[#7E292E] transition-colors">
+                      {cat.bn}
+                    </p>
+                    <p className="font-bn text-xs text-[#735B47]">
+                      {cat.sub}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
+        </div>
+      </section>
+
+      {/* 4.5. 4-STEP BRIDAL JOURNEY */}
+      <section className="mx-auto max-w-7xl px-5 sm:px-8 py-16">
+        <div className="text-center max-w-2xl mx-auto mb-10 space-y-1.5">
+          <p className="text-xs uppercase tracking-[0.22em] text-[#9E7628] font-semibold">Simple 4-Step Studio</p>
+          <h2 className="font-bn-serif text-3xl sm:text-4xl font-bold text-[#231411]">
+            মাত্র ৪ ধাপে আপনার বিয়ের নিমন্ত্রণপত্র
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {WEDDING_STEPS.map((item) => (
+            <div key={item.step} className="rounded-2xl border border-[#E4D5BC] bg-[#FFFDF8] p-5 sm:p-6 shadow-sm flex flex-col gap-2.5">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#D8B454] to-[#B6882C] font-bn-serif text-base font-bold text-[#24160A] shadow-sm">
+                {item.step}
+              </span>
+              <h3 className="font-bn-serif text-lg font-bold text-[#2D1B14]">{item.title}</h3>
+              <p className="font-bn text-xs text-[#6B5441] leading-relaxed">{item.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
 

@@ -10,11 +10,21 @@ import {
   CheckCircle2,
   Loader2,
   Sparkles,
-  BookOpen,
   RotateCcw,
+  Coffee,
+  Headphones,
+  Camera,
+  Heart,
+  Star,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { ThreeAtmosphere } from '@/components/invitation-3d/ThreeAtmosphere';
 import { getCultureAssets } from './cultureAssets';
+import {
+  LiveCountdownBoxes,
+  CalendarAndMapActions,
+  splitCoupleNames,
+} from './StorytellingHelpers';
 import {
   DriftingPaperClouds,
   SwayingBotanicalFrame,
@@ -31,7 +41,6 @@ import {
   FallingRosePetals,
   SwayingChandelier,
   SwayingBuntingFlags,
-  FloatingMusicalNotes,
   SwayingPalmAndBamboo,
   RisingSparkleComets,
 } from './LivingPapercutLayers';
@@ -42,6 +51,7 @@ import type { DioramaInvitationProps } from './KagojerGhorDiorama';
 import type { AttendanceStatus } from '@/types';
 
 const EIGHT_SCENES = 8;
+const TEN_SCENES = 10;
 
 function getFrameClass(props: DioramaInvitationProps) {
   if (props.fullScreenMobile) {
@@ -420,100 +430,480 @@ function HangingRsvpPanel({
 }
 
 /* -------------------------------------------------------------------------- */
-/*  ENGINE 2: Vintage Diary (আমাদের খাতা) — 8 Animated Scenes with Gramophone  */
+/*  Reusable Scrapbook Craft Primitives (Spiral Rings & Banana Leaf Menu)     */
+/* -------------------------------------------------------------------------- */
+function SpiralBindingRings() {
+  return (
+    <div className="pointer-events-none absolute left-1.5 top-8 bottom-8 z-30 flex flex-col justify-between" aria-hidden="true">
+      {Array.from({ length: 11 }).map((_, idx) => (
+        <div key={idx} className="flex items-center">
+          <div className="h-2 w-4 -ml-2 rounded-full border-2 border-[#6B5A49] bg-gradient-to-b from-[#E8E2D7] via-[#9E9489] to-[#5E5246] shadow-sm" />
+          <div className="h-2.5 w-2.5 -ml-1 rounded-full bg-[#3A271B]/35 shadow-inner" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function KraftMaskingTape({ className = '' }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none h-4 w-16 bg-[#E5CFA1]/80 border border-[#C9AF7A]/50 shadow-sm backdrop-blur-[1px] ${className}`}
+    />
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  ENGINE 2: Vintage Diary (আমাদের খাতা) — 10-Scene Tactile Scrapbook Story  */
 /* -------------------------------------------------------------------------- */
 export function VintageDiaryEngine(props: DioramaInvitationProps) {
   const [lang, setLang] = React.useState<'bn' | 'en'>(props.languageMode === 'en' ? 'en' : 'bn');
   const f = useLocalizedFields(props, lang);
-  const pager = useScenePager(props.defaultOpen ? 1 : 0, EIGHT_SCENES, props.compact, props.onAudioUnlock);
+  const pager = useScenePager(props.defaultOpen ? 1 : 0, TEN_SCENES, props.compact, props.onAudioUnlock);
+  const [partnerA, partnerB] = splitCoupleNames(f.coupleNames, f.isBn);
+  const cultureTheme = props.design.cultureTheme || 'muslim';
+  const sealMonogram =
+    props.design.sealText?.trim() || (f.isBn ? 'আ সু' : 'A S');
+  const showPhotos = props.design.showGallery !== false && (props.media?.length || 0) > 0;
+
+  const ceremonyLine = f.isBn
+    ? cultureTheme === 'muslim'
+      ? 'দুটি পরিবারের মেলবন্ধন — একটি সই, তিনটি কবুল ও আপনাদের দোয়া'
+      : cultureTheme === 'hindu'
+        ? 'দুটি মনের পবিত্র মিলন ও পরিবারের আশীর্বাদ'
+        : cultureTheme === 'christian'
+          ? 'ভালোবাসা ও বিশ্বাসের পবিত্র প্রতিজ্ঞা'
+          : 'ভালোবাসা ও বন্ধুত্বের নতুন অধ্যায়ের সূচনা'
+    : cultureTheme === 'muslim'
+      ? 'Two families united — one signature, three Qubools & your prayers'
+      : 'Two hearts uniting with family blessings & endless joy';
+
+  const polaroidItems = showPhotos
+    ? (props.media || []).slice(0, 3).map((m, idx) => ({
+        src: m.url,
+        label: f.isBn
+          ? ['প্রথম দেখা', 'সুন্দর মুহূর্ত', 'নতুন ঠিকানা'][idx] || 'স্মৃতি'
+          : ['First Hello', 'Golden Days', 'Our Forever'][idx] || 'Memory',
+        year: f.isBn ? ['২০২২', '২০২৩', '২০২৬'][idx] : ['2022', '2023', '2026'][idx],
+        contain: false,
+      }))
+    : [
+        {
+          src: '/images/props/vintage-gramophone-books.png',
+          label: f.isBn ? 'প্রথম দেখা' : 'First Hello',
+          year: f.isBn ? '২০২২' : '2022',
+          contain: true,
+        },
+        {
+          src: '/images/cutouts/village-hut.png',
+          label: f.isBn ? 'বৃষ্টির দিন' : 'Rainy Coffee',
+          year: f.isBn ? '২০২৩' : '2023',
+          contain: true,
+        },
+        {
+          src: f.culture.seated,
+          label: f.isBn ? 'নতুন ঠিকানা' : 'New Chapter',
+          year: f.isBn ? '২০২৬' : '2026',
+          contain: true,
+        },
+      ];
+
+  const menuItems = f.isBn
+    ? ['কাচ্চি বিরিয়ানি', 'চিকেন রোস্ট', 'বিফ রেজালা', 'বোরহানি', 'শাহী জর্দা']
+    : ['Kacchi Biryani', 'Chicken Roast', 'Beef Rezala', 'Borhani', 'Shahi Zorda'];
 
   return (
     <div
-      className={`relative mx-auto overflow-hidden border-[#D4C3A7] ${getFrameClass(props)}`}
-      style={{ background: 'linear-gradient(155deg, #4B3527 0%, #2B1B12 100%)', perspective: 1400 }}
+      className={`relative mx-auto overflow-hidden border-[#C7AC82] ${getFrameClass(props)}`}
+      style={{ background: 'linear-gradient(155deg, #6B4D38 0%, #3E2A1C 100%)', perspective: 1400 }}
       onWheel={pager.onWheel} onTouchStart={pager.onTouchStart} onTouchEnd={pager.onTouchEnd}
     >
-      <StageChrome scene={pager.scene} total={EIGHT_SCENES} lang={lang} setLang={setLang} goTo={pager.goTo} compact={props.compact} fullScreenMobile={props.fullScreenMobile} />
-      <ThreeAtmosphere mode="fireflies" className="z-10 opacity-75" />
+      <StageChrome scene={pager.scene} total={TEN_SCENES} lang={lang} setLang={setLang} goTo={pager.goTo} compact={props.compact} fullScreenMobile={props.fullScreenMobile} />
+      <ThreeAtmosphere mode="fireflies" className="z-10 opacity-70" />
 
       <AnimatePresence mode="wait">
+        {/* Scene 0: Kraft Hardcover Diary tied with jute twine, blush rose & wax seal */}
         {pager.scene === 0 && (
-          <motion.div key="vd-0" initial={{ opacity: 1 }} exit={{ rotateY: -90, opacity: 0 }} transition={{ duration: 0.7 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 origin-left">
-            <img src="/images/storybook/theme-vintage-diary.jpg" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-50" />
-            <motion.div animate={{ y: [0, -5, 0] }} transition={{ duration: 4.5, repeat: Infinity }} className="relative z-10 w-full max-w-[300px] aspect-[3/4.1] rounded-r-2xl rounded-l-sm border-2 border-[#C7A15A]/75 bg-gradient-to-br from-[#6D4732]/92 via-[#593826]/92 to-[#3E261A]/95 shadow-[16px_22px_38px_rgba(0,0,0,0.58)] p-6 flex flex-col items-center justify-between text-center paper-grain">
-              <motion.div className="absolute -top-2 right-8 w-5 h-16 bg-gradient-to-b from-[#D4AE52] to-[#9E7422] shadow-md origin-top" style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)' }} animate={{ rotate: [-4, 4, -4] }} transition={{ duration: 3.4, repeat: Infinity }} />
-              <p className="mt-4 font-bengali text-[11px] text-[#E9CA82]">{f.isBn ? f.culture.eyebrowBn : f.culture.eyebrowEn}</p>
-              <div className="space-y-3">
-                <BookOpen className="mx-auto h-7 w-7 text-[#E9CA82]" />
-                <h2 className="font-bn-serif text-3xl font-bold text-[#FFF3D8]">{f.coupleNames}</h2>
-                <div className="mx-auto h-px w-16 bg-[#D9B462]" />
+          <motion.div key="vd-0" initial={{ opacity: 1 }} exit={{ rotateY: -88, opacity: 0 }} transition={{ duration: 0.7 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 origin-left">
+            <img src="/images/storybook/theme-vintage-diary.jpg" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-48" />
+            <div className="pointer-events-none absolute inset-0 bg-[#2E1C11]/45" />
+            <motion.div
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity }}
+              className="relative z-10 w-full max-w-[300px] aspect-[3/4.2] rounded-r-2xl rounded-l-sm border-2 border-dashed border-[#D8B472]/75 bg-gradient-to-br from-[#7A5138]/95 via-[#5F3C28]/95 to-[#3D2417]/98 shadow-[18px_24px_40px_rgba(0,0,0,0.62)] p-6 flex flex-col items-center justify-between text-center paper-grain overflow-hidden"
+            >
+              {/* Jute twine cross bands */}
+              <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[3px] bg-[#D9BE8C]/85 shadow-sm" />
+              <div className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[3px] bg-[#D9BE8C]/75 shadow-sm" />
+
+              {/* Tucked Blush Rose SVG */}
+              <svg viewBox="0 0 64 64" className="pointer-events-none absolute top-14 right-4 h-12 w-12 drop-shadow-md" aria-hidden="true">
+                <path d="M18 44 Q32 30 48 16" stroke="#5A7A4C" strokeWidth="3" fill="none" strokeLinecap="round" />
+                <ellipse cx="26" cy="36" rx="8" ry="4" transform="rotate(-35 26 36)" fill="#6C8C58" />
+                <circle cx="44" cy="20" r="11" fill="#F2C8C6" />
+                <path d="M36 18 Q44 10 52 19 Q52 28 43 29 Q35 26 36 18 Z" fill="#E39EA0" />
+                <circle cx="44" cy="20" r="4.5" fill="#C46E75" />
+              </svg>
+
+              <p className="relative z-10 mt-2 font-bengali text-[11px] font-semibold text-[#F1D592]">
+                {f.isBn ? 'আমাদের খাতা · স্ক্র্যাপবুক' : 'Amader Khata · Scrapbook'}
+              </p>
+
+              <div className="relative z-10 space-y-3">
+                <motion.button
+                  type="button"
+                  onClick={() => pager.goTo(1)}
+                  whileHover={{ scale: 1.07 }}
+                  whileTap={{ scale: 0.94 }}
+                  className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#E3B4A4]/75 shadow-xl cursor-pointer"
+                  style={{ background: 'radial-gradient(circle at 35% 30%, #A93E44 0%, #7C2228 65%, #4B1216 100%)' }}
+                  aria-label={f.isBn ? 'খাতাটি খুলুন' : 'Open Diary'}
+                >
+                  <span className="font-bn-serif text-sm font-bold text-[#FFF3E0] tracking-tight">{sealMonogram}</span>
+                </motion.button>
+                <h2 className="font-bn-serif text-2xl sm:text-3xl font-bold text-[#FFF4DC] drop-shadow">{f.coupleNames}</h2>
                 <p className="font-bengali text-xs text-[#F2DFB6]">{f.eventTitle}</p>
               </div>
-              <button type="button" onClick={() => pager.goTo(1)} className="rounded-full border border-[#E9CA82] bg-[#E9CA82]/15 px-5 py-2 font-bengali text-xs font-semibold text-[#FFF4DC]">
-                {f.isBn ? 'খাতাটি খুলুন →' : 'Open Diary →'}
+
+              <button
+                type="button"
+                onClick={() => pager.goTo(1)}
+                className="relative z-10 rounded-full border border-[#E9CA82] bg-[#E9CA82]/20 px-5 py-2 font-bengali text-xs font-semibold text-[#FFF4DC] backdrop-blur-sm hover:bg-[#E9CA82]/35 transition-colors"
+              >
+                {f.isBn ? 'খুলতে স্পর্শ করুন →' : 'Tap to Open →'}
               </button>
             </motion.div>
           </motion.div>
         )}
+
+        {/* Scene 1: "দেখা হোক বর আর কনের সাথে" (Die-cut Sticker Couple) */}
         {pager.scene === 1 && (
-          <motion.div key="vd-1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center" style={{ background: 'linear-gradient(180deg, #F5EBD7 0%, #E6D3B3 100%)' }}>
-            <FloatingMusicalNotes className="z-10" />
-            <motion.img src="/images/props/vintage-gramophone-books.png" alt="Vintage Gramophone" className="relative z-20 w-[78%] max-w-[290px] object-contain drop-shadow-2xl" animate={{ y: [0, -4, 0] }} transition={{ duration: 4.8, repeat: Infinity }} />
-            <div className="relative z-20 mt-4 rounded-2xl border border-[#D4BC91] bg-[#FFFDF8]/92 px-5 py-3 shadow-lg">
-              <p className="font-bn-serif text-xl font-bold text-[#4B2C1B]">{f.coupleNames}</p>
-              <p className="font-bengali text-xs text-[#7A573B]">{f.isBn ? 'সুর ও স্মৃতির পাতায় স্বাগতম' : 'Welcome to our timeless story'}</p>
+          <motion.div key="vd-1" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center paper-grain" style={{ background: 'linear-gradient(180deg, #EEDFC7 0%, #DCC49F 100%)' }}>
+            <KraftMaskingTape className="absolute top-12 -rotate-3" />
+            <div className="relative z-20 rounded-md bg-[#FFFDF8] border border-[#E2CFAF] px-5 py-2 shadow-md rotate-[-1.5deg] mb-3">
+              <p className="font-bn-serif text-lg font-bold text-[#4B2B18]">
+                {f.isBn ? 'দেখা হোক বর আর কনের সাথে' : 'Meet the Bride & Groom'}
+              </p>
+            </div>
+            <motion.img
+              src={f.culture.standing}
+              alt={f.coupleNames}
+              className="relative z-20 max-h-[50%] w-auto object-contain sticker-cutout"
+              animate={{ y: [0, -6, 0], rotate: [-0.8, 0.8, -0.8] }}
+              transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <div className="relative z-20 mt-4 rounded-xl border border-[#CDAF7E] bg-[#FCF7EC]/95 px-5 py-3 shadow-lg max-w-[290px]">
+              <p className="font-bn-serif text-xl font-bold text-[#4E1B16]">{f.coupleNames}</p>
+              <p className="font-bengali text-xs text-[#6E4C32] mt-0.5">
+                {f.isBn ? 'আমাদের ছোট্ট গল্পের পাতায় আপনাকে স্বাগতম!' : 'Welcome to the scrapbook of our story!'}
+              </p>
             </div>
           </motion.div>
         )}
+
+        {/* Scene 2: Playful Personality Sticker Cards */}
         {pager.scene === 2 && (
-          <motion.div key="vd-2" initial={{ rotateY: 55, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-4 z-20 rounded-xl border border-[#DFCCA8] bg-[#FCF7EC] p-6 pt-12 pb-14 shadow-2xl flex flex-col items-center justify-center text-center">
-            <motion.div animate={{ rotate: [-2.5, 2.5, -2.5] }} transition={{ duration: 5, repeat: Infinity }} className="bg-white p-3 pb-7 shadow-xl border border-[#E6DAC2] rotate-[-2deg]">
-              <img src={f.culture.standing} alt={f.coupleNames} className="h-52 w-auto object-contain" />
-              <p className="mt-2 font-bn-serif text-lg font-bold text-[#4E2D1A]">{f.coupleNames}</p>
+          <motion.div key="vd-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-5 gap-4 paper-grain" style={{ background: 'linear-gradient(180deg, #E8D5B8 0%, #D4BC96 100%)' }}>
+            {/* Floating playful hobby stickers */}
+            <motion.div className="absolute top-14 left-5 h-10 w-10 rounded-full bg-[#FFFDF8] border-2 border-white shadow-md flex items-center justify-center text-[#6E4427]" animate={{ y: [0, -6, 0], rotate: [-8, 8, -8] }} transition={{ duration: 4, repeat: Infinity }}>
+              <Coffee className="h-5 w-5" />
+            </motion.div>
+            <motion.div className="absolute top-16 right-6 h-10 w-10 rounded-full bg-[#FFFDF8] border-2 border-white shadow-md flex items-center justify-center text-[#7E292E]" animate={{ y: [0, 6, 0], rotate: [8, -6, 8] }} transition={{ duration: 4.6, repeat: Infinity }}>
+              <Headphones className="h-5 w-5" />
+            </motion.div>
+            <motion.div className="absolute bottom-16 left-6 h-10 w-10 rounded-full bg-[#FFFDF8] border-2 border-white shadow-md flex items-center justify-center text-[#5A422B]" animate={{ y: [0, -5, 0], rotate: [-5, 6, -5] }} transition={{ duration: 4.2, repeat: Infinity }}>
+              <Camera className="h-5 w-5" />
+            </motion.div>
+            <motion.div className="absolute bottom-16 right-6 h-10 w-10 rounded-full bg-[#FFFDF8] border-2 border-white shadow-md flex items-center justify-center text-[#C48C28]" animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 3.4, repeat: Infinity }}>
+              <Star className="h-5 w-5 fill-current" />
+            </motion.div>
+
+            <p className="font-bn-serif text-xl font-bold text-[#46291A] bg-[#FFFDF8]/90 px-4 py-1.5 rounded-full border border-[#D4BC91] shadow-sm">
+              {f.isBn ? 'আমাদের দুজনার টুকিটাকি' : 'A Little About Us'}
+            </p>
+
+            {/* Partner A Sticker Card */}
+            <motion.div
+              initial={{ x: -30, opacity: 0, rotate: -4 }}
+              animate={{ x: 0, opacity: 1, rotate: -2 }}
+              className="relative w-full max-w-[300px] rounded-xl border border-[#D8C198] bg-[#FCF7EC] p-4 shadow-xl"
+            >
+              <KraftMaskingTape className="absolute -top-2.5 left-6 -rotate-6" />
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-bn-serif text-2xl font-bold text-[#4E1B16]">{partnerA}</h3>
+                <span className="rounded-full bg-[#EFE0C4] px-2.5 py-0.5 font-bengali text-[10px] font-bold text-[#6B4423]">
+                  {f.isBn ? 'সবার প্রিয়' : 'The Storyteller'}
+                </span>
+              </div>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {(f.isBn ? ['কফি প্রেমী', 'গান পাগল', 'গল্পবাজ', 'রাতজাগা'] : ['Coffee Lover', 'Music Buff', 'Storyteller', 'Night Owl']).map((tag) => (
+                  <span key={tag} className="rounded-full bg-white border border-[#E2CFAF] px-2.5 py-0.5 font-bengali text-[10.5px] font-medium text-[#5C3D24]">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
+
+            <Heart className="h-5 w-5 text-[#9B2D30] fill-[#9B2D30]/80" />
+
+            {/* Partner B Sticker Card */}
+            <motion.div
+              initial={{ x: 30, opacity: 0, rotate: 4 }}
+              animate={{ x: 0, opacity: 1, rotate: 2 }}
+              className="relative w-full max-w-[300px] rounded-xl border border-[#D8C198] bg-[#FCF7EC] p-4 shadow-xl"
+            >
+              <KraftMaskingTape className="absolute -top-2.5 right-6 rotate-6" />
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-bn-serif text-2xl font-bold text-[#7E292E]">{partnerB}</h3>
+                <span className="rounded-full bg-[#F6E1DC] px-2.5 py-0.5 font-bengali text-[10px] font-bold text-[#7E292E]">
+                  {f.isBn ? 'ঘরের প্রাণ' : 'Pure Sunshine'}
+                </span>
+              </div>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {(f.isBn ? ['হাসিখুশি', 'বইপোকা', 'স্বপ্নবাজ', 'ফটোগ্রাফি'] : ['Always Smiling', 'Bookworm', 'Dreamer', 'Wanderer']).map((tag) => (
+                  <span key={tag} className="rounded-full bg-white border border-[#E5C9C3] px-2.5 py-0.5 font-bengali text-[10.5px] font-medium text-[#6B3738]">
+                    {tag}
+                  </span>
+                ))}
+              </div>
             </motion.div>
           </motion.div>
         )}
+
+        {/* Scene 3: "আমাদের গল্প" — 3 Tilted Taped Polaroid Timeline Cards */}
         {pager.scene === 3 && (
-          <motion.div key="vd-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6" style={{ background: 'linear-gradient(180deg, #FBF3E4 0%, #EBDCBF 100%)' }}>
-            <FallingRosePetals tone="gold" className="z-10" />
-            <div className="relative z-20 rounded-2xl border border-[#D8C196] bg-[#FFFDF8]/95 p-6 shadow-2xl text-center space-y-3">
-              <Sparkles className="mx-auto h-5 w-5 text-[#B48A36]" />
-              <p className="font-bn-serif text-2xl font-bold text-[#4B2B18]">{f.eventTitle}</p>
-              <p className="font-bengali text-xs text-[#6A4C36] leading-relaxed">{f.messageText}</p>
-              <p className="font-bengali text-xs font-semibold text-[#946A28]">{f.dateText} · {f.timeText}</p>
-            </div>
-          </motion.div>
-        )}
-        {pager.scene === 4 && (
-          <motion.div key="vd-4" initial={{ rotateY: 50, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-4 z-20 rounded-xl border border-[#DFCCA8] bg-[#FCF7EC] p-6 pt-14 pb-14 shadow-2xl flex flex-col justify-center" style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 27px, rgba(185,156,112,0.22) 28px)' }}>
-            <SceneWipeTransition triggerKey="vd-sch" variant="curl" />
-            <h3 className="font-bn-serif text-2xl font-bold text-[#46291A] text-center mb-4">{f.isBn ? 'অনুষ্ঠানসূচি' : 'Schedule'}</h3>
-            <div className="space-y-3">
-              {f.schedule.map((item, i) => (
-                <motion.div key={i} initial={{ x: 18, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.2 + i * 0.14 }} className="rounded-xl border border-[#DEC8A0] bg-[#FFFDF8]/92 p-3.5 shadow-sm">
-                  <p className="font-bengali text-sm font-bold text-[#4E1B16]">{item.title}</p>
-                  <p className="font-bengali text-xs font-semibold text-[#946A28]">{item.time}</p>
-                  {item.description && <p className="font-bengali text-[11px] text-[#6B503B]">{item.description}</p>}
+          <motion.div key="vd-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center px-5 py-14 gap-3 paper-grain" style={{ background: 'linear-gradient(180deg, #EBDCC3 0%, #D9C29F 100%)' }}>
+            <h3 className="font-bn-serif text-2xl font-bold text-[#46291A]">{f.isBn ? 'আমাদের গল্প' : 'Our Story'}</h3>
+            <div className="relative w-full max-w-[320px] grid grid-cols-2 gap-3">
+              {polaroidItems.map((item, idx) => (
+                <motion.div
+                  key={item.label}
+                  initial={{ y: 24, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1, rotate: idx === 0 ? -4 : idx === 1 ? 3.5 : -1.5 }}
+                  transition={{ delay: 0.1 + idx * 0.14 }}
+                  className={`relative bg-[#FFFDF8] p-2 pb-4 border border-[#E5D5B6] shadow-xl ${idx === 2 ? 'col-span-2 mx-auto w-[68%]' : ''}`}
+                >
+                  <KraftMaskingTape className="absolute -top-2 left-1/2 -translate-x-1/2 w-12 h-3.5" />
+                  <div className="h-24 w-full overflow-hidden bg-[#F5EBDA] flex items-center justify-center">
+                    <img
+                      src={item.src}
+                      alt={item.label}
+                      onError={(e) => { (e.currentTarget as HTMLImageElement).src = f.culture.standing; }}
+                      className={item.contain ? 'h-full w-auto object-contain p-1' : 'h-full w-full object-cover'}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-center font-bengali text-[11px] font-bold text-[#4E2D1A]">{item.label}</p>
+                  <p className="text-center font-bengali text-[9.5px] font-semibold text-[#946A28]">{item.year}</p>
                 </motion.div>
               ))}
             </div>
           </motion.div>
         )}
-        {pager.scene === 5 && (
-          <motion.div key="vd-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-4 z-20 rounded-xl border border-[#DFCCA8] bg-[#FCF7EC] p-6 shadow-2xl flex flex-col items-center justify-center text-center gap-3">
-            <MapPin className="h-8 w-8 text-[#7E292E]" />
-            <h3 className="font-bn-serif text-2xl font-bold text-[#46291A]">{f.venueText}</h3>
-            <p className="font-bengali text-xs text-[#6A503B]">{f.addressText}</p>
-            <a href={f.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-[#4E1B16] px-5 py-2 font-bengali text-xs text-[#FFF7E8] shadow">
-              <ExternalLink className="h-3.5 w-3.5" /> {f.isBn ? 'গুগল ম্যাপে দেখুন' : 'View Map'}
-            </a>
+
+        {/* Scene 4: Torn-Edge Cream Parchment Hero + Live 4-Unit Countdown */}
+        {pager.scene === 4 && (
+          <motion.div key="vd-4" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-5 paper-grain" style={{ background: 'linear-gradient(180deg, #E2CCB0 0%, #CBB08E 100%)' }}>
+            <FallingRosePetals tone="gold" className="z-10" />
+            <div className="relative z-20 w-full max-w-[330px] rounded-2xl torn-paper-card px-5 py-7 text-center space-y-4">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#E3B4A4]/75 shadow-md" style={{ background: 'radial-gradient(circle at 35% 30%, #A93E44 0%, #7C2228 70%, #4B1216 100%)' }}>
+                <span className="font-bn-serif text-xs font-bold text-[#FFF3E0]">{sealMonogram}</span>
+              </div>
+              <div className="space-y-1">
+                <p className="font-bengali text-[11px] font-semibold text-[#8C6432]">{f.isBn ? f.culture.eyebrowBn : f.culture.eyebrowEn}</p>
+                <h2 className="font-bn-serif text-3xl font-bold text-[#4E1B16]">{f.coupleNames}</h2>
+                <p className="font-bengali text-xs text-[#6B4A30]">
+                  {f.isBn ? 'আমাদের নতুন জীবনের শুরুতে আপনাকে পাশে চাই' : 'We want you by our side as our new chapter begins'}
+                </p>
+              </div>
+              <div className="h-px w-20 mx-auto bg-[#D8B884]" />
+              <LiveCountdownBoxes eventDate={props.eventDate} eventTime={props.eventTime} isBn={f.isBn} variant="kraft" />
+              <p className="font-bengali text-[11px] font-semibold text-[#7E292E]">{f.dateText} · {f.timeText}</p>
+            </div>
           </motion.div>
         )}
-        {pager.scene === 6 && <PostboxWishesScene key="vd-6" slug={props.slug} isPreviewMode={props.isPreviewMode} isBn={f.isBn} bg="linear-gradient(180deg, #EFE3CE 0%, #DFD0B4 100%)" />}
+
+        {/* Scene 5: Spiral-Bound Ruled Notebook Page (Ceremony / আকদ) */}
+        {pager.scene === 5 && (
+          <motion.div key="vd-5" initial={{ rotateY: 55, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} exit={{ opacity: 0 }} className="relative z-20 h-full p-5 pt-14 pb-14 flex items-center justify-center">
+            <div className="relative w-full h-full rounded-r-2xl rounded-l-md border border-[#D4BA92] notebook-ruled shadow-2xl pl-9 pr-5 py-6 flex flex-col items-center justify-center text-center gap-3">
+              <SpiralBindingRings />
+              {/* Ring box SVG sticker */}
+              <svg viewBox="0 0 64 64" className="h-12 w-12 drop-shadow-md" aria-hidden="true">
+                <rect x="12" y="28" width="40" height="24" rx="5" fill="#7E292E" />
+                <path d="M12 28 L20 14 H44 L52 28 Z" fill="#A1383E" />
+                <circle cx="32" cy="28" r="7" stroke="#F0CF7F" strokeWidth="3" fill="none" />
+                <polygon points="32,16 36,21 28,21" fill="#FFFDF8" />
+              </svg>
+              <span className="rounded-full bg-[#EFE0C4] px-3 py-0.5 font-bengali text-[10px] font-bold text-[#7A5219]">
+                {f.isBn ? 'মূল অনুষ্ঠান' : 'Main Ceremony'}
+              </span>
+              <h3 className="font-bn-serif text-2xl font-bold text-[#4E1B16]">{f.eventTitle}</h3>
+              <p className="font-bengali text-xs text-[#6B4A30] leading-relaxed max-w-[250px]">{ceremonyLine}</p>
+              <div className="rounded-xl border border-[#DEC8A0] bg-[#FFFDF8]/90 px-4 py-2.5 w-full space-y-0.5">
+                <p className="font-bengali text-xs font-bold text-[#4E1B16]">{f.dateText} · {f.timeText}</p>
+                <p className="font-bengali text-[11px] font-semibold text-[#7A573B]">{f.venueText}</p>
+                <p className="font-bengali text-[10px] text-[#8B6B4F]">{f.addressText}</p>
+              </div>
+              <CalendarAndMapActions
+                mapUrl={f.mapUrl}
+                title={`${f.coupleNames} — ${f.eventTitle}`}
+                venue={f.venueText}
+                address={f.addressText}
+                eventDate={props.eventDate}
+                eventTime={props.eventTime}
+                isBn={f.isBn}
+                tone="kraft"
+              />
+            </div>
+          </motion.div>
+        )}
+
+        {/* Scene 6: Deep Burgundy Starry Perforated VIP Reception Ticket */}
+        {pager.scene === 6 && (
+          <motion.div key="vd-6" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-5" style={{ background: 'linear-gradient(180deg, #3A1219 0%, #240B10 60%, #1A060A 100%)' }}>
+            {/* Fairy lights strip */}
+            <div className="pointer-events-none absolute top-11 inset-x-0 flex justify-around px-6" aria-hidden="true">
+              {Array.from({ length: 9 }).map((_, i) => (
+                <motion.span
+                  key={i}
+                  className="h-2.5 w-2.5 rounded-full bg-[#F8D882] shadow-[0_0_12px_rgba(248,216,130,0.9)]"
+                  animate={{ opacity: [0.55, 1, 0.55] }}
+                  transition={{ duration: 2 + (i % 3) * 0.6, repeat: Infinity }}
+                />
+              ))}
+            </div>
+
+            <motion.div
+              animate={{ y: [0, -4, 0] }}
+              transition={{ duration: 4.4, repeat: Infinity }}
+              className="relative w-full max-w-[325px] rounded-2xl border-2 border-[#DFBE74] bg-gradient-to-br from-[#5A1C24] to-[#361016] text-[#FFF5E2] shadow-[0_24px_60px_rgba(0,0,0,0.65)] overflow-hidden"
+            >
+              {/* Side ticket perforation notches */}
+              <div className="pointer-events-none absolute left-0 bottom-[84px] -translate-x-1/2 h-6 w-6 rounded-full bg-[#240B10] border border-[#DFBE74]" />
+              <div className="pointer-events-none absolute right-0 bottom-[84px] translate-x-1/2 h-6 w-6 rounded-full bg-[#240B10] border border-[#DFBE74]" />
+
+              <div className="p-5 pb-4 text-center space-y-2.5">
+                <p className="font-bengali text-[10px] tracking-[0.24em] uppercase text-[#F0CF7F] font-semibold">
+                  {f.isBn ? 'বিশেষ আমন্ত্রণ টিকিট · VIP PASS' : 'ADMIT ONE · VIP RECEPTION'}
+                </p>
+                <h3 className="font-bn-serif text-2xl font-bold text-[#FFF6E4]">
+                  {f.isBn ? f.culture.receptionTitleBn : f.culture.receptionTitleEn}
+                </h3>
+                <img
+                  src={f.culture.seated}
+                  alt={f.coupleNames}
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = f.culture.standing; }}
+                  className="mx-auto h-32 w-auto object-contain sticker-cutout my-1"
+                />
+                <p className="font-bn-serif text-lg font-bold text-[#F5D78C]">{f.coupleNames}</p>
+                <p className="font-bengali text-[11px] text-[#EEDEC2]">{f.venueText}</p>
+              </div>
+
+              {/* Dashed tear line */}
+              <div className="border-t-2 border-dashed border-[#DFBE74]/60 mx-5" />
+
+              <div className="px-5 py-3.5 flex items-center justify-between gap-2 text-left">
+                <div>
+                  <p className="font-bengali text-[10px] text-[#E8C87A]">{f.isBn ? 'তারিখ ও সময়' : 'DATE & TIME'}</p>
+                  <p className="font-bengali text-xs font-bold text-[#FFF5E2]">{f.dateText}</p>
+                  <p className="font-bengali text-[10.5px] text-[#F1DFC0]">{f.timeText}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-mono text-[10px] tracking-[0.22em] text-[#F0CF7F]">★ {sealMonogram} ★</p>
+                  <p className="font-bengali text-[9.5px] text-[#E7D4B4]">{f.isBn ? 'সাদর আসন সংরক্ষিত' : 'Seat Reserved'}</p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+
+        {/* Scene 7: Banana-Leaf (কলাপাতা) Boubhat Feast Menu Card */}
         {pager.scene === 7 && (
-          <motion.div key="vd-7" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-4 z-20 rounded-xl border border-[#DFCCA8] bg-[#FCF7EC] p-5 pt-12 pb-14 shadow-2xl flex flex-col items-center justify-center overflow-y-auto">
-            <p className="font-bn-serif text-2xl font-bold text-[#46291A] mb-3">{f.isBn ? 'আপনি কি আসছেন?' : 'Will You Join Us?'}</p>
-            <HangingRsvpPanel slug={props.slug} isPreviewMode={props.isPreviewMode} isBn={f.isBn} daysLeft={f.daysLeft} onReplay={() => pager.goTo(0)} />
+          <motion.div key="vd-7" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-5 paper-grain" style={{ background: 'linear-gradient(180deg, #E8E1CF 0%, #D4C8AB 100%)' }}>
+            <motion.div
+              className="relative w-full max-w-[330px] flex items-center justify-center py-6 px-4"
+              animate={{ rotate: [-0.8, 0.8, -0.8] }}
+              transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              {/* Sculpted Banana Leaf SVG */}
+              <svg viewBox="0 0 360 440" className="absolute inset-0 w-full h-full drop-shadow-2xl" aria-hidden="true">
+                <path
+                  d="M180 12 C285 28 345 120 340 230 C335 340 270 412 180 426 C90 412 25 340 20 230 C15 120 75 28 180 12 Z"
+                  fill="#2F6E42"
+                />
+                <path d="M180 16 L180 422" stroke="#539463" strokeWidth="4" />
+                {[65, 115, 165, 215, 265, 315, 365].map((y) => (
+                  <g key={y} stroke="#4C8B5C" strokeWidth="1.8" opacity="0.65">
+                    <path d={`M180 ${y} Q110 ${y - 16} 34 ${y - 6}`} fill="none" />
+                    <path d={`M180 ${y} Q250 ${y - 16} 326 ${y - 6}`} fill="none" />
+                  </g>
+                ))}
+              </svg>
+
+              {/* Pinned Kraft Menu Note */}
+              <div className="relative z-10 w-[86%] rounded-xl border border-[#C9AF82] bg-[#FCF7EC]/96 p-5 shadow-xl text-center space-y-2.5">
+                <KraftMaskingTape className="absolute -top-2.5 left-1/2 -translate-x-1/2 rotate-[-2deg]" />
+                <UtensilsCrossed className="mx-auto h-6 w-6 text-[#2F6E42]" />
+                <h3 className="font-bn-serif text-2xl font-bold text-[#2D4A2E]">
+                  {f.isBn ? 'বউভাত · আজকের মেনু' : 'Boubhat · Feast Menu'}
+                </h3>
+                <div className="h-px w-16 mx-auto bg-[#B7C9B2]" />
+                <ul className="space-y-1.5">
+                  {menuItems.map((dish) => (
+                    <li key={dish} className="font-bengali text-xs font-semibold text-[#4A321F] flex items-center justify-center gap-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#C5902E]" />
+                      <span>{dish}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="pt-1 font-bengali text-[10.5px] italic text-[#7E292E] font-medium">
+                  {f.isBn ? 'পেট ভরে খেয়ে আসবেন, না বললেও প্লেট ভরবে!' : 'Come hungry — your plate will be filled with love!'}
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+
+        {/* Scene 8: Spiral Notebook RSVP Page */}
+        {pager.scene === 8 && (
+          <motion.div key="vd-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative z-20 h-full p-4 pt-13 pb-14 flex items-center justify-center">
+            <div className="relative w-full h-full rounded-r-2xl rounded-l-md border border-[#D4BA92] notebook-ruled shadow-2xl pl-9 pr-4 py-5 flex flex-col items-center justify-center overflow-y-auto">
+              <SpiralBindingRings />
+              <p className="font-bn-serif text-2xl font-bold text-[#46291A] mb-2">{f.isBn ? 'আসছেন তো?' : 'Are You Coming?'}</p>
+              <HangingRsvpPanel slug={props.slug} isPreviewMode={props.isPreviewMode} isBn={f.isBn} daysLeft={f.daysLeft} onReplay={() => pager.goTo(0)} />
+            </div>
+          </motion.div>
+        )}
+
+        {/* Scene 9: Warm Espresso-Chocolate Farewell */}
+        {pager.scene === 9 && (
+          <motion.div key="vd-9" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center space-y-4" style={{ background: 'linear-gradient(180deg, #2B1A12 0%, #170D09 100%)' }}>
+            <motion.img
+              src={f.culture.seated}
+              alt={f.coupleNames}
+              onError={(e) => { (e.currentTarget as HTMLImageElement).src = f.culture.standing; }}
+              className="h-44 w-auto object-contain sticker-cutout"
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity }}
+            />
+            <div className="space-y-2 max-w-[290px]">
+              <h3 className="font-bn-serif text-3xl font-bold text-[#F6D789]">{f.isBn ? 'ধন্যবাদ' : 'Thank You'}</h3>
+              <p className="font-bengali text-xs text-[#EEDFC6] leading-relaxed">
+                {f.isBn
+                  ? 'আপনার দোয়া আর উপস্থিতি আমাদের সবচেয়ে বড় উপহার।'
+                  : 'Your blessings and presence are the greatest gift we could ask for.'}
+              </p>
+              <p className="font-bn-serif text-lg font-semibold text-[#FFF4DC] pt-1">— {f.coupleNames}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => pager.goTo(0)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E6C577] bg-[#E6C577]/15 px-5 py-2 font-bengali text-xs font-semibold text-[#FFF4DC] hover:bg-[#E6C577]/30 transition-colors"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>{f.isBn ? 'আবার দেখুন' : 'Replay Story'}</span>
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -522,123 +912,287 @@ export function VintageDiaryEngine(props: DioramaInvitationProps) {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  ENGINE 3: Bengali Watercolor & Palanquin (আঁচলের সুতো) — 8 Animated Scenes  */
+/*  ENGINE 3: Bengali Watercolor & Red Thread (আঁচলের সুতো) — 10 Scenes       */
 /* -------------------------------------------------------------------------- */
 export function BengaliWatercolorEngine(props: DioramaInvitationProps) {
   const [lang, setLang] = React.useState<'bn' | 'en'>(props.languageMode === 'en' ? 'en' : 'bn');
   const f = useLocalizedFields(props, lang);
-  const pager = useScenePager(props.defaultOpen ? 1 : 0, EIGHT_SCENES, props.compact, props.onAudioUnlock);
+  const pager = useScenePager(props.defaultOpen ? 1 : 0, TEN_SCENES, props.compact, props.onAudioUnlock);
+  const cultureTheme = props.design.cultureTheme || 'muslim';
+  const sealMonogram = props.design.sealText?.trim() || (f.isBn ? 'আ সু' : 'A S');
+  const showPhotos = props.design.showGallery !== false && (props.media?.length || 0) > 0;
+
+  const ceremonyQuote = f.isBn
+    ? cultureTheme === 'muslim'
+      ? 'একটা সই, তিনটে কবুল আর আপনাদের দোয়া'
+      : cultureTheme === 'hindu'
+        ? 'সাত পাকের প্রতিজ্ঞা আর গুরুজনদের আশীর্বাদ'
+        : cultureTheme === 'christian'
+          ? 'দুটি মনের পবিত্র অঙ্গীকার আর পরিবারের ভালোবাসা'
+          : 'ভালোবাসার নতুন পথচলার আনন্দঘন সূচনা'
+    : cultureTheme === 'muslim'
+      ? 'One signature, three Qubools & your heartfelt prayers'
+      : 'A sacred promise of forever wrapped in family blessings';
 
   return (
     <div
       className={`relative mx-auto overflow-hidden border-[#E0C8AC] ${getFrameClass(props)}`}
-      style={{ background: 'linear-gradient(180deg, #FDF4E7 0%, #F5DFC9 60%, #ECD0BA 100%)' }}
+      style={{ background: 'linear-gradient(180deg, #FDF5E9 0%, #F6E2CE 60%, #EED2BC 100%)' }}
       onWheel={pager.onWheel} onTouchStart={pager.onTouchStart} onTouchEnd={pager.onTouchEnd}
     >
-      <StageChrome scene={pager.scene} total={EIGHT_SCENES} lang={lang} setLang={setLang} goTo={pager.goTo} compact={props.compact} fullScreenMobile={props.fullScreenMobile} />
+      <StageChrome scene={pager.scene} total={TEN_SCENES} lang={lang} setLang={setLang} goTo={pager.goTo} compact={props.compact} fullScreenMobile={props.fullScreenMobile} />
       <ThreeAtmosphere mode="petals" className="z-10" />
 
-      <motion.svg viewBox="0 0 360 360" className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 opacity-25 z-0" animate={{ rotate: 360 }} transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}>
+      {/* Rotating Crimson Alpona Watermark */}
+      <motion.svg viewBox="0 0 360 360" className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 opacity-22 z-0" animate={{ rotate: 360 }} transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}>
         <circle cx="180" cy="180" r="140" stroke="#9B2D30" strokeWidth="2" fill="none" strokeDasharray="8 6" />
         {[0, 30, 60, 90, 120, 150].map((d) => (
           <ellipse key={d} cx="180" cy="180" rx="120" ry="34" transform={`rotate(${d} 180 180)`} stroke="#9B2D30" strokeWidth="1.2" fill="none" />
         ))}
       </motion.svg>
 
+      {/* Continuous Animated Crimson Silk Thread weaving along the story */}
+      <svg viewBox="0 0 420 760" className="pointer-events-none absolute inset-0 h-full w-full z-10 opacity-55" fill="none" aria-hidden="true">
+        <motion.path
+          key={`thread-${pager.scene}`}
+          d={
+            pager.scene % 2 === 0
+              ? 'M18 -10 C60 120 10 260 38 380 C68 500 12 620 42 780'
+              : 'M402 -10 C360 140 412 280 382 410 C350 530 406 640 378 780'
+          }
+          stroke="#A12429"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.35, ease: 'easeInOut' }}
+        />
+      </svg>
+
       <AnimatePresence mode="wait">
+        {/* Scene 0: Stitched Cream Envelope pulling the red thread */}
         {pager.scene === 0 && (
-          <motion.div key="bw-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative z-20 flex h-full flex-col items-center justify-center px-6 text-center space-y-4">
-            <img src="/images/storybook/theme-watercolor-bengal.jpg" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30" />
-            <svg viewBox="0 0 420 720" className="pointer-events-none absolute inset-0 h-full w-full" fill="none">
-              <motion.path d="M-20 120 C120 80 100 280 240 240 C360 210 310 420 440 390" stroke="#A12429" strokeWidth="4" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2.2 }} />
-              <motion.path d="M-20 132 C128 92 108 292 248 252 C368 222 318 432 440 402" stroke="#D4A64A" strokeWidth="1.6" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2.6, delay: 0.2 }} />
-            </svg>
+          <motion.div key="bw-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative z-20 flex h-full flex-col items-center justify-center px-6 text-center space-y-3">
+            <img src="/images/storybook/theme-watercolor-bengal.jpg" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-28" />
             <FallingRosePetals tone="rose" className="z-0" />
-            <span className="relative z-10 rounded-full bg-[#8B1E24]/12 px-4 py-1 font-bengali text-xs font-semibold text-[#8B1E24]">{f.isBn ? f.culture.eyebrowBn : f.culture.eyebrowEn}</span>
+            <span className="relative z-10 rounded-full bg-[#8B1E24]/12 px-4 py-1 font-bengali text-xs font-bold text-[#8B1E24]">
+              {f.isBn ? 'আমরা বিয়ে করছি!' : "We're Getting Married!"}
+            </span>
             <motion.img src={f.culture.standing} alt={f.coupleNames} className="relative z-10 h-44 w-auto object-contain drop-shadow-xl -mb-7" animate={{ y: [0, -5, 0] }} transition={{ duration: 4.4, repeat: Infinity }} />
-            {/* Stitched Cream Envelope (সেলাই করা খাম) */}
-            <div className="relative z-20 w-[88%] max-w-[290px] rounded-md border-2 border-dashed border-[#A12429]/65 bg-[#FCF5E8]/95 px-5 py-6 shadow-2xl paper-grain">
-              <div className="mx-auto mb-2 h-8 w-8 rounded-full bg-[#84272D] border border-[#E2B2A2] shadow flex items-center justify-center">
-                <span className="font-bn-serif text-[10px] font-bold text-[#FFF3E2]">আ</span>
+            <div className="relative z-20 w-[88%] max-w-[295px] rounded-md border-2 border-dashed border-[#A12429]/70 bg-[#FCF5E8]/95 px-5 py-6 shadow-2xl paper-grain">
+              <div className="mx-auto mb-2 h-10 w-10 rounded-full bg-[#84272D] border border-[#E2B2A2] shadow flex items-center justify-center">
+                <span className="font-bn-serif text-[10px] font-bold text-[#FFF3E2]">{sealMonogram}</span>
               </div>
               <h2 className="font-bn-serif text-2xl font-bold text-[#6B1A1F]">{f.coupleNames}</h2>
               <p className="font-bengali text-[11px] text-[#7A4B38] mt-1">{f.dateText}</p>
             </div>
-            <SwayingWaxSealTag label={f.isBn ? 'আমন্ত্রণ\nদেখুন' : 'View\nInvitation'} onClick={() => pager.goTo(1)} />
+            <SwayingWaxSealTag label={f.isBn ? 'সুতো টেনে\nখুলুন' : 'Pull the\nThread'} onClick={() => pager.goTo(1)} />
           </motion.div>
         )}
+
+        {/* Scene 1: "দুই পরিবারের পক্ষ থেকে" Family Scroll */}
         {pager.scene === 1 && (
-          <motion.div key="bw-1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-5 text-center" style={{ background: 'linear-gradient(180deg, #FCECD8 0%, #F2CFAE 100%)' }}>
-            <FallingRosePetals tone="rose" className="z-10" />
+          <motion.div key="bw-1" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="relative z-20 flex h-full flex-col items-center justify-center px-6 text-center">
+            <div className="w-full max-w-[325px] rounded-2xl border-2 border-[#C89460]/70 bg-[#FFFDF8]/94 p-6 shadow-2xl space-y-3 paper-grain">
+              <p className="font-bengali text-[11px] font-semibold text-[#9B2D30]">{f.isBn ? f.culture.eyebrowBn : f.culture.eyebrowEn}</p>
+              <div className="h-px w-16 mx-auto bg-[#D9A76E]" />
+              <p className="font-bn-serif text-xl font-bold text-[#4E1B16]">
+                {f.isBn ? 'দুই পরিবারের পক্ষ থেকে' : 'With Love from Both Families'}
+              </p>
+              <h2 className="font-bn-serif text-3xl font-bold text-[#7E1F25]">{f.coupleNames}</h2>
+              <p className="font-bengali text-xs text-[#6B4A37] leading-relaxed">{f.messageText}</p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Scene 2: ECG Heartbeat Red Thread Chapter */}
+        {pager.scene === 2 && (
+          <motion.div key="bw-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative z-20 flex h-full flex-col items-center justify-center px-5 text-center space-y-4">
+            <motion.img
+              src={f.culture.seated}
+              alt={f.coupleNames}
+              onError={(e) => { (e.currentTarget as HTMLImageElement).src = f.culture.standing; }}
+              className="h-44 w-auto object-contain drop-shadow-2xl"
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 4, repeat: Infinity }}
+            />
+            {/* Full-width Animated Crimson ECG Heartbeat Line */}
+            <svg viewBox="0 0 380 90" className="w-full max-w-[340px] h-20 overflow-visible" fill="none" aria-hidden="true">
+              <motion.path
+                d="M0 50 L95 50 L115 24 L132 76 L154 12 L176 74 L196 50 L215 50 C225 32 245 32 245 50 C245 32 265 32 275 50 L380 50"
+                stroke="#9B2329"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 1.8, ease: 'easeInOut' }}
+              />
+              <motion.circle
+                r="5"
+                fill="#C42B33"
+                className="drop-shadow-[0_0_8px_rgba(196,43,51,0.9)]"
+                animate={{ cx: [0, 380], cy: [50, 50] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
+              />
+            </svg>
+            <div className="rounded-xl bg-[#FFFDF8]/92 border border-[#DFC0A8] px-5 py-3 shadow-lg max-w-[300px]">
+              <p className="font-bn-serif text-xl font-bold text-[#6B1A1F]">
+                {f.isBn ? 'এদের নতুন জীবনের শুরুতে আপনাকে পাশে চাই' : 'Wanting you beside us as our forever begins'}
+              </p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Scene 3: Live 4-Unit Countdown ("আর তর সইছে না") */}
+        {pager.scene === 3 && (
+          <motion.div key="bw-3" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="relative z-20 flex h-full flex-col items-center justify-center px-5 text-center space-y-4">
+            <span className="rounded-full bg-[#7E1F25] px-4 py-1 font-bengali text-xs font-bold text-[#FFF6EA] shadow">
+              {f.isBn ? 'আর তর সইছে না!' : 'Counting Every Heartbeat!'}
+            </span>
+            <h3 className="font-bn-serif text-2xl font-bold text-[#5E1A1E]">{f.isBn ? 'কবে, কোথায়' : 'Save Our Date'}</h3>
+            <LiveCountdownBoxes eventDate={props.eventDate} eventTime={props.eventTime} isBn={f.isBn} variant="crimson" />
+            <div className="rounded-2xl border border-[#DFC09C] bg-[#FFFDF8]/94 px-5 py-3.5 shadow-lg space-y-1 max-w-[300px]">
+              <p className="font-bengali text-xs font-bold text-[#5E1A1E]">{f.dateText} · {f.timeText}</p>
+              <p className="font-bengali text-[11px] text-[#7A543E]">{f.venueText}</p>
+            </div>
+            <CalendarAndMapActions
+              mapUrl={f.mapUrl}
+              title={`${f.coupleNames} — ${f.eventTitle}`}
+              venue={f.venueText}
+              address={f.addressText}
+              eventDate={props.eventDate}
+              eventTime={props.eventTime}
+              isBn={f.isBn}
+              tone="crimson"
+            />
+          </motion.div>
+        )}
+
+        {/* Scene 4: Holud & Mehendi Story Chapter */}
+        {pager.scene === 4 && (
+          <motion.div key="bw-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center px-5 text-center space-y-3" style={{ background: 'linear-gradient(180deg, #FDF0C7 0%, #F5D593 100%)' }}>
+            <SwayingMarigoldGarlands className="z-10" />
+            <motion.img
+              src={f.culture.mehendi}
+              alt="Mehendi & Holud"
+              onError={(e) => { (e.currentTarget as HTMLImageElement).src = f.culture.standing; }}
+              className="relative z-20 h-44 w-auto object-contain drop-shadow-2xl mt-8"
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 4.2, repeat: Infinity }}
+            />
+            <div className="relative z-20 w-full max-w-[310px] rounded-2xl border border-[#E2B862] bg-[#FFFDF5]/94 p-5 shadow-xl space-y-1.5">
+              <p className="font-bn-serif text-2xl font-bold text-[#8A3B0E]">{f.schedule[0]?.title || (f.isBn ? 'মেহেদি ও হলুদ' : 'Mehendi & Holud')}</p>
+              <p className="font-bengali text-xs font-bold text-[#B36A12]">{f.schedule[0]?.time}</p>
+              <p className="font-bengali text-xs text-[#6B4A22] leading-relaxed">
+                {f.isBn ? 'এই দুটো হাত আজ শুধু লাল নয়, নতুন স্বপ্নে আঁকা।' : 'Henna, marigold laughter, and melodies under glowing skies.'}
+              </p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Scene 5: Akd / Main Ceremony Chapter */}
+        {pager.scene === 5 && (
+          <motion.div key="bw-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-end pb-14 px-5 text-center">
+            <SceneWipeTransition triggerKey="bw-gate" variant="splash" />
             <GlidingSongbirds className="z-10" />
+            <img src="/images/props/palace-gate-arch.png" alt="Palace Gate" className="absolute inset-x-0 bottom-[18%] mx-auto max-h-[72%] w-auto max-w-[96%] object-contain drop-shadow-2xl z-10" />
+            <motion.img src={f.culture.standing} alt={f.coupleNames} className="relative z-20 h-[36%] w-auto object-contain drop-shadow-xl -mb-3" animate={{ y: [0, -4, 0] }} transition={{ duration: 4.6, repeat: Infinity }} />
+            <div className="relative z-30 w-full max-w-[310px] rounded-2xl border border-[#DFC09C] bg-[#FFFDF8]/95 p-4 shadow-2xl space-y-1">
+              <p className="font-bn-serif text-xl font-bold text-[#61171B]">{f.eventTitle}</p>
+              <p className="font-bengali text-xs italic text-[#7A3F32]">{ceremonyQuote}</p>
+              <p className="font-bengali text-[11px] font-semibold text-[#5E3F2C]">{f.dateText} · {f.timeText}</p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Scene 6: Boubhat Feast Story Chapter */}
+        {pager.scene === 6 && (
+          <motion.div key="bw-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-5 text-center space-y-3" style={{ background: 'linear-gradient(180deg, #FCECD8 0%, #F2CFAE 100%)' }}>
+            <FallingRosePetals tone="rose" className="z-10" />
             <motion.img
               src="/images/props/palki-palanquin.png"
               alt="Royal Palanquin"
-              className="relative z-20 w-[92%] max-w-[360px] object-contain drop-shadow-2xl"
-              initial={{ x: -120, opacity: 0 }}
+              className="relative z-20 w-[90%] max-w-[340px] object-contain drop-shadow-2xl"
+              initial={{ x: -110, opacity: 0 }}
               animate={{ x: [0, 8, 0], y: [0, -5, 0], opacity: 1 }}
               transition={{ x: { duration: 1.2 }, y: { duration: 3.4, repeat: Infinity, ease: 'easeInOut' } }}
             />
-            <p className="relative z-20 mt-4 font-bn-serif text-2xl font-bold text-[#6B1A1F]">{f.eventTitle}</p>
-            <p className="relative z-20 font-bengali text-xs text-[#6E493A] mt-1">{f.dateText} · {f.timeText}</p>
+            <div className="relative z-20 w-full max-w-[315px] rounded-2xl border border-[#DFC09C] bg-[#FFFDF8]/95 p-5 shadow-xl space-y-2">
+              <p className="font-bn-serif text-2xl font-bold text-[#6B1A1F]">{f.isBn ? f.culture.receptionTitleBn : f.culture.receptionTitleEn}</p>
+              <p className="font-bengali text-xs text-[#6E493A]">
+                {f.isBn ? 'পেট ভরে খেয়ে আসবেন, না বললেও প্লেট ভরবে!' : 'Feast till you smile — seconds are practically mandatory!'}
+              </p>
+              <CalendarAndMapActions
+                mapUrl={f.mapUrl}
+                title={`${f.coupleNames} — Reception`}
+                venue={f.venueText}
+                address={f.addressText}
+                eventDate={props.eventDate}
+                eventTime={props.eventTime}
+                isBn={f.isBn}
+                tone="crimson"
+              />
+            </div>
           </motion.div>
         )}
-        {pager.scene === 2 && (
-          <motion.div key="bw-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-end pb-14">
-            <SceneWipeTransition triggerKey="bw-gate" variant="splash" />
-            <GlidingSongbirds className="z-10" />
-            <img src="/images/props/palace-gate-arch.png" alt="Palace Gate" className="absolute inset-x-0 bottom-[14%] mx-auto max-h-[76%] w-auto max-w-[96%] object-contain drop-shadow-2xl z-10" />
-            <motion.img src={f.culture.standing} alt={f.coupleNames} className="relative z-20 h-[44%] w-auto object-contain drop-shadow-xl" animate={{ y: [0, -4, 0] }} transition={{ duration: 4.6, repeat: Infinity }} />
-          </motion.div>
-        )}
-        {pager.scene === 3 && (
-          <motion.div key="bw-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20" style={{ background: 'linear-gradient(180deg, #F6E6C6 0%, #DFEBDC 54%, #9CB8B2 100%)' }}>
+
+        {/* Scene 7: "কিছু মুহূর্ত" (Golden Frame Optional Gallery or Bengal Village) */}
+        {pager.scene === 7 && (
+          <motion.div key="bw-7" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-5" style={{ background: 'linear-gradient(180deg, #F6E6C6 0%, #DFEBDC 54%, #9CB8B2 100%)' }}>
             <SwayingPalmAndBamboo className="z-10" />
             <FlowingPaperRiver className="z-10" />
-            <img src="/images/cutouts/village-hut.png" alt="Cottage" className="absolute right-[-4%] top-[24%] z-20 w-[68%] max-w-[260px] object-contain drop-shadow-xl" />
-            <img src={f.culture.standing} alt={f.coupleNames} className="absolute left-5 bottom-[16%] z-30 h-[42%] w-auto object-contain drop-shadow-xl" />
+            <p className="relative z-20 font-bn-serif text-2xl font-bold text-[#4E1B16] mb-3 drop-shadow-sm">
+              {f.isBn ? 'কিছু মুহূর্ত' : 'Cherished Moments'}
+            </p>
+            {showPhotos ? (
+              <div className="relative z-20 w-full max-w-[320px] rounded-xl border-4 border-[#C89C4C] bg-[#FFFDF8] p-2.5 shadow-2xl grid grid-cols-2 gap-2">
+                {(props.media || []).slice(0, 4).map((m) => (
+                  <img key={m.id} src={m.url} alt="" className="h-28 w-full object-cover rounded" />
+                ))}
+              </div>
+            ) : (
+              <div className="relative z-20 w-full h-[260px] flex items-end justify-center">
+                <img src="/images/cutouts/village-hut.png" alt="Bengal Cottage" className="absolute right-[-2%] top-0 w-[68%] max-w-[250px] object-contain drop-shadow-xl" />
+                <img src={f.culture.standing} alt={f.coupleNames} className="absolute left-6 bottom-0 h-[85%] w-auto object-contain drop-shadow-xl" />
+              </div>
+            )}
           </motion.div>
         )}
-        {pager.scene === 4 && (
-          <motion.div key="bw-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative z-20 flex h-full flex-col items-center justify-center px-5">
-            <SwingingBrassLanterns className="z-10" />
-            <div className="relative z-20 w-full rounded-2xl border border-[#DFC09C] bg-[#FFFDF8]/94 p-5 shadow-xl space-y-3">
-              <h3 className="font-bn-serif text-2xl font-bold text-[#61171B] text-center">{f.isBn ? 'অনুষ্ঠানসূচি' : 'Schedule'}</h3>
-              {f.schedule.map((item, i) => (
-                <div key={i} className="flex items-center justify-between border-b border-[#EFE0CC] pb-2 last:border-0">
-                  <div>
-                    <p className="font-bengali text-xs font-bold text-[#4E1B16]">{item.title}</p>
-                    {item.description && <p className="font-bengali text-[10px] text-[#7A5B47]">{item.description}</p>}
-                  </div>
-                  <span className="font-bengali text-[11px] font-semibold text-[#9A6E2B]">{item.time}</span>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        )}
-        {pager.scene === 5 && (
-          <motion.div key="bw-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative z-20 flex h-full flex-col items-center justify-center px-6 text-center space-y-3">
-            <MapPin className="h-8 w-8 text-[#8B1E24]" />
-            <h3 className="font-bn-serif text-2xl font-bold text-[#61171B]">{f.venueText}</h3>
-            <p className="font-bengali text-xs text-[#6E503D]">{f.addressText}</p>
-            <a href={f.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-[#61171B] px-5 py-2 font-bengali text-xs text-[#FFF8EA] shadow">
-              <ExternalLink className="h-3.5 w-3.5" /> {f.isBn ? 'গুগল ম্যাপ' : 'View Map'}
-            </a>
-          </motion.div>
-        )}
-        {pager.scene === 6 && (
-          <motion.div key="bw-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex items-center justify-center p-6" style={{ background: 'radial-gradient(circle at 50% 35%, #6B2329 0%, #3E1216 100%)' }}>
-            <SwingingPaperLanterns className="z-10" />
-            <div className="relative z-20 mt-32 rounded-2xl border border-[#DFBE74]/50 bg-[#2A0B0E]/65 p-5 text-center backdrop-blur-sm">
-              <p className="font-bn-serif text-lg text-[#FFF3DA]">&ldquo;{f.messageText}&rdquo;</p>
-              <p className="mt-2 font-bengali text-xs text-[#E8C87A]">— {f.coupleNames}</p>
-            </div>
-          </motion.div>
-        )}
-        {pager.scene === 7 && (
-          <motion.div key="bw-7" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative z-20 flex h-full flex-col items-center justify-center px-5">
+
+        {/* Scene 8: Red Postbox Wishes + RSVP ("আপনি কি আসছেন?") */}
+        {pager.scene === 8 && (
+          <motion.div key="bw-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative z-20 flex h-full flex-col items-center justify-center px-5 overflow-y-auto py-14">
             <p className="font-bn-serif text-2xl font-bold text-[#61171B] mb-2">{f.isBn ? 'আপনি কি আসছেন?' : 'Will You Join Us?'}</p>
             <HangingRsvpPanel slug={props.slug} isPreviewMode={props.isPreviewMode} isBn={f.isBn} daysLeft={f.daysLeft} onReplay={() => pager.goTo(0)} />
+          </motion.div>
+        )}
+
+        {/* Scene 9: Joyful Lantern Farewell ("দেখা হবে! ভালোবাসা নেবেন") */}
+        {pager.scene === 9 && (
+          <motion.div key="bw-9" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center space-y-4" style={{ background: 'radial-gradient(circle at 50% 35%, #6B2329 0%, #3E1216 100%)' }}>
+            <SwingingPaperLanterns className="z-10" />
+            <motion.img
+              src="/images/props/palki-palanquin.png"
+              alt="Farewell Palanquin"
+              className="relative z-20 w-[78%] max-w-[290px] object-contain drop-shadow-2xl mt-20"
+              animate={{ x: [-6, 6, -6] }}
+              transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <div className="relative z-20 rounded-2xl border border-[#DFBE74]/50 bg-[#2A0B0E]/70 px-5 py-4 backdrop-blur-sm space-y-1.5">
+              <h3 className="font-bn-serif text-2xl font-bold text-[#F6D789]">
+                {f.isBn ? 'দেখা হবে! ভালোবাসা নেবেন' : 'See You There! With All Our Love'}
+              </h3>
+              <p className="font-bengali text-xs text-[#FFF0D2]">— {f.coupleNames}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => pager.goTo(0)}
+              className="relative z-20 inline-flex items-center gap-1.5 rounded-full border border-[#E6C577] bg-[#E6C577]/20 px-5 py-2 font-bengali text-xs font-semibold text-[#FFF4DC]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>{f.isBn ? 'আবার দেখুন' : 'Replay'}</span>
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
