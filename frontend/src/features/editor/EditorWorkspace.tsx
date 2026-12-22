@@ -19,7 +19,6 @@ import {
   Image as ImageIcon,
   Send,
   ChevronDown,
-  MessageCircle,
   Lock,
 } from 'lucide-react';
 import { apiRequest, ApiError } from '@/lib/apiClient';
@@ -37,7 +36,8 @@ import { AnimatedInvitationExperience } from '@/components/diorama/AnimatedInvit
 import { CULTURE_OPTIONS, type CultureTheme } from '@/components/diorama/cultureAssets';
 import { getStorybookTheme } from '@/features/templates/storybookThemes';
 import { WhatsAppPaymentModal } from '@/features/payments/WhatsAppPaymentModal';
-import { CARD_PRICE_BDT, WHATSAPP_DISPLAY, buildPaymentWhatsAppUrl } from '@/lib/whatsapp';
+import { CARD_PRICE_BDT, buildPaymentWhatsAppUrl } from '@/lib/whatsapp';
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { ContentPanel } from './ContentPanel';
 import { DesignPanel } from './DesignPanel';
 import { MediaPanel } from './MediaPanel';
@@ -550,7 +550,7 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
                   {!isPaid && (
                     <>
                       <p className="font-bn text-xs text-stone-muted">
-                        এই কার্ডটি পাবলিশ করতে WhatsApp ({WHATSAPP_DISPLAY})-এ এককালীন ৳{CARD_PRICE_BDT} টাকা পেমেন্ট করুন।
+                        এই কার্ডটি পাবলিশ করতে WhatsApp-এ এককালীন ৳{CARD_PRICE_BDT} টাকা পেমেন্ট করুন।
                       </p>
                       <div className="flex flex-col gap-2 pt-1">
                         <a
@@ -564,7 +564,7 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
                           rel="noopener noreferrer"
                           className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] font-bn text-xs font-bold text-white shadow"
                         >
-                          <MessageCircle className="h-4 w-4" /> WhatsApp-এ পেমেন্ট ({WHATSAPP_DISPLAY})
+                          <WhatsAppIcon className="h-4 w-4" /> WhatsApp-এ পেমেন্ট করুন
                         </a>
                         <Button variant="outline" size="sm" onClick={() => setPaymentModalOpen(true)}>
                           TrxID / রেফারেন্স জমা দিন

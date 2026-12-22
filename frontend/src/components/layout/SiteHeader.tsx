@@ -21,7 +21,7 @@ export function SiteHeader() {
   const [open, setOpen] = React.useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-sand/80 bg-ivory/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#DFC795]/45 bg-[#FCF8F1]/82 backdrop-blur-xl shadow-[0_8px_28px_-18px_rgba(78,27,22,0.18)]">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 bg-gold-soft/70 text-gold-deep transition-transform group-hover:scale-105">

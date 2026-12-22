@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { MessageCircle, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import {
   Dialog,
   DialogContent,
@@ -16,7 +17,6 @@ import { useToast } from '@/components/feedback/ToastProvider';
 import { apiRequest, ApiError } from '@/lib/apiClient';
 import {
   CARD_PRICE_BDT,
-  WHATSAPP_DISPLAY,
   buildPaymentWhatsAppUrl,
 } from '@/lib/whatsapp';
 
@@ -69,7 +69,7 @@ export function WhatsAppPaymentModal({
       });
       toast.success(
         'পেমেন্ট রিকোয়েস্ট জমা হয়েছে!',
-        `আমরা WhatsApp (${WHATSAPP_DISPLAY})-এ যাচাই করে শীঘ্রই আনলক করে দেবো।`
+        'আমরা WhatsApp-এ যাচাই করে শীঘ্রই আনলক করে দেবো।'
       );
       onSubmitted?.();
       onOpenChange(false);
@@ -88,7 +88,7 @@ export function WhatsAppPaymentModal({
             পাবলিশ করুন · ৳{CARD_PRICE_BDT} টাকা
           </DialogTitle>
           <DialogDescription className="font-bn text-xs text-[#6B503E]">
-            সকল পেমেন্ট WhatsApp ({WHATSAPP_DISPLAY})-এর মাধ্যমে গ্রহণ ও যাচাই করা হয়।
+            সকল পেমেন্ট WhatsApp-এর মাধ্যমে গ্রহণ ও যাচাই করা হয়।
           </DialogDescription>
         </DialogHeader>
 
@@ -114,8 +114,8 @@ export function WhatsAppPaymentModal({
             rel="noopener noreferrer"
             className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-white font-bn text-sm font-bold shadow-md hover:brightness-95 transition-all"
           >
-            <MessageCircle className="h-4 w-4" />
-            WhatsApp-এ পেমেন্ট করুন ({WHATSAPP_DISPLAY})
+            <WhatsAppIcon className="h-5 w-5" />
+            WhatsApp-এ পেমেন্ট করুন
           </a>
 
           {currentPaymentStatus === 'pending_verification' ? (

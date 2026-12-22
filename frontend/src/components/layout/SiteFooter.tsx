@@ -3,6 +3,8 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Sparkles, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
+import { buildCustomBuildWhatsAppUrl } from '@/lib/whatsapp';
 import { apiRequest } from '@/lib/apiClient';
 import type { HealthResponse } from '@/types';
 
@@ -138,7 +140,19 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 pt-6 border-t border-sand flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-muted">
-          <p>© {new Date().getFullYear()} Nimonton Studio. ৳600 per invitation card · WhatsApp: 01704685098</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p>© {new Date().getFullYear()} Nimonton Studio. ৳600 per invitation card.</p>
+            <a
+              href={buildCustomBuildWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp Support"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366]/15 px-3 py-1 text-[#167A3E] font-medium hover:bg-[#25D366]/25 transition-colors"
+            >
+              <WhatsAppIcon className="h-3.5 w-3.5" />
+              <span>WhatsApp</span>
+            </a>
+          </div>
           <p className="font-bn">ভালোবাসা ও যত্নে নির্মিত · Crafted in Bengali &amp; English</p>
         </div>
       </div>

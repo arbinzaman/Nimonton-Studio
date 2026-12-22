@@ -510,7 +510,7 @@ invitationsRouter.post(
       throw new AppError(
         402,
         'PAYMENT_REQUIRED',
-        'Payment of ৳600 via WhatsApp (01704685098) is required before publishing this invitation.'
+        'Payment of ৳600 via WhatsApp is required before publishing this invitation.'
       );
     }
 

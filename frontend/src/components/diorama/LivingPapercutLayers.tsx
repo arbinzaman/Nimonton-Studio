@@ -773,3 +773,305 @@ export function SwayingWaxSealTag({
     </motion.button>
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/*  12. Fluttering Paper Butterflies (rapid wing-beat + gliding path)          */
+/* -------------------------------------------------------------------------- */
+export function FlutteringButterflies({
+  tone = 'gold',
+  className = '',
+}: {
+  tone?: 'gold' | 'blush' | 'ivory';
+  className?: string;
+}) {
+  const c =
+    tone === 'blush'
+      ? { top: '#F0C0C0', bottom: '#E5A3A6', body: '#7D4B4F' }
+      : tone === 'ivory'
+        ? { top: '#FCF6EA', bottom: '#E8DAC1', body: '#6D5842' }
+        : { top: '#F6D37B', bottom: '#E1A83E', body: '#5D3C12' };
+
+  const butterflies = [
+    { top: '24%', left: '12%', size: 22, dur: 14, dx: [0, 88, 160, 72, 0], dy: [0, -28, 12, -16, 0], delay: 0 },
+    { top: '42%', left: '72%', size: 18, dur: 17, dx: [0, -76, -135, -52, 0], dy: [0, -22, 18, -14, 0], delay: -4 },
+    { top: '62%', left: '18%', size: 16, dur: 15.5, dx: [0, 62, 120, 44, 0], dy: [0, -34, -10, 14, 0], delay: -7 },
+    { top: '18%', left: '56%', size: 20, dur: 19, dx: [0, -54, -95, -24, 0], dy: [0, 20, -18, 8, 0], delay: -10 },
+  ];
+
+  return (
+    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
+      {butterflies.map((b, i) => (
+        <motion.div
+          key={i}
+          className="absolute"
+          style={{ top: b.top, left: b.left, width: b.size }}
+          animate={{ x: b.dx, y: b.dy, rotate: [-12, 10, -8, 12, -12] }}
+          transition={{ duration: b.dur, repeat: Infinity, ease: 'easeInOut', delay: b.delay }}
+        >
+          <motion.svg
+            viewBox="0 0 36 28"
+            className="w-full h-auto drop-shadow-sm"
+            animate={{ scaleX: [1, 0.28, 1] }}
+            transition={{ duration: 0.36 + (i % 2) * 0.08, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <path d="M18 14 C10 2 0 4 4 14 C6 18 13 18 18 15 Z" fill={c.top} />
+            <path d="M18 15 C11 19 8 27 14 25 C17 24 18 19 18 15 Z" fill={c.bottom} />
+            <path d="M18 14 C26 2 36 4 32 14 C30 18 23 18 18 15 Z" fill={c.top} />
+            <path d="M18 15 C25 19 28 27 22 25 C19 24 18 19 18 15 Z" fill={c.bottom} />
+            <rect x="17" y="8" width="2" height="12" rx="1" fill={c.body} />
+          </motion.svg>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  13. Gliding Paper Doves / Songbirds                                        */
+/* -------------------------------------------------------------------------- */
+export function GlidingSongbirds({ className = '' }: { className?: string }) {
+  return (
+    <div className={`pointer-events-none absolute inset-x-0 top-[8%] h-32 overflow-hidden ${className}`} aria-hidden="true">
+      {[
+        { y: 12, dur: 18, delay: 0, scale: 1 },
+        { y: 46, dur: 22, delay: -8, scale: 0.8 },
+      ].map((bird, idx) => (
+        <motion.div
+          key={idx}
+          className="absolute left-[-12%]"
+          style={{ top: bird.y, width: 34 * bird.scale }}
+          animate={{ x: ['0%', '480px'], y: [0, -10, 6, -8, 0] }}
+          transition={{ duration: bird.dur, repeat: Infinity, ease: 'linear', delay: bird.delay }}
+        >
+          <motion.svg
+            viewBox="0 0 44 24"
+            fill="none"
+            className="w-full h-auto drop-shadow"
+            animate={{ scaleY: [1, 0.55, 1] }}
+            transition={{ duration: 0.72, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <path d="M2 12 Q12 1 22 12 Q32 1 42 12 Q30 14 22 18 Q14 14 2 12 Z" fill="#FFF9EE" />
+          </motion.svg>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  14. Falling Spinning Rose / Marigold / Gold Petals                         */
+/* -------------------------------------------------------------------------- */
+export function FallingRosePetals({
+  tone = 'rose',
+  className = '',
+}: {
+  tone?: 'rose' | 'marigold' | 'gold' | 'ivory';
+  className?: string;
+}) {
+  const fill =
+    tone === 'marigold'
+      ? ['#F59E0B', '#EA580C', '#FCD34D']
+      : tone === 'gold'
+        ? ['#E6C472', '#C59A3E', '#F8E3A6']
+        : tone === 'ivory'
+          ? ['#FFF9F0', '#EFE3CE', '#F7ECD9']
+          : ['#E9B5B5', '#D6898D', '#F4D5D3'];
+
+  return (
+    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
+      {Array.from({ length: 10 }).map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute top-[-24px]"
+          style={{ left: `${(i * 11 + 4) % 96}%`, width: 12 + (i % 3) * 4 }}
+          animate={{
+            y: ['0%', '760px'],
+            x: [0, i % 2 === 0 ? 28 : -28, i % 2 === 0 ? -16 : 16],
+            rotate: [0, i % 2 === 0 ? 220 : -220],
+            opacity: [0, 0.92, 0.9, 0],
+          }}
+          transition={{ duration: 8 + (i % 4) * 2.2, repeat: Infinity, ease: 'linear', delay: -i * 1.1 }}
+        >
+          <svg viewBox="0 0 20 20" fill="none">
+            <path d="M10 2 C15 4 17 12 10 18 C3 12 5 4 10 2 Z" fill={fill[i % 3]} />
+          </svg>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  15. Swaying Royal Gold & Crystal Chandelier                                */
+/* -------------------------------------------------------------------------- */
+export function SwayingChandelier({ className = '' }: { className?: string }) {
+  return (
+    <motion.div
+      className={`pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 origin-top z-20 ${className}`}
+      animate={{ rotate: [-3.2, 3.2, -3.2] }}
+      transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut' }}
+      style={{ filter: 'drop-shadow(0 12px 24px rgba(255, 212, 118, 0.42))' }}
+    >
+      <svg viewBox="0 0 180 120" className="w-40 h-auto" fill="none">
+        <line x1="90" y1="0" x2="90" y2="28" stroke="#D9B462" strokeWidth="2.5" />
+        <path d="M40 58 Q90 88 140 58" stroke="#D9B462" strokeWidth="3" />
+        <path d="M56 44 Q90 70 124 44" stroke="#E8C97E" strokeWidth="2" />
+        <path d="M68 62 Q90 98 112 62" stroke="#F6E4B2" strokeWidth="1.5" strokeDasharray="3 3" />
+        {[40, 62, 90, 118, 140].map((cx, i) => (
+          <g key={cx}>
+            <rect x={cx - 3} y={i === 2 ? 32 : 42} width="6" height="14" rx="2" fill="#FFF7DF" />
+            <motion.ellipse
+              cx={cx}
+              cy={i === 2 ? 28 : 38}
+              rx="4"
+              ry="6"
+              fill="#FFD56B"
+              animate={{ opacity: [0.65, 1, 0.65], scaleY: [0.9, 1.15, 0.9] }}
+              transition={{ duration: 1.4 + i * 0.2, repeat: Infinity }}
+              style={{ transformOrigin: `${cx}px ${i === 2 ? 32 : 42}px` }}
+            />
+          </g>
+        ))}
+        {[52, 74, 90, 106, 128].map((dx, i) => (
+          <circle key={dx} cx={dx} cy={i === 2 ? 96 : 82} r="3.2" fill="#FFF8E8" opacity="0.92" />
+        ))}
+      </svg>
+    </motion.div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  16. Swaying Festive Silk Bunting Flags                                     */
+/* -------------------------------------------------------------------------- */
+export function SwayingBuntingFlags({
+  palette = 'holud',
+  className = '',
+}: {
+  palette?: 'holud' | 'royal' | 'blush';
+  className?: string;
+}) {
+  const colors =
+    palette === 'royal'
+      ? ['#7E292E', '#D8B454', '#FAF3E3', '#52171B']
+      : palette === 'blush'
+        ? ['#E5A8AA', '#FAF0EE', '#C88D88', '#DFBE8C']
+        : ['#F59E0B', '#DC2626', '#FDE047', '#EA580C'];
+
+  return (
+    <motion.svg
+      viewBox="0 0 420 70"
+      className={`pointer-events-none absolute inset-x-0 top-0 w-full h-18 z-20 origin-top ${className}`}
+      animate={{ rotate: [-1.2, 1.2, -1.2] }}
+      transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+    >
+      <path d="M-8 10 Q105 56 210 18 Q315 56 428 10" stroke="#7A5622" strokeWidth="1.6" fill="none" />
+      {Array.from({ length: 12 }).map((_, i) => {
+        const x = 16 + i * 33;
+        const y = 14 + (i < 6 ? Math.sin((i / 5) * Math.PI) * 20 : Math.sin(((i - 6) / 5) * Math.PI) * 20);
+        return <polygon key={i} points={`${x - 11},${y} ${x + 11},${y} ${x},${y + 24}`} fill={colors[i % colors.length]} opacity="0.92" />;
+      })}
+    </motion.svg>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  17. Floating Golden Musical Notes                                          */
+/* -------------------------------------------------------------------------- */
+export function FloatingMusicalNotes({ className = '' }: { className?: string }) {
+  const notes = [
+    { sym: '♪', left: '22%', dur: 5.2, delay: 0 },
+    { sym: '♫', left: '34%', dur: 6.4, delay: -2 },
+    { sym: '♪', left: '48%', dur: 5.8, delay: -3.5 },
+    { sym: '♬', left: '62%', dur: 6.8, delay: -1 },
+    { sym: '♫', left: '74%', dur: 5.4, delay: -4 },
+    { sym: '♪', left: '40%', dur: 7.0, delay: -5 },
+  ];
+
+  return (
+    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
+      {notes.map((n, i) => (
+        <motion.span
+          key={i}
+          className="absolute bottom-[28%] font-serif text-xl text-[#D8B454] drop-shadow"
+          style={{ left: n.left }}
+          animate={{
+            y: [0, -180, -280],
+            x: [0, i % 2 === 0 ? 18 : -18, 0],
+            rotate: [0, i % 2 === 0 ? 16 : -16, 0],
+            opacity: [0, 0.95, 0],
+          }}
+          transition={{ duration: n.dur, repeat: Infinity, ease: 'easeOut', delay: n.delay }}
+        >
+          {n.sym}
+        </motion.span>
+      ))}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  18. Swaying Bengal Palm Fronds & Bamboo Stalks                             */
+/* -------------------------------------------------------------------------- */
+export function SwayingPalmAndBamboo({ className = '' }: { className?: string }) {
+  return (
+    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
+      <motion.svg
+        viewBox="0 0 140 340"
+        className="absolute left-[-5%] bottom-[12%] h-[58%] w-auto origin-bottom-left drop-shadow-md"
+        animate={{ rotate: [-3.2, 2.8, -3.2] }}
+        transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <path d="M18 340 Q26 190 14 20" stroke="#6B8754" strokeWidth="11" fill="none" strokeLinecap="round" />
+        <ellipse cx="52" cy="86" rx="54" ry="18" transform="rotate(-24 52 86)" fill="#6C9154" />
+        <ellipse cx="64" cy="146" rx="50" ry="16" transform="rotate(6 64 146)" fill="#82A867" />
+        <ellipse cx="48" cy="204" rx="44" ry="14" transform="rotate(24 48 204)" fill="#5C7D46" />
+      </motion.svg>
+      <motion.svg
+        viewBox="0 0 120 320"
+        className="absolute right-[-4%] bottom-[12%] h-[52%] w-auto origin-bottom-right drop-shadow-md"
+        animate={{ rotate: [2.8, -3.2, 2.8] }}
+        transition={{ duration: 6.8, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+      >
+        <path d="M98 320 Q88 180 96 18" stroke="#7E9B5B" strokeWidth="8" fill="none" strokeLinecap="round" />
+        <path d="M78 320 Q72 200 76 54" stroke="#637F47" strokeWidth="6" fill="none" strokeLinecap="round" />
+        <ellipse cx="62" cy="76" rx="34" ry="10" transform="rotate(18 62 76)" fill="#7EA35F" />
+        <ellipse cx="54" cy="128" rx="30" ry="9" transform="rotate(-14 54 128)" fill="#63864A" />
+      </motion.svg>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  19. Rising Sparkle Constellations & Shooting Stars                         */
+/* -------------------------------------------------------------------------- */
+export function RisingSparkleComets({ className = '' }: { className?: string }) {
+  return (
+    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
+      {Array.from({ length: 24 }).map((_, i) => (
+        <motion.span
+          key={i}
+          className="absolute h-1 w-1 rounded-full bg-[#FFF5D2]"
+          style={{ left: `${(i * 41) % 98}%`, top: `${(i * 29) % 58}%` }}
+          animate={{ opacity: [0.2, 1, 0.25], scale: [0.8, 1.4, 0.8] }}
+          transition={{ duration: 1.8 + (i % 4) * 0.6, repeat: Infinity, delay: i * 0.14 }}
+        />
+      ))}
+      {[
+        { top: '12%', delay: 0 },
+        { top: '28%', delay: 4.5 },
+      ].map((s, idx) => (
+        <motion.div
+          key={idx}
+          className="absolute left-[-20%] h-[2px] w-24 rounded-full"
+          style={{
+            top: s.top,
+            background: 'linear-gradient(90deg, rgba(255,232,168,0), #FFF4CE)',
+            transform: 'rotate(20deg)',
+          }}
+          animate={{ x: ['0%', '520px'], y: ['0%', '180px'], opacity: [0, 1, 0] }}
+          transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 5.5, delay: s.delay, ease: 'easeIn' }}
+        />
+      ))}
+    </div>
+  );
+}

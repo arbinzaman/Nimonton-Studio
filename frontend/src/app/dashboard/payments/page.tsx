@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, XCircle, Clock, Loader2, MessageCircle } from 'lucide-react';
+import { CheckCircle2, XCircle, Clock, Loader2 } from 'lucide-react';
 import { apiRequest, ApiError } from '@/lib/apiClient';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useToast } from '@/components/feedback/ToastProvider';
@@ -10,7 +10,8 @@ import { LoadingState, ErrorState, EmptyState } from '@/components/feedback/Stat
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { CARD_PRICE_BDT, WHATSAPP_DISPLAY } from '@/lib/whatsapp';
+import { CARD_PRICE_BDT } from '@/lib/whatsapp';
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 
 interface AdminPaymentRow {
   id: string;
@@ -70,7 +71,7 @@ export default function AdminPaymentsPage() {
             WhatsApp Payment Approvals
           </h1>
           <p className="font-bn text-xs text-stone-muted mt-1">
-            প্রতি কার্ড ৳{CARD_PRICE_BDT} · WhatsApp যাচাই নম্বর: {WHATSAPP_DISPLAY}
+            প্রতি কার্ড ৳{CARD_PRICE_BDT} · WhatsApp-এ পেমেন্ট যাচাই করুন
           </p>
         </div>
       </div>
@@ -122,7 +123,7 @@ export default function AdminPaymentsPage() {
                     rel="noopener noreferrer"
                     className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#25D366]/40 bg-[#25D366]/10 px-3 text-xs font-medium text-[#167A3E]"
                   >
-                    <MessageCircle className="h-3.5 w-3.5" /> WhatsApp User
+                    <WhatsAppIcon className="h-3.5 w-3.5" /> WhatsApp User
                   </a>
                 )}
                 {row.paymentStatus !== 'paid' && (

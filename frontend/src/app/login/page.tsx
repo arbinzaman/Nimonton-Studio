@@ -7,7 +7,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
-import { Sparkles, Lock, UserPlus, Loader2, ArrowLeft, MessageCircle } from 'lucide-react';
+import { Sparkles, Lock, UserPlus, Loader2, ArrowLeft } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiRequest, ApiError } from '@/lib/apiClient';
 import { useToast } from '@/components/feedback/ToastProvider';
@@ -15,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
-import { CARD_PRICE_BDT, WHATSAPP_DISPLAY, buildCustomBuildWhatsAppUrl } from '@/lib/whatsapp';
+import { CARD_PRICE_BDT, buildCustomBuildWhatsAppUrl } from '@/lib/whatsapp';
 import type { Invitation } from '@/types';
 
 const loginSchema = z.object({
@@ -231,15 +232,16 @@ function LoginInner() {
               প্রতি ডিজিটাল নিমন্ত্রণপত্র মাত্র <span className="text-[#7E292E]">৳{CARD_PRICE_BDT} টাকা</span>
             </p>
             <p className="font-bn text-[11px] text-stone-muted">
-              ফ্রি তৈরি ও প্রিভিউ করুন — পাবলিশ করার সময় সকল পেমেন্ট WhatsApp-এ ({WHATSAPP_DISPLAY})।
+              ফ্রি তৈরি ও প্রিভিউ করুন — পাবলিশ করার সময় সকল পেমেন্ট WhatsApp-এ।
             </p>
             <a
               href={buildCustomBuildWhatsAppUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-bn text-[11px] font-semibold text-[#1B7A43] hover:underline pt-0.5"
+              aria-label="WhatsApp Support"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366]/15 px-3 py-1 font-bn text-[11px] font-semibold text-[#167A3E] hover:bg-[#25D366]/25 transition-colors mt-1"
             >
-              <MessageCircle className="h-3.5 w-3.5" /> WhatsApp: {WHATSAPP_DISPLAY}
+              <WhatsAppIcon className="h-3.5 w-3.5" /> WhatsApp সাপোর্ট
             </a>
           </div>
         </Card>

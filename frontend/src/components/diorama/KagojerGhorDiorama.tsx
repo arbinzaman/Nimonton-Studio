@@ -31,6 +31,12 @@ import {
   FloatingSkyLanterns,
   SceneWipeTransition,
   SwayingWaxSealTag,
+  FlutteringButterflies,
+  GlidingSongbirds,
+  FallingRosePetals,
+  SwayingChandelier,
+  SwayingPalmAndBamboo,
+  RisingSparkleComets,
 } from './LivingPapercutLayers';
 import { PhotoGallery } from '@/features/public-invitation/PhotoGallery';
 import { useToast } from '@/components/feedback/ToastProvider';
@@ -422,6 +428,8 @@ export function KagojerGhorDiorama({
             }}
           >
             <DriftingPaperClouds />
+            <GlidingSongbirds className="z-10" />
+            <FlutteringButterflies tone="ivory" className="z-20" />
             <ThreeAtmosphere mode={theme.particleMode} className="z-10" />
             <WroughtIronGates parted={sealPhase === 'opened'} className="z-10" />
             <SwayingBotanicalFrame parted={sealPhase === 'opened'} tone="ivory" className="z-20" />
@@ -634,6 +642,8 @@ export function KagojerGhorDiorama({
             style={{ background: 'linear-gradient(180deg, #F4CEB6 0%, #EBC8B3 52%, #C9D8D3 100%)' }}
           >
             <DriftingPaperClouds />
+            <GlidingSongbirds className="z-10" />
+            <FlutteringButterflies tone="gold" className="z-20" />
             <ThreeAtmosphere mode="petals" className="z-10" />
             <FlowingPaperRiver className="z-10" />
             <WroughtIronGates parted className="z-10" />
@@ -735,6 +745,13 @@ export function KagojerGhorDiorama({
             <SwingingBrassLanterns className="z-20" />
             <ThreeAtmosphere mode="fireflies" className="z-10" />
 
+            {/* Royal Carved Palace Archway framing Reception Stage */}
+            <img
+              src="/images/props/palace-gate-arch.png"
+              alt="Palace Arch"
+              className="pointer-events-none absolute inset-x-0 bottom-[14%] z-10 mx-auto max-h-[76%] w-auto max-w-[98%] object-contain opacity-85 drop-shadow-2xl"
+            />
+
             {/* Unrolling 3D Parchment Scroll (Right Side) */}
             <div className="absolute right-4 top-28 bottom-24 w-[57%] z-30 flex flex-col">
               {/* Top Wooden Roller */}
@@ -803,6 +820,8 @@ export function KagojerGhorDiorama({
           >
             <SceneWipeTransition triggerKey="akd" variant="splash" />
             <DriftingPaperClouds tint="#FFF8F5" />
+            <FallingRosePetals tone="rose" className="z-20" />
+            <FlutteringButterflies tone="blush" className="z-20" />
             <ThreeAtmosphere mode="petals" className="z-10" />
             <SwayingBotanicalFrame tone="blush" className="z-20" />
 
@@ -862,18 +881,8 @@ export function KagojerGhorDiorama({
             className="absolute inset-0"
             style={{ background: 'linear-gradient(180deg, #101A30 0%, #1C2B4B 58%, #2E1F2A 100%)' }}
           >
-            {/* Twinkling Stars */}
-            <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-              {Array.from({ length: 28 }).map((_, i) => (
-                <motion.span
-                  key={i}
-                  className="absolute h-1 w-1 rounded-full bg-[#FFF5D2]"
-                  style={{ left: `${(i * 37) % 100}%`, top: `${(i * 23) % 52}%` }}
-                  animate={{ opacity: [0.25, 1, 0.35] }}
-                  transition={{ duration: 2 + (i % 4) * 0.7, repeat: Infinity, delay: i * 0.12 }}
-                />
-              ))}
-            </div>
+            <RisingSparkleComets className="z-0" />
+            <SwayingChandelier className="z-20" />
 
             {/* Descending Glowing Full Moon */}
             <motion.div
@@ -888,6 +897,13 @@ export function KagojerGhorDiorama({
             />
 
             <ThreeAtmosphere mode="fireflies" className="z-10" />
+
+            {/* Royal Carved Palace Archway framing Reception Stage */}
+            <img
+              src="/images/props/palace-gate-arch.png"
+              alt="Palace Arch"
+              className="pointer-events-none absolute inset-x-0 bottom-[14%] z-10 mx-auto max-h-[76%] w-auto max-w-[98%] object-contain opacity-85 drop-shadow-2xl"
+            />
 
             {/* Grand Steps & Reception Stage */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[28%] z-10 flex flex-col justify-end">
@@ -937,6 +953,8 @@ export function KagojerGhorDiorama({
           >
             <SceneWipeTransition triggerKey="village" variant="curl" />
             <DriftingPaperClouds />
+            <GlidingSongbirds className="z-10" />
+            <SwayingPalmAndBamboo className="z-10" />
             <ThreeAtmosphere mode="petals" className="z-10" />
 
             {/* Swaying Banana Leaves & Bamboo */}
@@ -1010,6 +1028,13 @@ export function KagojerGhorDiorama({
             <div className="pointer-events-none absolute inset-4 rounded-[1.2rem] border border-dashed border-[#D8B465]/35" />
 
             <ThreeAtmosphere mode="fireflies" className="z-10" />
+
+            {/* Royal Carved Palace Archway framing Reception Stage */}
+            <img
+              src="/images/props/palace-gate-arch.png"
+              alt="Palace Arch"
+              className="pointer-events-none absolute inset-x-0 bottom-[14%] z-10 mx-auto max-h-[76%] w-auto max-w-[98%] object-contain opacity-85 drop-shadow-2xl"
+            />
             <SwingingPaperLanterns className="z-20" />
 
             {/* Blessing Quote */}
@@ -1123,6 +1148,7 @@ export function KagojerGhorDiorama({
             className="absolute inset-0"
             style={{ background: 'linear-gradient(180deg, #0D1628 0%, #1B2945 55%, #2C3144 100%)' }}
           >
+            <RisingSparkleComets className="z-0" />
             <FloatingSkyLanterns className="z-10" />
             <ThreeAtmosphere mode="lanterns" className="z-10" />
 

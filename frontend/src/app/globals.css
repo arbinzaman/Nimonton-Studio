@@ -100,3 +100,49 @@
   color: transparent;
 }
 
+
+/* Luxury Atelier Hero, Shimmer & Marquee Utilities */
+.bg-atelier-hero {
+  background-color: #fbf7f0;
+  background-image:
+    radial-gradient(circle at 18% 18%, rgba(212, 172, 94, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 86% 24%, rgba(200, 132, 128, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 50% 95%, rgba(235, 214, 175, 0.35) 0%, transparent 55%);
+}
+
+.velvet-atelier {
+  background-color: #1c0d11;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(188, 136, 56, 0.22) 0%, transparent 44%),
+    radial-gradient(circle at 82% 78%, rgba(126, 41, 46, 0.38) 0%, transparent 48%);
+}
+
+@keyframes goldShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gold-shimmer-text {
+  background: linear-gradient(110deg, #8c6222 0%, #d4ae52 32%, #f1d58c 50%, #b5872f 68%, #7a5219 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShimmer 5.5s ease-in-out infinite;
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}

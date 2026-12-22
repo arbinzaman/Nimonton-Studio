@@ -132,34 +132,60 @@ export function DualPhoneTemplateCard({
           </button>
         )}
 
-        {/* LEFT PHONE MOCKUP (Black bezel + Dynamic Island + 3D Cover Art) */}
+        {/* LEFT PHONE MOCKUP (Black bezel + Dynamic Island + Unique Scenic Prop per Engine) */}
         <div className="relative w-[48%] aspect-[9/17] rounded-[1.4rem] border-[4px] border-[#1A1614] bg-[#FAF5E9] shadow-[0_14px_24px_-10px_rgba(20,14,10,0.45)] overflow-hidden transition-transform duration-500 group-hover:-rotate-1 group-hover:scale-[1.02]">
           <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-20 w-9 h-2 rounded-full bg-[#1A1614]" />
+          <span className="absolute top-5 left-1.5 z-20 rounded-full bg-[#4E1B16]/85 px-1.5 py-0.5 font-bn text-[7.5px] font-semibold text-[#FFF4DC] shadow">
+            {theme.engine === 'papercut-garden' ? '১০ দৃশ্য' : '৮ দৃশ্য'}
+          </span>
           <img
             src={theme.coverBackdrop}
             alt={`${template.name} cover`}
             className="h-full w-full object-cover"
           />
-          {/* Mini 3D envelope with slate ribbon, wax seal & hanging twine tag over garden/floral covers */}
-          {theme.slug !== 'minimalist-wedding' &&
-            theme.slug !== 'corporate-invitation' &&
-            theme.slug !== 'academic-honours-graduation' &&
-            theme.slug !== 'traditional-bengali-wedding' &&
-            theme.slug !== 'dark-elegant-wedding' && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center px-2.5 pointer-events-none">
-                <div className="relative w-full aspect-[1.45/1] rounded-[3px] bg-[#F6EFE2] border border-[#DFD2B6] shadow-md flex items-center justify-center">
-                  <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[3.5px] bg-[#7B8FA6]" />
-                  <div className="relative z-10 h-4 w-4 rounded-full bg-[#7E292E] border border-[#C66B70]/60 shadow-sm flex items-center justify-center">
-                    <span className="text-[4.5px] text-[#FCEFD9] font-bold">আ</span>
-                  </div>
-                </div>
-                <div className="w-[1px] h-2 bg-[#9B7E58]" />
-                <div className="px-1.5 py-0.5 bg-[#FAF4E8] border border-[#D4BF99] text-[5.5px] font-bn text-[#4E2F1E] shadow-sm">
-                  খুলতে স্পর্শ করুন
+          {theme.engine === 'papercut-garden' && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center px-2.5 pointer-events-none">
+              <div className="relative w-full aspect-[1.45/1] rounded-[3px] bg-[#F6EFE2] border border-[#DFD2B6] shadow-md flex items-center justify-center">
+                <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[3.5px] bg-[#7B8FA6]" />
+                <div className="relative z-10 h-4 w-4 rounded-full bg-[#7E292E] border border-[#C66B70]/60 shadow-sm flex items-center justify-center">
+                  <span className="text-[4.5px] text-[#FCEFD9] font-bold">আ</span>
                 </div>
               </div>
-            )}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/45 to-transparent p-2 text-center">
+              <div className="w-[1px] h-2 bg-[#9B7E58]" />
+              <div className="px-1.5 py-0.5 bg-[#FAF4E8] border border-[#D4BF99] text-[5.5px] font-bn text-[#4E2F1E] shadow-sm">
+                খুলতে স্পর্শ করুন
+              </div>
+            </div>
+          )}
+          {theme.engine === 'bengali-watercolor' && (
+            <div className="absolute inset-0 flex items-center justify-center p-2 pointer-events-none">
+              <img src="/images/props/palki-palanquin.png" alt="" className="w-full h-auto object-contain drop-shadow-lg" />
+            </div>
+          )}
+          {theme.engine === 'vintage-diary' && (
+            <div className="absolute inset-0 flex items-center justify-center p-2 pointer-events-none">
+              <img src="/images/props/vintage-gramophone-books.png" alt="" className="w-[88%] h-auto object-contain drop-shadow-lg" />
+            </div>
+          )}
+          {theme.engine === 'blush-floral' && (
+            <div className="absolute inset-0 flex items-center justify-center p-1.5 pointer-events-none">
+              <img src="/images/props/floral-carriage-rose.png" alt="" className="w-[92%] h-auto object-contain drop-shadow-lg" />
+            </div>
+          )}
+          {theme.engine === 'festive-celebration' && (
+            <div className="absolute inset-0 flex items-center justify-center p-1.5 pointer-events-none">
+              <img
+                src={
+                  theme.slug === 'holud-invitation'
+                    ? '/images/props/holud-stage-marigold.png'
+                    : '/images/props/moonlit-boat-lantern.png'
+                }
+                alt=""
+                className="w-[95%] h-auto object-contain drop-shadow-lg"
+              />
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent p-2 text-center">
             <span className="font-bn text-[9px] text-[#FFFDF8] drop-shadow">
               {template.defaultContent.bn.coupleNames}
             </span>
