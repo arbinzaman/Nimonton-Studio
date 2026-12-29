@@ -10,6 +10,7 @@ import { motion } from 'framer-motion';
 import { Sparkles, Lock, UserPlus, Loader2, ArrowLeft } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { useAuth } from '@/features/auth/AuthContext';
+import { IS_DEMO_MODE } from '@/lib/demoSeed';
 import { apiRequest, ApiError } from '@/lib/apiClient';
 import { useToast } from '@/components/feedback/ToastProvider';
 import { Button } from '@/components/ui/button';
@@ -136,6 +137,28 @@ function LoginInner() {
                 : 'ফ্রি অ্যাকাউন্ট খুলুন ও নিমন্ত্রণপত্র তৈরি করুন'}
             </p>
           </div>
+
+          {/* Instant Portfolio Demo Access Banner */}
+          {IS_DEMO_MODE && (
+            <div className="mb-5 rounded-2xl border border-[#DFBA73] bg-gradient-to-br from-[#FFF8EA] to-[#F4E3BC] p-4 text-center space-y-2.5 shadow-sm">
+              <p className="font-bn text-xs font-bold text-[#5A2D14]">
+                ✨ পোর্টফোলিও ডেমো মোড চালু আছে — পাসওয়ার্ড লাগবে না!
+              </p>
+              <Button
+                type="button"
+                variant="gold"
+                className="w-full"
+                onClick={async () => {
+                  await login('demo@nimonton.studio', 'demo');
+                  toast.success('Welcome to Portfolio Demo!', 'Explore the full studio freely.');
+                  router.replace('/dashboard');
+                }}
+              >
+                <Sparkles className="h-4 w-4" />
+                Enter Demo Studio (1-Click)
+              </Button>
+            </div>
+          )}
 
           {/* Tabs */}
           <div className="grid grid-cols-2 rounded-full bg-beige p-1 mb-6 border border-sand">

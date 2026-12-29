@@ -1,3 +1,10 @@
+import { IS_DEMO_MODE } from './demoSeed';
+import {
+  handleDemoApiRequest,
+  handleDemoCsvExport,
+  handleDemoUpload,
+} from './demoStore';
+
 export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1'
 ).replace(/\/+$/, '');
@@ -36,6 +43,18 @@ export async function apiRequest<T>(
   options: RequestOptions = {}
 ): Promise<T> {
   const method = (options.method || 'GET').toUpperCase();
+
+  if (IS_DEMO_MODE) {
+    try {
+      return await handleDemoApiRequest<T>(path, method, options.body);
+    } catch (err) {
+      throw new ApiError(
+        401,
+        'DEMO_ERROR',
+        err instanceof Error ? err.message : 'Demo action failed'
+      );
+    }
+  }
   const isFormData =
     typeof FormData !== 'undefined' && options.body instanceof FormData;
 
@@ -98,6 +117,9 @@ export function uploadWithProgress<T>(
   formData: FormData,
   onProgress?: (percent: number) => void
 ): Promise<T> {
+  if (IS_DEMO_MODE) {
+    return handleDemoUpload<T>(path, formData, onProgress);
+  }
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     const url = `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
@@ -143,6 +165,10 @@ export function uploadWithProgress<T>(
 }
 
 export async function downloadAuthenticatedCsv(path: string, filename: string) {
+  if (IS_DEMO_MODE) {
+    handleDemoCsvExport(path, filename);
+    return;
+  }
   const url = `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
   const response = await fetch(url, {
     credentials: 'include',

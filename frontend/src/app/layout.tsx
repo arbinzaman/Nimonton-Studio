@@ -4,6 +4,7 @@ import { QueryProvider } from '@/components/providers/QueryProvider';
 import { AuthProvider } from '@/features/auth/AuthContext';
 import { ToastProvider } from '@/components/feedback/ToastProvider';
 import { FloatingWhatsAppButton } from '@/components/marketing/FloatingWhatsAppButton';
+import { PortfolioDemoBar } from '@/components/demo/PortfolioDemoBar';
 
 export const metadata: Metadata = {
   title: {
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <QueryProvider>
           <AuthProvider>
             <ToastProvider>
+              <PortfolioDemoBar />
               {children}
               <FloatingWhatsAppButton />
             </ToastProvider>

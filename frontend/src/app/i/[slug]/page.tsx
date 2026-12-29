@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PublicInvitationExperience } from '@/features/public-invitation/PublicInvitationExperience';
+import { DemoPublicInvitationResolver } from '@/features/public-invitation/DemoPublicInvitationResolver';
+import { getDemoSeedInvitationBySlug, IS_DEMO_MODE } from '@/lib/demoSeed';
 import type { Invitation } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +12,9 @@ const API_BASE = (
 ).replace(/\/+$/, '');
 
 async function fetchPublicInvitation(slug: string): Promise<Invitation | null> {
+  if (IS_DEMO_MODE) {
+    return getDemoSeedInvitationBySlug(slug);
+  }
   try {
     const res = await fetch(`${API_BASE}/public/${encodeURIComponent(slug)}`, {
       cache: 'no-store',
@@ -31,7 +36,7 @@ export async function generateMetadata({
   const invitation = await fetchPublicInvitation(slug);
   if (!invitation) {
     return {
-      title: 'Invitation Unavailable',
+      title: IS_DEMO_MODE ? 'Demo Invitation' : 'Invitation Unavailable',
     };
   }
 
@@ -70,6 +75,12 @@ export default async function PublicInvitationPage({
 }) {
   const { slug } = await params;
   const invitation = await fetchPublicInvitation(slug);
+
+  if (IS_DEMO_MODE) {
+    return (
+      <DemoPublicInvitationResolver slug={slug} serverInvitation={invitation} />
+    );
+  }
 
   if (!invitation) {
     notFound();

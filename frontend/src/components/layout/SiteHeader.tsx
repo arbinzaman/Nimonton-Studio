@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/AuthContext';
+import { IS_DEMO_MODE } from '@/lib/demoSeed';
 import { cn } from '@/lib/utils';
 
 const NAV_LINKS = [
@@ -53,7 +54,20 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
-          {isAuthenticated ? (
+          {IS_DEMO_MODE ? (
+            <>
+              <Link href="/i/puran-dhakar-goli">
+                <Button variant="ghost" size="sm">
+                  Live Guest Card
+                </Button>
+              </Link>
+              <Link href="/dashboard">
+                <Button variant="gold" size="sm">
+                  Open Demo Studio
+                </Button>
+              </Link>
+            </>
+          ) : isAuthenticated ? (
             <Link href="/dashboard">
               <Button variant="gold" size="sm">
                 Open Studio
@@ -98,9 +112,20 @@ export function SiteHeader() {
             </Link>
           ))}
           <div className="pt-3 flex flex-col gap-2 border-t border-sand">
-            <Link href={isAuthenticated ? '/dashboard' : '/login?mode=register'} onClick={() => setOpen(false)}>
+            {IS_DEMO_MODE && (
+              <Link href="/i/puran-dhakar-goli" onClick={() => setOpen(false)}>
+                <Button variant="outline" className="w-full">
+                  Live Guest Card
+                </Button>
+              </Link>
+            )}
+            <Link href={IS_DEMO_MODE || isAuthenticated ? '/dashboard' : '/login?mode=register'} onClick={() => setOpen(false)}>
               <Button variant="gold" className="w-full">
-                {isAuthenticated ? 'Open Studio Dashboard' : 'Get Started (৳600 / Card)'}
+                {IS_DEMO_MODE
+                  ? 'Open Demo Studio'
+                  : isAuthenticated
+                    ? 'Open Studio Dashboard'
+                    : 'Get Started (৳600 / Card)'}
               </Button>
             </Link>
           </div>

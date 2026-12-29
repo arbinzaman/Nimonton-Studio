@@ -7,9 +7,19 @@ import { getStorybookTheme } from '@/features/templates/storybookThemes';
 import { apiRequest } from '@/lib/apiClient';
 import type { Invitation } from '@/types';
 
+function resolveThemeSlug(invitation: Invitation): string {
+  if (invitation.templateId && invitation.templateId.startsWith('tpl-')) {
+    return invitation.templateId.slice(4);
+  }
+  if (invitation.design?.layoutVariant && invitation.design.layoutVariant.includes('-')) {
+    return invitation.design.layoutVariant;
+  }
+  return invitation.slug;
+}
+
 export function PublicInvitationExperience({ invitation }: { invitation: Invitation }) {
   const [musicTrigger, setMusicTrigger] = React.useState(0);
-  const theme = getStorybookTheme(invitation.slug, invitation.eventCategory);
+  const theme = getStorybookTheme(resolveThemeSlug(invitation), invitation.eventCategory);
 
   // Track a single view event upon opening the published invitation page
   React.useEffect(() => {
