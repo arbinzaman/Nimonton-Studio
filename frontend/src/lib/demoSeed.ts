@@ -1,4 +1,8 @@
 import { FALLBACK_TEMPLATES } from '@/features/templates/fallbackTemplates';
+import {
+  CURATED_YOUTUBE_WEDDING_TRACKS,
+  getTemplateDefaultYoutubeTrack,
+} from '@/lib/youtubeMusic';
 import type {
   AppSettings,
   Invitation,
@@ -14,6 +18,12 @@ import type {
  * Vercel can explore every feature with zero backend or login friction.
  */
 export const IS_DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE !== 'false';
+
+/**
+ * Link back to the original live production Nimonton Studio site.
+ */
+export const ORIGINAL_SITE_URL =
+  process.env.NEXT_PUBLIC_ORIGINAL_SITE_URL || 'https://nimonton-studio.vercel.app';
 
 const NOW = '2026-12-20T12:00:00.000Z';
 
@@ -137,104 +147,7 @@ export const DEMO_MEDIA: MediaItem[] = [
   },
 ];
 
-export const DEMO_MUSIC: MusicTrack[] = [
-  {
-    id: 'demo-track-1',
-    title: 'Golden Shehnai Dawn',
-    artist: 'Nimonton Curated Ensemble',
-    category: 'Bengali Traditional',
-    source: 'library',
-    audioUrl: 'https://cdn.pixabay.com/download/audio/2022/10/25/audio_946b0939c8.mp3?filename=soft-piano-124455.mp3',
-    storageProvider: 'library',
-    durationSeconds: 184,
-    mimeType: 'audio/mpeg',
-    license: 'Royalty-Free / Demo Curated',
-    attribution: 'Demo showcase metadata',
-    isActive: true,
-    createdAt: NOW,
-    updatedAt: NOW,
-  },
-  {
-    id: 'demo-track-2',
-    title: 'Moonlit Courtyard Piano',
-    artist: 'Atelier Strings',
-    category: 'Romantic',
-    source: 'library',
-    audioUrl: 'https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73467.mp3?filename=romantic-piano-112191.mp3',
-    storageProvider: 'library',
-    durationSeconds: 152,
-    mimeType: 'audio/mpeg',
-    license: 'Royalty-Free / Demo Curated',
-    attribution: 'Demo showcase metadata',
-    isActive: true,
-    createdAt: NOW,
-    updatedAt: NOW,
-  },
-  {
-    id: 'demo-track-3',
-    title: 'Buriganga Evening Flute',
-    artist: 'Dhaka Folk Collective',
-    category: 'Wedding',
-    source: 'library',
-    audioUrl: '',
-    storageProvider: 'library',
-    durationSeconds: 210,
-    mimeType: 'audio/mpeg',
-    license: 'Royalty-Free / Demo Curated',
-    attribution: 'Demo showcase metadata',
-    isActive: true,
-    createdAt: NOW,
-    updatedAt: NOW,
-  },
-  {
-    id: 'demo-track-4',
-    title: 'Ivory Waltz',
-    artist: 'Studio Quartet',
-    category: 'Classical',
-    source: 'library',
-    audioUrl: '',
-    storageProvider: 'library',
-    durationSeconds: 196,
-    mimeType: 'audio/mpeg',
-    license: 'Royalty-Free / Demo Curated',
-    attribution: 'Demo showcase metadata',
-    isActive: true,
-    createdAt: NOW,
-    updatedAt: NOW,
-  },
-  {
-    id: 'demo-track-5',
-    title: 'Marigold Lanterns',
-    artist: 'Celebration Trio',
-    category: 'Celebration',
-    source: 'library',
-    audioUrl: '',
-    storageProvider: 'library',
-    durationSeconds: 168,
-    mimeType: 'audio/mpeg',
-    license: 'Royalty-Free / Demo Curated',
-    attribution: 'Demo showcase metadata',
-    isActive: true,
-    createdAt: NOW,
-    updatedAt: NOW,
-  },
-  {
-    id: 'demo-track-6',
-    title: 'Whispering Rain at TSC',
-    artist: 'Acoustic Loft',
-    category: 'Piano',
-    source: 'library',
-    audioUrl: '',
-    storageProvider: 'library',
-    durationSeconds: 175,
-    mimeType: 'audio/mpeg',
-    license: 'Royalty-Free / Demo Curated',
-    attribution: 'Demo showcase metadata',
-    isActive: true,
-    createdAt: NOW,
-    updatedAt: NOW,
-  },
-];
+export const DEMO_MUSIC: MusicTrack[] = CURATED_YOUTUBE_WEDDING_TRACKS;
 
 function buildSeedInvitation(config: {
   id: string;
@@ -253,6 +166,7 @@ function buildSeedInvitation(config: {
   paymentNote?: string | null;
 }): Invitation {
   const tpl = getTemplateBySlug(config.templateSlug);
+  const track = getTemplateDefaultYoutubeTrack(config.templateSlug, config.eventCategory);
   return {
     id: config.id,
     ownerId: DEMO_OWNER.id,
@@ -276,10 +190,10 @@ function buildSeedInvitation(config: {
       layoutVariant: config.templateSlug,
       cultureTheme: 'muslim',
     },
-    musicTrackId: 'demo-track-1',
+    musicTrackId: track.id,
     musicSettings: {
       enabled: true,
-      volume: 0.65,
+      volume: 0.7,
       autoplay: true,
       showPlayer: true,
     },
@@ -291,7 +205,7 @@ function buildSeedInvitation(config: {
     viewCount: config.viewCount,
     rsvpCount: config.rsvpCount,
     media: [],
-    musicTrack: DEMO_MUSIC[0],
+    musicTrack: track,
   };
 }
 

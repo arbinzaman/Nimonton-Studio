@@ -3,10 +3,10 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Sparkles } from 'lucide-react';
+import { Menu, X, Sparkles, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/AuthContext';
-import { IS_DEMO_MODE } from '@/lib/demoSeed';
+import { IS_DEMO_MODE, ORIGINAL_SITE_URL } from '@/lib/demoSeed';
 import { cn } from '@/lib/utils';
 
 const NAV_LINKS = [
@@ -56,6 +56,15 @@ export function SiteHeader() {
         <div className="hidden md:flex items-center gap-3">
           {IS_DEMO_MODE ? (
             <>
+              <a
+                href={ORIGINAL_SITE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-[#DFC795] bg-[#FFFDF8] px-3 py-1.5 text-xs font-semibold text-[#4E1B16] hover:bg-[#FAF2E1] transition-colors"
+              >
+                <span>Original Site</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
               <Link href="/i/puran-dhakar-goli">
                 <Button variant="ghost" size="sm">
                   Live Guest Card
@@ -113,11 +122,23 @@ export function SiteHeader() {
           ))}
           <div className="pt-3 flex flex-col gap-2 border-t border-sand">
             {IS_DEMO_MODE && (
-              <Link href="/i/puran-dhakar-goli" onClick={() => setOpen(false)}>
-                <Button variant="outline" className="w-full">
-                  Live Guest Card
-                </Button>
-              </Link>
+              <>
+                <a
+                  href={ORIGINAL_SITE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpen(false)}
+                >
+                  <Button variant="outline" className="w-full gap-1.5">
+                    Original Site <ExternalLink className="h-3.5 w-3.5" />
+                  </Button>
+                </a>
+                <Link href="/i/puran-dhakar-goli" onClick={() => setOpen(false)}>
+                  <Button variant="outline" className="w-full">
+                    Live Guest Card
+                  </Button>
+                </Link>
+              </>
             )}
             <Link href={IS_DEMO_MODE || isAuthenticated ? '/dashboard' : '/login?mode=register'} onClick={() => setOpen(false)}>
               <Button variant="gold" className="w-full">

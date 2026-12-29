@@ -7,6 +7,9 @@ import {
   DEMO_SETTINGS,
   DEMO_TEMPLATES,
 } from './demoSeed';
+import {
+  createCustomYoutubeTrack,
+} from './youtubeMusic';
 import type {
   AnalyticsOverview,
   AppSettings,
@@ -21,7 +24,7 @@ import type {
   TemplateItem,
 } from '@/types';
 
-const STORAGE_KEY = 'nimonton_portfolio_demo_v1';
+const STORAGE_KEY = 'nimonton_portfolio_demo_v2';
 
 interface DemoDatabase {
   loggedOut: boolean;
@@ -564,6 +567,19 @@ export async function handleDemoApiRequest<T>(
   // ---- MUSIC ----
   if (path === '/music' && m === 'GET') {
     return db.music as T;
+  }
+
+  if (path === '/music/youtube' && m === 'POST') {
+    const custom = createCustomYoutubeTrack(
+      String(b.youtubeUrl || ''),
+      b.title ? String(b.title) : null
+    );
+    if (!custom) throw new Error('Invalid YouTube URL');
+    if (b.artist) custom.artist = String(b.artist);
+    if (b.category) custom.category = String(b.category);
+    db.music = [custom, ...db.music];
+    writeDb(db);
+    return custom as T;
   }
 
   const musicDelMatch = path.match(/^\/music\/([^/]+)$/);

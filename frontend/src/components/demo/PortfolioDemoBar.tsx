@@ -3,8 +3,8 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { RotateCcw, Sparkles, X, Eye } from 'lucide-react';
-import { IS_DEMO_MODE } from '@/lib/demoSeed';
+import { RotateCcw, Sparkles, X, Eye, ExternalLink } from 'lucide-react';
+import { IS_DEMO_MODE, ORIGINAL_SITE_URL } from '@/lib/demoSeed';
 import { resetDemoStore } from '@/lib/demoStore';
 
 const TOUR_LINKS = [
@@ -17,8 +17,8 @@ const TOUR_LINKS = [
 
 /**
  * Sleek top portfolio tour bar rendered only on the `demo` branch so visitors
- * and recruiters can jump directly between every highlight of Nimonton Studio
- * and reset demo changes anytime.
+ * and recruiters can jump directly between every highlight of Nimonton Studio,
+ * open the original live site, and reset demo changes anytime.
  */
 export function PortfolioDemoBar() {
   const pathname = usePathname();
@@ -28,14 +28,25 @@ export function PortfolioDemoBar() {
 
   if (collapsed) {
     return (
-      <button
-        type="button"
-        onClick={() => setCollapsed(false)}
-        className="fixed bottom-4 left-4 z-50 inline-flex items-center gap-1.5 rounded-full border border-[#DFBA73]/60 bg-[#240B10]/95 px-3.5 py-2 text-[11px] font-semibold text-[#F6E2AD] shadow-xl backdrop-blur-sm hover:scale-105 transition-transform"
-      >
-        <Eye className="h-3.5 w-3.5 text-[#5AE09B]" />
-        <span>Demo Tour</span>
-      </button>
+      <div className="fixed bottom-4 left-4 z-50 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setCollapsed(false)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#DFBA73]/60 bg-[#240B10]/95 px-3.5 py-2 text-[11px] font-semibold text-[#F6E2AD] shadow-xl backdrop-blur-sm hover:scale-105 transition-transform"
+        >
+          <Eye className="h-3.5 w-3.5 text-[#5AE09B]" />
+          <span>Demo Tour</span>
+        </button>
+        <a
+          href={ORIGINAL_SITE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 rounded-full border border-[#DFBA73]/70 bg-[#DFBA73] px-3 py-2 text-[11px] font-bold text-[#240B10] shadow-xl hover:brightness-105 transition-all"
+        >
+          <span>Original Site</span>
+          <ExternalLink className="h-3 w-3" />
+        </a>
+      </div>
     );
   }
 
@@ -47,8 +58,8 @@ export function PortfolioDemoBar() {
             <span className="h-1.5 w-1.5 rounded-full bg-[#5AE09B] animate-pulse" />
             PORTFOLIO DEMO
           </span>
-          <span className="hidden lg:inline text-[#E8D5B8]/80">
-            Interactive client-side preview — no login or backend required
+          <span className="hidden xl:inline text-[#E8D5B8]/80">
+            Interactive preview — no login required
           </span>
         </div>
 
@@ -75,6 +86,16 @@ export function PortfolioDemoBar() {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <a
+            href={ORIGINAL_SITE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-full bg-[#DFBA73] px-2.5 py-1 text-[10.5px] font-bold text-[#240B10] hover:brightness-105 transition-all"
+            title="Visit the original live Nimonton Studio site"
+          >
+            <span>Original Site</span>
+            <ExternalLink className="h-3 w-3" />
+          </a>
           <button
             type="button"
             onClick={() => resetDemoStore()}
