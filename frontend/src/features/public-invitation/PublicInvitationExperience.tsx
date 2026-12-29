@@ -4,8 +4,12 @@ import * as React from 'react';
 import { AnimatedInvitationExperience } from '@/components/diorama/AnimatedInvitationExperience';
 import { FloatingMusicPlayer } from '@/features/music/FloatingMusicPlayer';
 import { getStorybookTheme } from '@/features/templates/storybookThemes';
+import {
+  createCustomYoutubeTrack,
+  getTemplateDefaultYoutubeTrack,
+} from '@/lib/youtubeMusic';
 import { apiRequest } from '@/lib/apiClient';
-import type { Invitation } from '@/types';
+import type { Invitation, MusicSettings } from '@/types';
 
 function resolveThemeSlug(invitation: Invitation): string {
   if (invitation.templateId && invitation.templateId.startsWith('tpl-')) {
@@ -20,6 +24,30 @@ function resolveThemeSlug(invitation: Invitation): string {
 export function PublicInvitationExperience({ invitation }: { invitation: Invitation }) {
   const [musicTrigger, setMusicTrigger] = React.useState(0);
   const theme = getStorybookTheme(resolveThemeSlug(invitation), invitation.eventCategory);
+
+  const effectiveTrack = React.useMemo(() => {
+    if (invitation.musicTrack?.audioUrl) return invitation.musicTrack;
+    if (invitation.musicSettings?.customYoutubeUrl) {
+      const custom = createCustomYoutubeTrack(
+        invitation.musicSettings.customYoutubeUrl,
+        invitation.musicSettings.customYoutubeTitle
+      );
+      if (custom) return custom;
+    }
+    return getTemplateDefaultYoutubeTrack(invitation.slug, invitation.eventCategory);
+  }, [invitation]);
+
+  const effectiveMusicSettings: MusicSettings = React.useMemo(
+    () => ({
+      enabled: invitation.musicSettings?.enabled ?? true,
+      volume: invitation.musicSettings?.volume ?? 0.7,
+      autoplay: invitation.musicSettings?.autoplay ?? true,
+      showPlayer: invitation.musicSettings?.showPlayer ?? true,
+      customYoutubeUrl: invitation.musicSettings?.customYoutubeUrl ?? null,
+      customYoutubeTitle: invitation.musicSettings?.customYoutubeTitle ?? null,
+    }),
+    [invitation.musicSettings]
+  );
 
   // Track a single view event upon opening the published invitation page
   React.useEffect(() => {
@@ -50,8 +78,8 @@ export function PublicInvitationExperience({ invitation }: { invitation: Invitat
       />
 
       <FloatingMusicPlayer
-        track={invitation.musicTrack}
-        settings={invitation.musicSettings}
+        track={effectiveTrack}
+        settings={effectiveMusicSettings}
         autoStartTrigger={musicTrigger}
       />
     </div>

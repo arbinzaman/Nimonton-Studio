@@ -39,6 +39,39 @@ const patchTrackSchema = z.object({
   durationSeconds: z.number().int().min(0).max(3600).optional(),
 });
 
+const youtubeTrackSchema = z.object({
+  youtubeUrl: z.string().min(5).max(500),
+  title: z.string().min(1).max(160).optional(),
+  artist: z.string().min(1).max(120).optional(),
+  category: z.string().min(1).max(60).optional(),
+});
+
+const YT_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
+
+function extractYoutubeVideoId(urlOrId: string): string | null {
+  const trimmed = urlOrId.trim();
+  if (YT_ID_REGEX.test(trimmed)) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+    if (host === 'youtu.be') {
+      const seg = parsed.pathname.split('/').filter(Boolean)[0];
+      return seg && YT_ID_REGEX.test(seg) ? seg : null;
+    }
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
+      const v = parsed.searchParams.get('v');
+      if (v && YT_ID_REGEX.test(v)) return v;
+      const parts = parsed.pathname.split('/').filter(Boolean);
+      const idx = parts.findIndex((p) => p === 'embed' || p === 'shorts' || p === 'live' || p === 'v');
+      if (idx >= 0 && parts[idx + 1] && YT_ID_REGEX.test(parts[idx + 1])) return parts[idx + 1];
+    }
+  } catch {
+    const match = trimmed.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+    if (match?.[1]) return match[1];
+  }
+  return null;
+}
+
 export const musicRouter = Router();
 
 musicRouter.get(
@@ -118,6 +151,41 @@ musicRouter.post(
   })
 );
 
+musicRouter.post(
+  '/youtube',
+  requireOwner,
+  verifyCsrf,
+  asyncHandler(async (req, res) => {
+    const body = youtubeTrackSchema.parse(req.body);
+    const videoId = extractYoutubeVideoId(body.youtubeUrl);
+    if (!videoId) {
+      throw Errors.badRequest('Invalid YouTube URL. Provide a valid youtube.com or youtu.be link.');
+    }
+
+    const db = getDb();
+    const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+    const [created] = await db
+      .insert(musicTracks)
+      .values({
+        title: (body.title || 'Custom YouTube Wedding Song').trim().slice(0, 160),
+        artist: (body.artist || 'YouTube Audio').trim().slice(0, 120),
+        category: (body.category || 'Wedding').trim().slice(0, 60),
+        source: 'upload',
+        audioUrl: watchUrl,
+        storageKey: videoId,
+        storageProvider: 'youtube',
+        durationSeconds: 0,
+        mimeType: 'video/youtube',
+        license: 'YouTube Official Embed',
+        attribution: 'Streamed via YouTube Embed Player',
+        isActive: true,
+      })
+      .returning();
+
+    return sendSuccess(res, created, 201);
+  })
+);
+
 musicRouter.patch(
   '/:id',
   requireOwner,
@@ -170,7 +238,9 @@ musicRouter.delete(
     }
 
     await db.delete(musicTracks).where(eq(musicTracks.id, id));
-    await deleteStoredFile(existing.storageKey, existing.storageProvider, 'audio');
+    if (existing.storageProvider !== 'youtube') {
+      await deleteStoredFile(existing.storageKey, existing.storageProvider, 'audio');
+    }
 
     return sendSuccess(res, { deleted: true, id });
   })

@@ -1,0 +1,47 @@
+name: Database Keep-Alive
+
+on:
+  schedule:
+    # Twice daily: 06:00 UTC (12:00 PM BDT) and 18:00 UTC (12:00 AM BDT)
+    - cron: '0 6,18 * * *'
+  workflow_dispatch:
+
+jobs:
+  keep-database-alive:
+    name: Ping Neon PostgreSQL
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: keep-alive
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check secrets configuration
+        id: check_secrets
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::warning::DATABASE_URL secret is not configured in GitHub Actions yet. Add it under Settings -> Secrets and variables -> Actions."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install keep-alive dependency
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: npm install --no-audit --no-fund
+
+      - name: Run database keep-alive ping
+        if: steps.check_secrets.outputs.configured == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKEND_HEALTH_URL: ${{ secrets.BACKEND_HEALTH_URL }}
+        run: node ping-database.mjs
