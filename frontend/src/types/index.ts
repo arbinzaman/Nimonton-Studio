@@ -114,6 +114,8 @@ export interface MusicSettings {
   volume: number;
   autoplay: boolean;
   showPlayer: boolean;
+  customYoutubeUrl?: string | null;
+  customYoutubeTitle?: string | null;
 }
 
 export interface ThumbnailStyle {

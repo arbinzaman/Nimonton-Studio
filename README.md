@@ -35,6 +35,8 @@ Nimonton Studio is a **single-owner** digital invitation atelier inspired by fin
 ```text
 ├── frontend/          # Next.js App Router frontend (independent app)
 ├── backend/           # Express.js REST API + Drizzle ORM (independent app)
+├── keep-alive/        # Standalone Neon DB keep-alive script + README
+├── .github/workflows/ # Twice-daily DB keep-alive GitHub Action
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── API_DOCUMENTATION.md
@@ -125,6 +127,10 @@ vercel --prod
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Required when `STORAGE_PROVIDER=cloudinary` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` | Required when `STORAGE_PROVIDER=r2` |
 | `BACKEND_PUBLIC_URL` | Public base URL of backend (used for dev local uploads) |
+
+## Database Keep-Alive (Free-Tier Neon)
+
+A standalone, separated utility in [`keep-alive/`](keep-alive/README.md) runs a lightweight `SELECT 1` ping against Neon PostgreSQL twice daily via GitHub Actions (`.github/workflows/db-keep-alive.yml`) so the free database stays active. See [keep-alive/README.md](keep-alive/README.md) for local testing and GitHub Secret setup.
 
 ## Documentation Index
 

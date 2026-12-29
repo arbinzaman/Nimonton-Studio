@@ -38,6 +38,8 @@ import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { CARD_PRICE_BDT, buildCustomBuildWhatsAppUrl } from '@/lib/whatsapp';
 import { getStorybookTheme } from '@/features/templates/storybookThemes';
 import { FALLBACK_TEMPLATES } from '@/features/templates/fallbackTemplates';
+import { FloatingMusicPlayer } from '@/features/music/FloatingMusicPlayer';
+import { getTemplateDefaultYoutubeTrack } from '@/lib/youtubeMusic';
 import type { TemplateItem } from '@/types';
 
 const MARQUEE_ITEMS = [
@@ -182,6 +184,7 @@ export function HomeClient() {
   const [liveTemplates, setLiveTemplates] = React.useState<TemplateItem[]>([]);
   const [heroCulture, setHeroCulture] = React.useState<CultureTheme>('muslim');
   const [heroSlug, setHeroSlug] = React.useState<string>('royal-gold-wedding');
+  const [heroAudioTrigger, setHeroAudioTrigger] = React.useState(0);
   const [openFaq, setOpenFaq] = React.useState<number | null>(0);
 
   React.useEffect(() => {
@@ -332,7 +335,10 @@ export function HomeClient() {
                   <button
                     key={story.slug}
                     type="button"
-                    onClick={() => setHeroSlug(story.slug)}
+                    onClick={() => {
+                      setHeroSlug(story.slug);
+                      setHeroAudioTrigger(0);
+                    }}
                     className={`rounded-full px-3 py-1 font-bn text-[11px] font-semibold transition-all ${
                       heroSlug === story.slug
                         ? 'bg-[#7A1E24] text-[#FFF8EA] shadow-sm'
@@ -376,6 +382,20 @@ export function HomeClient() {
                     theme={getStorybookTheme(heroStoryMeta.slug, heroStoryMeta.category)}
                     isPreviewMode
                     embedded
+                    onAudioUnlock={() => setHeroAudioTrigger((n) => n + 1)}
+                  />
+                </div>
+                <div className="relative z-10 mt-3 flex justify-center">
+                  <FloatingMusicPlayer
+                    variant="inline"
+                    track={getTemplateDefaultYoutubeTrack(heroStoryMeta.slug, heroStoryMeta.category)}
+                    settings={{
+                      enabled: true,
+                      autoplay: true,
+                      showPlayer: true,
+                      volume: 0.65,
+                    }}
+                    autoStartTrigger={heroAudioTrigger}
                   />
                 </div>
               </div>

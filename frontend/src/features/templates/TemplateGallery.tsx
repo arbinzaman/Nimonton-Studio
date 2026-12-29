@@ -31,6 +31,8 @@ import { CustomBuildBanner } from '@/components/marketing/CustomBuildBanner';
 import { CARD_PRICE_BDT } from '@/lib/whatsapp';
 import { getStorybookTheme } from './storybookThemes';
 import { FALLBACK_TEMPLATES } from './fallbackTemplates';
+import { FloatingMusicPlayer } from '@/features/music/FloatingMusicPlayer';
+import { getTemplateDefaultYoutubeTrack } from '@/lib/youtubeMusic';
 import type { LanguageMode, TemplateItem } from '@/types';
 
 const CATEGORY_PILLS = [
@@ -255,7 +257,12 @@ export function DualPhoneTemplateCard({
           <h3 className="font-bn-serif text-xl font-semibold text-[#2E1E16] truncate leading-snug">
             {theme.headerTitleBn}
           </h3>
-          <p className="text-[11px] text-[#6B5A49] truncate">{template.name}</p>
+          <p className="text-[11px] text-[#6B5A49] truncate">
+            {template.name}
+          </p>
+          <p className="font-bn text-[10px] text-[#8A5A2A] truncate mt-0.5">
+            ♪ {getTemplateDefaultYoutubeTrack(template.slug, template.category).title}
+          </p>
         </div>
         <span className="shrink-0 rounded-md border border-[#C9B37D] bg-[#E3D19B]/75 px-2.5 py-0.5 font-bn text-[10.5px] font-semibold text-[#4D3812]">
           ৳{CARD_PRICE_BDT} · {theme.badgeLabelBn}
@@ -314,6 +321,7 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
 
   const [previewTemplate, setPreviewTemplate] = React.useState<TemplateItem | null>(null);
   const [previewCulture, setPreviewCulture] = React.useState<CultureTheme>('muslim');
+  const [previewAudioTrigger, setPreviewAudioTrigger] = React.useState(0);
   const [detailsTemplate, setDetailsTemplate] = React.useState<TemplateItem | null>(null);
   const backdropRef = React.useRef<HTMLDivElement | null>(null);
   const previewStageRef = React.useRef<HTMLDivElement | null>(null);
@@ -361,6 +369,7 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
     const querySlug = searchParams.get('preview');
     if (querySlug) handledQuerySlugRef.current = querySlug;
     setPreviewTemplate(null);
+    setPreviewAudioTrigger(0);
     if (querySlug) {
       router.replace(authenticatedView ? '/dashboard/templates' : '/templates', { scroll: false });
     }
@@ -578,7 +587,10 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
                 key={tpl.id}
                 template={tpl}
                 isAuthenticated={isAuthenticated}
-                onPreview={() => setPreviewTemplate(tpl)}
+                onPreview={() => {
+                  setPreviewAudioTrigger(0);
+                  setPreviewTemplate(tpl);
+                }}
                 onDetails={() => setDetailsTemplate(tpl)}
                 onUse={() => handleUseTemplate(tpl)}
                 onToggleFavorite={() => toggleFavorite.mutate(tpl.id)}
@@ -638,6 +650,21 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
               ))}
             </div>
 
+            {/* YouTube Wedding Soundtrack Bar inside Preview */}
+            <div className="shrink-0 px-3 py-1.5 border-b border-[#EDE3D0] bg-[#FAF5E9]">
+              <FloatingMusicPlayer
+                variant="inline"
+                track={getTemplateDefaultYoutubeTrack(previewTemplate.slug, previewTemplate.category)}
+                settings={{
+                  enabled: true,
+                  autoplay: true,
+                  showPlayer: true,
+                  volume: 0.7,
+                }}
+                autoStartTrigger={previewAudioTrigger}
+              />
+            </div>
+
             {/* Full Living Multi-Layer Animated Diorama (strictly scroll-isolated) */}
             <div
               ref={previewStageRef}
@@ -653,6 +680,7 @@ export function TemplateGallery({ authenticatedView = false }: { authenticatedVi
                 theme={previewTheme}
                 isPreviewMode
                 embedded
+                onAudioUnlock={() => setPreviewAudioTrigger((n) => n + 1)}
               />
             </div>
 

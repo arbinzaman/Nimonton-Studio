@@ -28,15 +28,42 @@ describe('Music Studio API (Phase 05)', () => {
     await testDb.close();
   });
 
-  it('lists 8 seeded royalty-cleared built-in tracks across all 8 categories', async () => {
+  it('lists 16 seeded built-in tracks (8 ambient + 8 YouTube wedding tracks)', async () => {
     const res = await request(app).get('/api/v1/music?source=library');
     expect(res.status).toBe(200);
-    expect(res.body.data.length).toBe(8);
+    expect(res.body.data.length).toBe(16);
     libraryTrackId = res.body.data[0].id;
 
     const bengali = await request(app).get('/api/v1/music?category=Bengali%20Traditional');
     expect(bengali.status).toBe(200);
-    expect(bengali.body.data.length).toBe(1);
+    expect(bengali.body.data.length).toBe(3);
+  });
+
+  it('adds and deletes a custom YouTube wedding track', async () => {
+    const ytRes = await request(app)
+      .post('/api/v1/music/youtube')
+      .set('Cookie', [sessionCookie])
+      .set('X-CSRF-Token', csrfToken)
+      .send({
+        youtubeUrl: 'https://www.youtube.com/watch?v=OzEL4CwbPew',
+        title: 'Custom Shehnai Entry',
+        category: 'Wedding',
+      });
+    expect(ytRes.status).toBe(201);
+    expect(ytRes.body.data.storageProvider).toBe('youtube');
+
+    const badRes = await request(app)
+      .post('/api/v1/music/youtube')
+      .set('Cookie', [sessionCookie])
+      .set('X-CSRF-Token', csrfToken)
+      .send({ youtubeUrl: 'https://example.com/not-youtube' });
+    expect(badRes.status).toBe(400);
+
+    const delRes = await request(app)
+      .delete(`/api/v1/music/${ytRes.body.data.id}`)
+      .set('Cookie', [sessionCookie])
+      .set('X-CSRF-Token', csrfToken);
+    expect(delRes.status).toBe(200);
   });
 
   it('prevents deleting built-in library tracks', async () => {

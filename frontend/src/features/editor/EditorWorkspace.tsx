@@ -42,6 +42,8 @@ import { ContentPanel } from './ContentPanel';
 import { DesignPanel } from './DesignPanel';
 import { MediaPanel } from './MediaPanel';
 import { EditorMusicPanel } from '@/features/music/EditorMusicPanel';
+import { FloatingMusicPlayer } from '@/features/music/FloatingMusicPlayer';
+import { createCustomYoutubeTrack, getTemplateDefaultYoutubeTrack } from '@/lib/youtubeMusic';
 import { getPublicInvitationUrl } from '@/lib/utils';
 import type {
   Invitation,
@@ -693,11 +695,25 @@ export function EditorWorkspace({ invitationId }: { invitationId: string }) {
               isPreviewMode
               embedded
             />
-            {selectedMusicTrack && draft.musicSettings.enabled && (
-              <p className="text-center text-[11px] text-stone-muted mt-3">
-                ♪ {selectedMusicTrack.title}
-              </p>
-            )}
+            <div className="mt-3 flex justify-center">
+              <FloatingMusicPlayer
+                variant="inline"
+                track={
+                  selectedMusicTrack ||
+                  (draft.musicSettings.customYoutubeUrl
+                    ? createCustomYoutubeTrack(
+                        draft.musicSettings.customYoutubeUrl,
+                        draft.musicSettings.customYoutubeTitle
+                      )
+                    : null) ||
+                  getTemplateDefaultYoutubeTrack(invitation?.slug, invitation?.eventCategory)
+                }
+                settings={{
+                  ...draft.musicSettings,
+                  showPlayer: draft.musicSettings.enabled,
+                }}
+              />
+            </div>
           </div>
         </section>
       </div>

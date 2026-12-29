@@ -1,0 +1,16 @@
+{
+  "name": "nimonton-db-keep-alive",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone keep-alive ping utility for Neon PostgreSQL (prevents free-tier compute dormancy)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "ping": "node ping-database.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  }
+}
