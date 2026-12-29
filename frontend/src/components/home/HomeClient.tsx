@@ -29,6 +29,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { apiRequest } from '@/lib/apiClient';
 import { AnimatedInvitationExperience } from '@/components/diorama/AnimatedInvitationExperience';
+import { ScratchRevealDateCard } from '@/components/diorama/ScratchRevealDateCard';
 import { FallingRosePetals } from '@/components/diorama/LivingPapercutLayers';
 import { ThreeAtmosphere } from '@/components/invitation-3d/ThreeAtmosphere';
 import { CULTURE_OPTIONS, type CultureTheme } from '@/components/diorama/cultureAssets';
@@ -63,28 +64,40 @@ const CATEGORIES = [
 
 const DISTINCT_SHOWCASE = [
   {
-    slug: 'luxury-floral-wedding',
-    prop: '/images/props/palace-gate-arch.png',
-    scenes: '১০ দৃশ্য',
-    storyTag: 'মোম-সিল ভাঙা ৩ডি খাম ও গোলাপ বাগান',
+    slug: 'royal-gold-wedding',
+    prop: '/images/premium/dhaka-floral-rickshaw-couple.png',
+    scenes: 'প্যানোরামা',
+    storyTag: 'পুরান থেকে আধুনিক ঢাকা — রিকশায় চড়ে ৮টি দেয়াল!',
+  },
+  {
+    slug: 'dark-elegant-wedding',
+    prop: '/images/premium/watercolor-velvet-ringbox.png',
+    scenes: '✨ স্ক্র্যাচ',
+    storyTag: 'মখমল পর্দা খুলে ঘষে দেখুন শুভ তারিখ ও হাতিরঝিল রাত',
   },
   {
     slug: 'minimalist-wedding',
-    prop: '/images/props/vintage-gramophone-books.png',
-    scenes: '১০ দৃশ্য',
-    storyTag: 'স্ক্র্যাপবুক, ভিআইপি টিকিট ও কলাপাতা মেনু',
+    prop: '/images/premium/watercolor-banana-leaf-feast.png',
+    scenes: 'স্ক্র্যাপবুক',
+    storyTag: 'ক্রাফট ডায়েরি, কলাপাতা কাচ্চি মেনু ও ভিআইপি টিকিট',
   },
   {
-    slug: 'royal-gold-wedding',
-    prop: '/images/cutouts/postbox.png',
-    scenes: '৯ দৃশ্য',
-    storyTag: 'খড়খড়ি জানালা, দেয়াল পোস্টার ও ডাকবাক্স',
+    slug: 'romantic-modern-wedding',
+    prop: '/images/premium/dhaka-floral-rickshaw-couple.png',
+    scenes: 'কমিক গল্প',
+    storyTag: 'টিএসসি চা ও ফুচকার দুষ্টু-মিষ্টি চ্যাট ও স্ক্র্যাচ কার্ড',
   },
   {
     slug: 'traditional-bengali-wedding',
     prop: '/images/props/palki-palanquin.png',
+    scenes: 'লাল সুতা',
+    storyTag: 'থ্রি.জেএস লাল সুতার হৃদস্পন্দন, কার্জন হল ও কাচ্চি ভোজ',
+  },
+  {
+    slug: 'luxury-floral-wedding',
+    prop: '/images/props/palace-gate-arch.png',
     scenes: '১০ দৃশ্য',
-    storyTag: 'লাল সুতার হৃদস্পন্দন, পালকি ও আলপনা',
+    storyTag: 'মোম-সিল ভাঙা ৩ডি কাগজের ঘর ও জীবন্ত গোলাপ বাগান',
   },
 ];
 
@@ -157,16 +170,18 @@ const FAQS = [
 ];
 
 const HERO_STORIES = [
-  { slug: 'traditional-bengali-wedding', labelBn: 'আঁচলের সুতো', category: 'Wedding' },
   { slug: 'royal-gold-wedding', labelBn: 'পুরান ঢাকার গলি', category: 'Wedding' },
+  { slug: 'dark-elegant-wedding', labelBn: 'রাজকীয় মখমল', category: 'Wedding' },
   { slug: 'minimalist-wedding', labelBn: 'আমাদের খাতা', category: 'Wedding' },
+  { slug: 'romantic-modern-wedding', labelBn: 'দুষ্টু মিষ্টি', category: 'Wedding' },
+  { slug: 'traditional-bengali-wedding', labelBn: 'আঁচলের সুতো', category: 'Wedding' },
   { slug: 'luxury-floral-wedding', labelBn: 'কাগজের ঘর', category: 'Wedding' },
 ];
 
 export function HomeClient() {
   const [liveTemplates, setLiveTemplates] = React.useState<TemplateItem[]>([]);
   const [heroCulture, setHeroCulture] = React.useState<CultureTheme>('muslim');
-  const [heroSlug, setHeroSlug] = React.useState<string>('traditional-bengali-wedding');
+  const [heroSlug, setHeroSlug] = React.useState<string>('royal-gold-wedding');
   const [openFaq, setOpenFaq] = React.useState<number | null>(0);
 
   React.useEffect(() => {
@@ -381,12 +396,38 @@ export function HomeClient() {
         </div>
       </div>
 
+      {/* 2.5. LIVE INTERACTIVE GOLD-FOIL SCRATCH CARD DEMO */}
+      <section className="relative mx-auto max-w-5xl px-5 sm:px-8 pt-16 pb-6">
+        <div className="rounded-[2rem] border border-[#DFC795]/75 bg-gradient-to-br from-[#FFFDF8] via-[#FAF0DC] to-[#F3E2C0] p-7 sm:p-10 shadow-[0_22px_60px_-24px_rgba(88,52,20,0.28)] grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div className="md:col-span-6 space-y-3 text-center md:text-left">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#7A1E24]/10 px-3.5 py-1 font-bn text-[11px] font-bold text-[#7A1E24]">
+              <Sparkles className="h-3.5 w-3.5 text-[#B6882C]" /> লাইভ ইন্টারেক্টিভ ডেমো
+            </span>
+            <h2 className="font-bn-serif text-3xl sm:text-4xl font-bold text-[#2E1813] leading-snug">
+              নিজের হাতে ঘষে দেখুন সোনালি ম্যাজিক
+            </h2>
+            <p className="font-bn text-sm text-[#614835] leading-relaxed">
+              ডানপাশের সোনালি ফয়েলটি মাউস বা আঙুল দিয়ে ঘষে দেখুন! আপনার প্রতিটি অতিথির জন্য থাকছে এমনই প্রিমিয়াম স্ক্র্যাচ-টু-রিভিল সারপ্রাইজ।
+            </p>
+          </div>
+          <div className="md:col-span-6 flex justify-center">
+            <ScratchRevealDateCard
+              dateText="১৮ ডিসেম্বর ২০২৬"
+              subtitle="নিকাহ ও ওয়ালিমা"
+              coupleNames="আরবিন ও সুমাইয়া"
+              isBn
+              compact
+            />
+          </div>
+        </div>
+      </section>
+
       {/* 3. INTERACTIVE STORYTELLING EXPERIENCES SHOWCASE */}
       <section className="mx-auto max-w-7xl px-5 sm:px-8 py-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
           <div>
             <p className="text-xs uppercase tracking-[0.24em] text-[#9E7628] font-semibold mb-2">
-              Interactive Storytelling Formats
+              Hand-Painted Watercolor Worlds
             </p>
             <h2 className="font-bn-serif text-3xl sm:text-5xl font-bold text-[#231411]">
               কীভাবে গল্প বলে আপনার নিমন্ত্রণপত্র?
@@ -397,7 +438,7 @@ export function HomeClient() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {DISTINCT_SHOWCASE.map((item, idx) => {
             const tpl =
               liveTemplates.find((t) => t.slug === item.slug) ||

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import { motion, useScroll, useSpring, useTransform, AnimatePresence } from 'framer-motion';
 import {
   MapPin,
   CalendarPlus,
@@ -22,16 +22,11 @@ import {
   useIsolateScrollContainer,
 } from './StorytellingHelpers';
 import { ThreeStoryCanvas } from './ThreeStoryCanvas';
+import { ScratchRevealDateCard } from './ScratchRevealDateCard';
 import {
-  OldDhakaHeritageFacade,
-  AhsanManzilLandmarkSvg,
   CurzonHallArchSvg,
-  HatirjheelModernDhakaSvg,
-  BangladeshiFloralRickshawSvg,
-  ShahiKacchiShopfrontSvg,
   KrishnochuraBranchSvg,
   BotanicalTornCardLeaves,
-  BananaLeafFeastIllustration,
 } from './DhakaArtworks';
 import { downloadEventIcs } from '@/lib/calendar';
 import { useToast } from '@/components/feedback/ToastProvider';
@@ -261,7 +256,7 @@ function MinimalStationeryButtons({
         href={mapUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 border bg-[#FFFDF8]/85 px-3 py-1.5 font-bengali text-[10.5px] font-semibold transition-colors hover:bg-[#FFFDF8]"
+        className="inline-flex items-center gap-1 border bg-[#FFFDF8]/90 px-3 py-1.5 font-bengali text-[10.5px] font-semibold shadow-sm transition-all hover:bg-[#FFFDF8] hover:-translate-y-0.5"
         style={{ borderColor, color: textColor }}
       >
         <MapPin className="h-3 w-3" />
@@ -270,7 +265,7 @@ function MinimalStationeryButtons({
       <button
         type="button"
         onClick={saveCal}
-        className="inline-flex items-center gap-1 border bg-[#FFFDF8]/85 px-3 py-1.5 font-bengali text-[10.5px] font-semibold transition-colors hover:bg-[#FFFDF8]"
+        className="inline-flex items-center gap-1 border bg-[#FFFDF8]/90 px-3 py-1.5 font-bengali text-[10.5px] font-semibold shadow-sm transition-all hover:bg-[#FFFDF8] hover:-translate-y-0.5"
         style={{ borderColor, color: textColor }}
       >
         <CalendarPlus className="h-3 w-3" />
@@ -295,7 +290,8 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
   useIsolateScrollContainer(frameRef, scrollRef, true, 'aachol');
 
   const { scrollYProgress } = useScroll({ container: scrollRef });
-  const threadLength = useTransform(scrollYProgress, [0, 0.98], [0.06, 1]);
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.35 });
+  const threadLength = useTransform(smoothProgress, [0, 0.98], [0.06, 1]);
 
   const [choice, setChoice] = React.useState<AttendanceStatus>('attending');
   const [guestName, setGuestName] = React.useState('');
@@ -348,10 +344,8 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
       ref={frameRef}
       className={`relative mx-auto overflow-hidden overscroll-contain border-[#DFCCB5] ivory-cotton-paper ${frameClass(props)}`}
     >
-      {/* Live Three.js 3D crimson braided silk ribbon + tumbling petals */}
-      <ThreeStoryCanvas variant="crimson-ribbon" progressRef={progressRef} className="z-0 opacity-60" />
+      <ThreeStoryCanvas variant="crimson-ribbon" progressRef={progressRef} className="z-0 opacity-65" />
 
-      {/* Top-right বাং | EN pill */}
       <div className="pointer-events-none absolute right-3 top-3 z-40">
         <div className="pointer-events-auto inline-flex items-center rounded-full bg-[#FFFDF8]/92 border border-[#DEC9B3] p-0.5 shadow-sm">
           <button type="button" onClick={() => setLang('bn')} className={`rounded-full px-2.5 py-0.5 font-bengali text-[10px] font-semibold ${f.isBn ? 'bg-[#5A1E1E] text-[#FFFDF8]' : 'text-[#5A3A30]'}`}>বাং</button>
@@ -379,25 +373,25 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
         }}
       >
         <div className="relative w-full pb-12">
-          {/* Continuous scroll-linked crimson SVG thread */}
+          {/* Smooth scroll-linked crimson SVG thread */}
           <svg
-            viewBox="0 0 400 3300"
+            viewBox="0 0 400 3450"
             preserveAspectRatio="none"
             className="pointer-events-none absolute inset-0 h-full w-full z-0"
             fill="none"
             aria-hidden="true"
           >
             <motion.path
-              d="M200 110 C215 260 60 320 120 470 C190 620 340 600 280 790 C220 960 40 960 80 1150 C120 1320 350 1300 300 1480 C240 1640 70 1660 110 1850 C150 2020 350 2020 290 2200 C230 2380 50 2420 120 2580 C190 2740 310 2760 200 2960 L200 3250"
+              d="M200 110 C215 260 60 320 120 470 C190 620 340 600 280 790 C220 960 40 960 80 1150 C120 1320 350 1300 300 1480 C240 1640 70 1660 110 1850 C150 2020 350 2020 290 2200 C230 2380 50 2420 120 2580 C190 2740 310 2760 200 2960 L200 3380"
               stroke="#9A252A"
-              strokeWidth="2.4"
+              strokeWidth="2.5"
               strokeLinecap="round"
               opacity="0.72"
               style={{ pathLength: threadLength }}
             />
           </svg>
 
-          {/* 1. Stitched V-flap Opening + Krishnochura Blossom */}
+          {/* 1. Stitched V-flap Opening */}
           <section className="relative z-10 min-h-[540px] flex flex-col items-center justify-center px-6 pt-10 pb-8 text-center overflow-hidden">
             <svg viewBox="0 0 400 250" className="pointer-events-none absolute inset-x-0 top-0 w-full h-56" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 0 H400 V150 L200 240 L0 150 Z" fill="#EFE4D7" opacity="0.92" />
@@ -411,7 +405,7 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
               src={f.culture.standing}
               alt={f.coupleNames}
               className="relative z-10 h-52 w-auto object-contain drop-shadow-md mt-8"
-              animate={{ y: [0, -4, 0] }}
+              animate={{ y: [0, -5, 0] }}
               transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
             />
             <div className="relative z-10 -mt-1 space-y-1.5">
@@ -420,14 +414,24 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
               </h2>
               <p className="font-bn-serif text-lg font-semibold text-[#4E231D]">{f.coupleNames}</p>
               <p className="font-bengali text-xs text-[#7D5748]">{f.dateText}</p>
-              <p className="pt-4 font-bengali text-[10px] tracking-[0.2em] uppercase text-[#9A6E62]">
+              <motion.p
+                animate={{ y: [0, 4, 0] }}
+                transition={{ duration: 2.2, repeat: Infinity }}
+                className="pt-4 font-bengali text-[10px] tracking-[0.2em] uppercase text-[#9A6E62]"
+              >
                 {f.isBn ? 'নিচে স্ক্রল করে গল্প পড়ুন ↓' : 'Scroll to read our story ↓'}
-              </p>
+              </motion.p>
             </div>
           </section>
 
           {/* 2. Two Families & Dhaka Story */}
-          <section className="relative z-10 px-6 py-14 text-center space-y-3">
+          <motion.section
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+            className="relative z-10 px-6 py-14 text-center space-y-3"
+          >
             <img
               src={f.culture.seated}
               onError={(e) => { (e.currentTarget as HTMLImageElement).src = f.culture.standing; }}
@@ -444,11 +448,16 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
               {f.messageText}
             </p>
             <p className="font-bn-serif text-xl font-bold text-[#7A1F24] pt-1">{f.coupleNames}</p>
-          </section>
+          </motion.section>
 
           {/* 3. Ornate Double-Border Frame + Horizontal ECG Heartbeat */}
           <section className="relative z-10 px-6 py-10 text-center space-y-6">
-            <div className="mx-auto max-w-[290px] border border-[#C6A29A] p-1.5 bg-[#FFFDF8]/75 shadow-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, amount: 0.3 }}
+              className="mx-auto max-w-[290px] border border-[#C6A29A] p-1.5 bg-[#FFFDF8]/80 shadow-sm"
+            >
               <div className="border border-[#DFC4BC] px-5 py-6 space-y-1.5">
                 <p className="font-bengali text-xs font-medium text-[#5A342B] leading-relaxed">
                   {f.isBn
@@ -456,7 +465,7 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
                     : 'From golden Dhaka afternoons to forever — your blessings make our story complete.'}
                 </p>
               </div>
-            </div>
+            </motion.div>
             <svg viewBox="0 0 380 80" className="w-full h-16 overflow-visible" fill="none" aria-hidden="true">
               <motion.path
                 d="M0 44 H115 L130 22 L144 68 L162 12 L180 66 L196 44 H212 C222 26 242 26 242 44 C242 26 262 26 272 44 H380"
@@ -473,24 +482,28 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
             <img src={f.culture.standing} alt={f.coupleNames} className="mx-auto h-44 w-auto object-contain" />
           </section>
 
-          {/* 4. Minimal Letterpress Countdown */}
-          <section className="relative z-10 px-6 py-14 text-center space-y-5">
+          {/* 4. Interactive Scratch Date + Minimal Countdown */}
+          <section className="relative z-10 px-6 py-12 text-center space-y-5">
+            <ScratchRevealDateCard
+              dateText={f.dateText}
+              subtitle={f.eventTitle}
+              coupleNames={f.coupleNames}
+              isBn={f.isBn}
+              compact
+            />
             <BareCountdown eventDate={props.eventDate} eventTime={props.eventTime} isBn={f.isBn} />
             <p className="font-bengali text-xs text-[#7E4F44]">
               {f.isBn ? 'আর তর সইছে না...' : 'Counting every heartbeat...'}
             </p>
-            <div className="pt-4 space-y-1">
-              <h3 className="font-bn-serif text-3xl font-bold text-[#6E1F23]">
-                {f.isBn ? 'কবে, কোথায়' : 'When & Where'}
-              </h3>
-              <p className="font-bengali text-xs text-[#6B4A3E]">
-                {f.isBn ? 'দেখুন ঢাকার এই আয়োজনের বিস্তারিত' : 'Follow the crimson thread through Dhaka'}
-              </p>
-            </div>
           </section>
 
           {/* 5. Mehendi & Holud */}
-          <section className="relative z-10 px-6 py-12 text-center space-y-4 overflow-hidden">
+          <motion.section
+            initial={{ opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            className="relative z-10 px-6 py-12 text-center space-y-4 overflow-hidden"
+          >
             <KrishnochuraBranchSvg className="absolute right-0 top-2 w-32 scale-x-[-1] opacity-75" />
             <p className="font-bengali text-xs font-bold text-[#6E1F23]">{f.schedule[0]?.time}</p>
             <p className="font-bengali text-[11px] text-[#7D5748]">{f.schedule[0]?.description}</p>
@@ -517,10 +530,15 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
                 ? 'এই দুটো হাত আজ শুধু লাল নয়, নতুন স্বপ্নে আঁকা।'
                 : 'Henna, marigolds, and timeless songs with family.'}
             </p>
-          </section>
+          </motion.section>
 
           {/* 6. Akd / Ceremony featuring Curzon Hall */}
-          <section className="relative z-10 px-6 py-12 text-center space-y-4">
+          <motion.section
+            initial={{ opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            className="relative z-10 px-6 py-12 text-center space-y-4"
+          >
             <div className="mx-auto max-w-[300px]">
               <CurzonHallArchSvg className="drop-shadow-lg" />
             </div>
@@ -537,11 +555,22 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
               eventTime={props.eventTime}
               isBn={f.isBn}
             />
-          </section>
+          </motion.section>
 
-          {/* 7. Boubhat featuring Old Dhaka Shahi Kacchi Shopfront */}
-          <section className="relative z-10 px-5 py-12 text-center space-y-4">
-            <ShahiKacchiShopfrontSvg titleBn={f.isBn ? 'শুভ বউভাত ও কাচ্চি ভোজ' : 'Grand Boubhat Feast'} />
+          {/* 7. Boubhat featuring hand-painted Old Dhaka Shahi Kacchi Shopfront */}
+          <motion.section
+            initial={{ opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            className="relative z-10 px-5 py-12 text-center space-y-4"
+          >
+            <div className="mx-auto w-[86%] max-w-[270px] overflow-hidden rounded-t-[2rem] border-2 border-[#C79B45] bg-[#FFFDF8] p-1.5 shadow-xl">
+              <img
+                src="/images/premium/old-dhaka-kacchi-shop.jpg"
+                alt="Old Dhaka Shahi Kacchi Shopfront"
+                className="h-64 w-full object-cover rounded-t-[1.5rem]"
+              />
+            </div>
             <h3 className="font-bn-serif text-3xl font-bold text-[#6E1F23]">
               {f.isBn ? 'বউভাত' : f.culture.receptionTitleEn}
             </h3>
@@ -559,26 +588,31 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
               eventTime={props.eventTime}
               isBn={f.isBn}
             />
-          </section>
+          </motion.section>
 
-          {/* 8. "কিছু মুহূর্ত" */}
-          <section className="relative z-10 px-6 py-12 text-center space-y-4">
+          {/* 8. "কিছু মুহূর্ত" — Watercolor Ahsan Manzil (or uploaded photos) */}
+          <motion.section
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, amount: 0.25 }}
+            className="relative z-10 px-6 py-12 text-center space-y-4"
+          >
             <p className="font-bengali text-[11px] italic text-[#8C5B4D]">
               {f.isBn ? 'যা শেষ ভেবেছেন? আমাদের গল্পটা সবে শুরু...' : 'Our story has only begun...'}
             </p>
-            <div className="mx-auto w-[250px] border-[3px] border-[#C79B45] p-1.5 bg-[#FFFDF8] shadow-lg">
-              <div className="border border-[#E5C989] p-2">
-                {f.showPhotos ? (
-                  <img src={props.media![0].url} alt={f.coupleNames} className="h-48 w-full object-cover" />
-                ) : (
-                  <AhsanManzilLandmarkSvg />
-                )}
+            <div className="mx-auto w-[285px] border-[3px] border-[#C79B45] p-1.5 bg-[#FFFDF8] shadow-xl">
+              <div className="border border-[#E5C989] p-1.5 overflow-hidden">
+                <img
+                  src={f.showPhotos ? props.media![0].url : '/images/premium/watercolor-ahsan-manzil.jpg'}
+                  alt={f.isBn ? 'আহসান মঞ্জিল' : 'Ahsan Manzil'}
+                  className="h-48 w-full object-cover"
+                />
               </div>
             </div>
             <h3 className="font-bn-serif text-3xl font-bold text-[#6E1F23]">
               {f.isBn ? 'কিছু মুহূর্ত' : 'Cherished Moments'}
             </h3>
-          </section>
+          </motion.section>
 
           {/* 9. Red Pillar Postbox & Minimal Paper RSVP */}
           <section className="relative z-10 px-6 py-12 text-center space-y-4">
@@ -634,12 +668,16 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
             )}
           </section>
 
-          {/* 10. Dhaka Floral Rickshaw Farewell */}
+          {/* 10. Hand-Painted Dhaka Floral Rickshaw Farewell */}
           <section className="relative z-10 px-6 pt-8 pb-8 text-center space-y-3">
-            <div className="flex flex-col items-center">
-              <img src={f.culture.standing} alt="" className="h-24 w-auto object-contain -mb-8 relative z-10" />
-              <BangladeshiFloralRickshawSvg animated className="w-48" />
-            </div>
+            <motion.img
+              src="/images/premium/dhaka-floral-rickshaw-couple.png"
+              onError={(e) => { (e.currentTarget as HTMLImageElement).src = f.culture.standing; }}
+              alt={f.coupleNames}
+              animate={{ x: [-8, 8, -8], y: [0, -3, 0] }}
+              transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+              className="mx-auto h-48 w-auto object-contain drop-shadow-xl"
+            />
             <h3 className="font-bn-serif text-3xl font-bold text-[#6E1F23]">
               {f.isBn ? 'দেখা হবে!' : 'See You There!'}
             </h3>
@@ -663,8 +701,28 @@ export function AacholerShutoScrollEngine(props: DioramaInvitationProps) {
 }
 
 /* ========================================================================== */
-/*  ENGINE 2: পুরান ঢাকার গলি — Old Dhaka to Modern Dhaka (Three.js Panorama)  */
+/*  ENGINE 2: পুরান ঢাকার গলি — Hand-Painted Watercolor Facade Panorama         */
 /* ========================================================================== */
+function PaintedFacadeBackdrop({
+  src,
+  wash,
+}: {
+  src: string;
+  wash?: string;
+}) {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <img src={src} alt="" className="h-full w-full object-cover" />
+      {wash && (
+        <div
+          className="absolute inset-0"
+          style={{ backgroundColor: wash, mixBlendMode: 'multiply' }}
+        />
+      )}
+    </div>
+  );
+}
+
 function OldDhakaPanoramaBody({
   props,
   f,
@@ -679,8 +737,9 @@ function OldDhakaPanoramaBody({
   onOpenSheet: (s: 'wish' | 'rsvp') => void;
 }) {
   const { scrollYProgress } = useScroll({ container: scrollRef });
-  const panX = useTransform(scrollYProgress, [0, 1], ['0%', '-87.5%']);
-  const progressWidth = useTransform(scrollYProgress, [0, 1], ['4%', '100%']);
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.35 });
+  const panX = useTransform(smooth, [0, 1], ['0%', '-87.5%']);
+  const progressWidth = useTransform(smooth, [0, 1], ['4%', '100%']);
 
   return (
     <div
@@ -690,47 +749,46 @@ function OldDhakaPanoramaBody({
     >
       <div className="relative h-[4600px] w-full">
         <div className={`sticky top-0 w-full overflow-hidden ${stickyHeightClass(props)}`}>
-          {/* Live Three.js 3D horizontal-panning Old Dhaka warm -> Hatirjheel teal/gold sparkles */}
           <ThreeStoryCanvas variant="dhaka-twilight" progressRef={progressRef} className="z-20 opacity-80" />
 
           <motion.div style={{ x: panX }} className="relative z-10 flex h-full w-[800%]">
-            {/* Wall 1: Shankhari Bazar Cream Plaster Calligraphy + Curzon Hall crest */}
+            {/* Panel 1: Cream Heritage Facade + Calligraphy */}
             <div className="relative h-full w-[12.5%] flex flex-col items-center justify-center px-6 text-center pb-28">
-              <OldDhakaHeritageFacade wallBase="#EFE0C6" wallShade="#D4BC96" shutterWood="#6C4223" showBougainvillea />
-              <div className="relative z-20 mt-20 space-y-1.5">
+              <PaintedFacadeBackdrop src="/images/premium/old-dhaka-facade-cream.jpg" />
+              <div className="relative z-20 mt-16 space-y-1">
                 <span className="inline-block font-bengali text-[10px] font-bold tracking-[0.2em] text-[#8E562E]">
                   {f.isBn ? 'শাঁখারীবাজার মোড় · পুরান ঢাকা' : 'Shankhari Bazar · Old Dhaka'}
                 </span>
-                <h2 className="font-bn-serif text-4xl font-bold text-[#7A2018] leading-tight">{f.partnerA}</h2>
+                <h2 className="font-bn-serif text-4xl font-bold text-[#7A2018] leading-tight drop-shadow-sm">{f.partnerA}</h2>
                 <p className="font-display text-2xl italic text-[#9E4234]">&amp;</p>
-                <h2 className="font-bn-serif text-4xl font-bold text-[#7A2018] leading-tight">{f.partnerB}</h2>
+                <h2 className="font-bn-serif text-4xl font-bold text-[#7A2018] leading-tight drop-shadow-sm">{f.partnerB}</h2>
                 <p className="pt-1 font-bengali text-xs font-semibold text-[#5E3A24]">{f.dateText}</p>
-                <p className="pt-2 font-bengali text-[10px] tracking-wider text-[#8C5B38]">
-                  {f.isBn ? 'স্ক্রল করে পুরান থেকে আধুনিক ঢাকা ঘুরুন ↓' : 'Scroll to ride through Dhaka ↓'}
+                <p className="pt-2 font-bengali text-[10px] font-semibold tracking-wider text-[#8C5B38]">
+                  {f.isBn ? 'স্ক্রল করে গলি ঘুরে আসুন ↓' : 'Scroll to ride through Dhaka ↓'}
                 </p>
               </div>
             </div>
 
-            {/* Wall 2: Olive-Sage + Ahsan Manzil Heritage Story */}
+            {/* Panel 2: Sage Watercolor Facade + Framed Ahsan Manzil */}
             <div className="relative h-full w-[12.5%] flex flex-col items-center justify-center px-6 text-center pb-28">
-              <OldDhakaHeritageFacade wallBase="#D6DDBB" wallShade="#B5BF94" shutterWood="#4E3822" />
+              <PaintedFacadeBackdrop src="/images/premium/old-dhaka-facade-cream.jpg" wash="rgba(196,214,178,0.42)" />
               <div className="relative z-20 mt-20 max-w-[295px] space-y-2">
-                <h3 className="font-bn-serif text-3xl font-bold text-[#4A2F1C]">
+                <h3 className="font-bn-serif text-3xl font-bold text-[#3C2B1E] drop-shadow-sm">
                   {f.isBn ? 'আমাদের গল্প' : 'Our Story'}
                 </h3>
-                <div className="border-4 border-[#6B4B2E] bg-[#FBF4E4] p-1.5 shadow-xl">
-                  <AhsanManzilLandmarkSvg />
+                <div className="border-4 border-[#6B4B2E] bg-[#FBF4E4] p-1 shadow-xl">
+                  <img src="/images/premium/watercolor-ahsan-manzil.jpg" alt="Ahsan Manzil" className="w-full h-auto object-cover" />
                 </div>
-                <p className="font-bengali text-[11.5px] text-[#353A26] leading-relaxed font-medium">
+                <p className="font-bengali text-[11.5px] text-[#2F3320] leading-relaxed font-semibold bg-[#FCF8EE]/75 rounded px-2.5 py-1.5">
                   {f.messageText}
                 </p>
               </div>
             </div>
 
-            {/* Wall 3: Dusty Terracotta — Hand-Painted Rickshaw-Art Poster ("গায়ে হলুদ") */}
+            {/* Panel 3: Terracotta Bougainvillea Facade + Dhaka Wall Poster */}
             <div className="relative h-full w-[12.5%] flex flex-col items-center justify-center px-6 text-center pb-28">
-              <OldDhakaHeritageFacade wallBase="#E7B0A2" wallShade="#CA8A7B" shutterWood="#5E3524" showBougainvillea />
-              <div className="relative z-20 mt-16 w-[88%] max-w-[275px] bg-[#FCECC8] border-4 border-[#9E241C] p-1.5 shadow-2xl">
+              <PaintedFacadeBackdrop src="/images/premium/old-dhaka-facade-terracotta.jpg" />
+              <div className="relative z-20 mt-14 w-[86%] max-w-[270px] -rotate-1 bg-[#FCECC8]/96 border-4 border-[#9E241C] p-1.5 shadow-2xl">
                 <div className="border-2 border-[#0F7A5A] px-4 py-5 space-y-1.5">
                   <p className="font-bengali text-[10px] font-bold tracking-[0.2em] text-[#9E321C]">
                     {f.isBn ? 'ঢাকাই দেয়াল পোস্টার' : 'DHAKA WALL POSTER'}
@@ -744,19 +802,24 @@ function OldDhakaPanoramaBody({
               </div>
             </div>
 
-            {/* Wall 4: Golden Ochre — Wrought-Iron Balcony & Carved Signboard ("আকদ") */}
+            {/* Panel 4: Ochre Facade + Swinging Wooden Signboard ("আকদ") */}
             <div className="relative h-full w-[12.5%] flex flex-col items-center justify-center px-5 text-center pb-28">
-              <OldDhakaHeritageFacade wallBase="#E5C68C" wallShade="#C7A15E" shutterWood="#5C3A1E" showBalcony showBougainvillea />
-              <div className="relative z-20 mt-20 w-full flex flex-col items-center">
+              <PaintedFacadeBackdrop src="/images/premium/old-dhaka-facade-cream.jpg" wash="rgba(232,196,120,0.38)" />
+              <div className="relative z-20 mt-18 w-full flex flex-col items-center">
+                <div className="w-[88%] h-2 rounded-full bg-[#3E2A1E]/85" />
                 <div className="flex gap-20">
-                  <div className="h-5 w-[2.5px] bg-[#3E2A1E]" />
-                  <div className="h-5 w-[2.5px] bg-[#3E2A1E]" />
+                  <div className="h-6 w-[2.5px] bg-[#3E2A1E]" />
+                  <div className="h-6 w-[2.5px] bg-[#3E2A1E]" />
                 </div>
-                <div className="-rotate-1 bg-[#7A4B2A] border-2 border-[#3E2312] px-5 py-4 shadow-2xl text-[#FFF7E6] space-y-1.5 w-[88%]">
+                <motion.div
+                  animate={{ rotate: [-1.4, 1.4, -1.4] }}
+                  transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                  className="origin-top bg-[#6E3F20]/96 border-2 border-[#3E2312] px-5 py-4 shadow-2xl text-[#FFF7E6] space-y-1.5 w-[88%]"
+                >
                   <h3 className="font-bn-serif text-2xl font-bold">{f.eventTitle}</h3>
                   <p className="font-bengali text-[11px] text-[#F5E0BD]">{f.dateText} · {f.timeText}</p>
                   <p className="font-bengali text-[10.5px] font-semibold text-[#F8D98C]">{f.venueText}</p>
-                </div>
+                </motion.div>
                 <div className="mt-3">
                   <MinimalStationeryButtons
                     mapUrl={f.mapUrl}
@@ -773,22 +836,24 @@ function OldDhakaPanoramaBody({
               </div>
             </div>
 
-            {/* Wall 5: Heritage Brick — Shahi Kacchi Degchi Shopfront ("বউভাত") */}
-            <div className="relative h-full w-[12.5%] flex flex-col items-center justify-center px-5 text-center pb-24">
-              <OldDhakaHeritageFacade wallBase="#EBD3B5" wallShade="#C9A882" shutterWood="#5D371D" />
-              <div className="relative z-20 mt-20 space-y-2.5 w-full">
-                <ShahiKacchiShopfrontSvg titleBn={f.isBn ? 'পুরান ঢাকার শাহী বউভাত' : 'Shahi Boubhat Feast'} />
-                <p className="font-bengali text-xs font-bold text-[#5E2814] bg-[#FCF4E3]/90 inline-block px-3 py-1 rounded shadow">
-                  {f.isBn ? 'কাচ্চি আর বোরহানি ছাড়া যাওয়া মানা!' : 'Old Dhaka hospitality awaits!'}
+            {/* Panel 5: Full-Bleed Hand-Painted Shahi Kacchi Shopfront */}
+            <div className="relative h-full w-[12.5%] flex flex-col items-center justify-end px-5 text-center pb-32">
+              <PaintedFacadeBackdrop src="/images/premium/old-dhaka-kacchi-shop.jpg" />
+              <div className="relative z-20 rounded-xl bg-[#5E161B]/90 border border-[#F0CF7F] px-4 py-2.5 shadow-2xl text-[#FFF5E2]">
+                <p className="font-bn-serif text-xl font-bold text-[#F8DF9C]">
+                  {f.isBn ? 'পুরান ঢাকার শাহী বউভাত' : 'Shahi Boubhat Feast'}
+                </p>
+                <p className="font-bengali text-[11px]">
+                  {f.isBn ? 'কাচ্চি আর বোরহানি ছাড়া যাওয়া মানা!' : 'Authentic Old Dhaka feast awaits!'}
                 </p>
               </div>
             </div>
 
-            {/* Wall 6: MODERN DHAKA — Hatirjheel Illuminated Bridge & Metro Rail */}
+            {/* Panel 6: Full-Bleed Hand-Painted Modern Dhaka Hatirjheel & Metro Rail */}
             <div className="relative h-full w-[12.5%] flex flex-col items-center justify-center px-5 text-center pb-28">
-              <HatirjheelModernDhakaSvg className="absolute inset-0" />
+              <PaintedFacadeBackdrop src="/images/premium/modern-dhaka-hatirjheel-night.jpg" />
               <div className="relative z-20 w-full max-w-[300px] space-y-3 mb-14">
-                <span className="inline-block rounded-full bg-[#0E263D]/80 border border-[#7AE8E0]/50 px-3 py-0.5 font-bengali text-[10px] font-semibold text-[#A3F5EE]">
+                <span className="inline-block rounded-full bg-[#0E263D]/85 border border-[#7AE8E0]/55 px-3 py-0.5 font-bengali text-[10px] font-semibold text-[#A3F5EE]">
                   {f.isBn ? 'আধুনিক ঢাকা · হাতিরঝিল ও মেট্রোরেল' : 'Modern Dhaka · Hatirjheel & Metro'}
                 </span>
                 {f.showPhotos ? (
@@ -800,7 +865,7 @@ function OldDhakaPanoramaBody({
                     ))}
                   </div>
                 ) : (
-                  <div className="bg-[#0F243D]/82 border border-[#FFE8A3]/45 backdrop-blur-sm p-4 rounded-lg text-[#FFF6E0] space-y-2 shadow-2xl">
+                  <div className="bg-[#0F243D]/78 border border-[#FFE8A3]/45 backdrop-blur-sm p-4 rounded-xl text-[#FFF6E0] space-y-2 shadow-2xl">
                     <h3 className="font-bn-serif text-xl font-bold text-[#FFE8A3]">
                       {f.isBn ? 'পুরান থেকে আধুনিক ঢাকা' : 'Our Dhaka Milestones'}
                     </h3>
@@ -819,36 +884,36 @@ function OldDhakaPanoramaBody({
               </div>
             </div>
 
-            {/* Wall 7: Dusty Rose — Red Pillar Postbox Wishes */}
+            {/* Panel 7: Terracotta Facade + Red Postbox Wishes */}
             <div className="relative h-full w-[12.5%] flex flex-col items-center justify-center px-6 text-center pb-28">
-              <OldDhakaHeritageFacade wallBase="#E7B1A3" wallShade="#CC8B7C" shutterWood="#613726" />
+              <PaintedFacadeBackdrop src="/images/premium/old-dhaka-facade-terracotta.jpg" />
               <img src="/images/cutouts/postbox.png" alt="Postbox" className="absolute right-4 bottom-20 h-32 w-auto object-contain drop-shadow-xl z-20" />
               <div className="relative z-20 mt-16 space-y-3 pr-10">
-                <h3 className="font-bn-serif text-3xl font-bold text-[#6E1A1F]">
+                <h3 className="font-bn-serif text-3xl font-bold text-[#6E1A1F] drop-shadow-sm">
                   {f.isBn ? 'শুভকামনা জানান' : 'Send Your Wishes'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => onOpenSheet('wish')}
-                  className="bg-[#6E1A1F] px-5 py-2 font-bengali text-xs font-bold text-[#FFF7E8] shadow-lg hover:bg-[#521216]"
+                  className="bg-[#6E1A1F] px-5 py-2 font-bengali text-xs font-bold text-[#FFF7E8] shadow-xl hover:bg-[#521216]"
                 >
                   {f.isBn ? 'তুমি চিঠি লিখুন' : 'Write a Wish'}
                 </button>
               </div>
             </div>
 
-            {/* Wall 8: Soft Sage Farewell ("দেখা হবে!") */}
+            {/* Panel 8: Sage Farewell Facade ("দেখা হবে!") */}
             <div className="relative h-full w-[12.5%] flex flex-col items-center justify-center px-6 text-center pb-28">
-              <OldDhakaHeritageFacade wallBase="#D4DBBD" wallShade="#B4BF96" shutterWood="#4E3A25" showBougainvillea />
+              <PaintedFacadeBackdrop src="/images/premium/old-dhaka-facade-cream.jpg" wash="rgba(186,208,180,0.42)" />
               <div className="relative z-20 mt-16 space-y-3">
-                <h3 className="font-bn-serif text-4xl font-bold text-[#5E1A1E]">
+                <h3 className="font-bn-serif text-4xl font-bold text-[#5E1A1E] drop-shadow-sm">
                   {f.isBn ? 'দেখা হবে!' : 'See You There!'}
                 </h3>
                 <p className="font-bn-serif text-lg font-bold text-[#3C462C]">{f.coupleNames}</p>
                 <button
                   type="button"
                   onClick={() => onOpenSheet('rsvp')}
-                  className="bg-[#6E1A1F] px-6 py-2 font-bengali text-xs font-bold text-[#FFF7E8] shadow-lg hover:bg-[#521216]"
+                  className="bg-[#6E1A1F] px-6 py-2 font-bengali text-xs font-bold text-[#FFF7E8] shadow-xl hover:bg-[#521216]"
                 >
                   {f.isBn ? 'উপস্থিতি জানান (RSVP)' : 'Confirm RSVP'}
                 </button>
@@ -856,16 +921,16 @@ function OldDhakaPanoramaBody({
             </div>
           </motion.div>
 
-          {/* Fixed foreground couple riding traditional Dhaka Floral Rickshaw */}
-          <div className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center">
-            <motion.div
-              animate={{ y: [0, -2, 0] }}
-              transition={{ duration: 0.65, repeat: Infinity, ease: 'easeInOut' }}
-              className="flex flex-col items-center"
-            >
-              <img src={f.culture.standing} alt="" className="h-20 w-auto object-contain -mb-10 relative z-10 drop-shadow" />
-              <BangladeshiFloralRickshawSvg animated className="w-40" />
-            </motion.div>
+          {/* Fixed foreground hand-painted Dhaka floral rickshaw couple */}
+          <div className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 z-30">
+            <motion.img
+              src="/images/premium/dhaka-floral-rickshaw-couple.png"
+              onError={(e) => { (e.currentTarget as HTMLImageElement).src = f.culture.standing; }}
+              alt="Couple riding Dhaka floral rickshaw"
+              animate={{ y: [0, -3, 0], rotate: [-0.6, 0.6, -0.6] }}
+              transition={{ duration: 0.9, repeat: Infinity, ease: 'easeInOut' }}
+              className="h-36 w-auto object-contain drop-shadow-[0_10px_18px_rgba(40,20,10,0.45)]"
+            />
           </div>
 
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-[#4E2C18]/25 z-40">
@@ -894,7 +959,6 @@ export function OldDhakaPanoramaEngine(props: DioramaInvitationProps) {
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
   const progressRef = React.useRef(0);
 
-  // Permanent wheel trap on frameRef; rebinds cleanly when opening cover
   useIsolateScrollContainer(frameRef, scrollRef, true, opened);
 
   const submitSheet = async (e: React.FormEvent) => {
@@ -947,34 +1011,34 @@ export function OldDhakaPanoramaEngine(props: DioramaInvitationProps) {
 
       {!opened ? (
         <div className="relative h-full w-full overflow-hidden">
-          <img
-            src="/images/storybook/scene-bengal-village.jpg"
-            alt="Old Dhaka Alley"
+          <motion.img
+            src="/images/premium/old-dhaka-alley-cover.jpg"
+            alt="Sunlit Old Dhaka Alleyway"
+            initial={{ scale: 1.06 }}
+            animate={{ scale: [1.06, 1.0, 1.06] }}
+            transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
             className="absolute inset-0 h-full w-full object-cover"
-            style={{ filter: 'sepia(0.32) saturate(1.25) brightness(0.95)' }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#FCE6C2]/55 via-[#5B3118]/25 to-[#3D1E0E]/75" />
-          <ThreeStoryCanvas variant="dhaka-twilight" progressRef={progressRef} className="z-0 opacity-65" />
-          <div className="relative z-10 h-full flex flex-col items-center justify-center px-6 text-center space-y-4">
-            <div className="w-[82%] max-w-[270px]">
-              <CurzonHallArchSvg className="drop-shadow-2xl" />
-            </div>
-            <div className="space-y-1 drop-shadow">
-              <p className="font-bengali text-xs font-bold text-[#FDE6B0] tracking-wider">
-                {f.isBn ? 'পুরান ঢাকা থেকে আধুনিক ঢাকা' : 'Old Dhaka to Modern Dhaka'}
-              </p>
-              <h2 className="font-bn-serif text-3xl font-bold text-[#FFF9EE]">{f.coupleNames}</h2>
-            </div>
-            <button
+          <div className="absolute inset-0 bg-gradient-to-b from-[#2A1508]/25 via-transparent to-[#2B1408]/78" />
+          <ThreeStoryCanvas variant="dhaka-twilight" progressRef={progressRef} className="z-0 opacity-60" />
+          <div className="relative z-10 h-full flex flex-col items-center justify-end pb-14 px-6 text-center space-y-3">
+            <span className="rounded-full bg-[#5A1E1E]/85 border border-[#F0CF7F]/70 px-3.5 py-1 font-bengali text-[11px] font-bold text-[#FDE6B0] backdrop-blur-sm">
+              {f.isBn ? 'পুরান ঢাকা থেকে আধুনিক ঢাকা' : 'Old Dhaka to Modern Dhaka'}
+            </span>
+            <h2 className="font-bn-serif text-4xl font-bold text-[#FFF9EE] drop-shadow-lg">{f.coupleNames}</h2>
+            <p className="font-bengali text-xs text-[#FBE8C6] drop-shadow">{f.dateText}</p>
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => {
                 props.onAudioUnlock?.();
                 setOpened(true);
               }}
-              className="rounded-full bg-[#7A1E24] px-6 py-2.5 font-bengali text-xs font-bold text-[#FFF7E8] shadow-xl hover:bg-[#5E161B] transition-colors"
+              className="rounded-full bg-gradient-to-r from-[#8E2228] to-[#5E1418] border border-[#E6C577] px-7 py-2.5 font-bengali text-xs font-bold text-[#FFF7E8] shadow-2xl"
             >
               {f.isBn ? 'গলিতে প্রবেশ করুন →' : 'Enter the Lane →'}
-            </button>
+            </motion.button>
           </div>
         </div>
       ) : (
@@ -1062,7 +1126,7 @@ export function OldDhakaPanoramaEngine(props: DioramaInvitationProps) {
 }
 
 /* ========================================================================== */
-/*  ENGINE 3: আমাদের খাতা — Tactile Kraft Scrapbook + Three.js Golden Bokeh    */
+/*  ENGINE 3: আমাদের খাতা — Tactile Flatlay Cover + Watercolor Scrapbook       */
 /* ========================================================================== */
 function KraftTape({ className = '' }: { className?: string }) {
   return (
@@ -1141,9 +1205,9 @@ export function AmaderKhataScrollEngine(props: DioramaInvitationProps) {
         contain: false,
       }))
     : [
-        { src: '/images/props/vintage-gramophone-books.png', label: f.isBn ? 'টিএসসি-তে প্রথম চা · ২০২২' : 'First Tea at TSC · 2022', contain: true },
-        { src: '/images/cutouts/village-hut.png', label: f.isBn ? 'ধানমন্ডি লেকের বৃষ্টি · ২০২৩' : 'Rain at Dhanmondi Lake · 2023', contain: true },
-        { src: f.culture.seated, label: f.isBn ? 'হাতিরঝিলে নতুন ঠিকানা · ২০২৬' : 'New Chapter · 2026', contain: true },
+        { src: '/images/premium/watercolor-ahsan-manzil.jpg', label: f.isBn ? 'আহসান মঞ্জিলে বিকেল · ২০২২' : 'Afternoon at Ahsan Manzil · 2022', contain: false },
+        { src: '/images/props/vintage-gramophone-books.png', label: f.isBn ? 'টিএসসি-তে প্রথম চা · ২০২৩' : 'First Tea at TSC · 2023', contain: true },
+        { src: f.culture.seated, label: f.isBn ? 'নতুন ঠিকানা · ২০২৬' : 'New Chapter · 2026', contain: true },
       ];
 
   const menuItems = f.isBn
@@ -1153,10 +1217,10 @@ export function AmaderKhataScrollEngine(props: DioramaInvitationProps) {
   return (
     <div
       ref={frameRef}
+      style={{ perspective: 1200 }}
       className={`relative mx-auto overflow-hidden overscroll-contain border-[#C7AC82] kraft-paper-canvas ${frameClass(props)}`}
     >
-      {/* Live Three.js 3D golden candlelit bokeh & rotating gold-leaf diamonds */}
-      <ThreeStoryCanvas variant="kraft-bokeh" progressRef={progressRef} className="z-10 opacity-70" />
+      <ThreeStoryCanvas variant="kraft-bokeh" progressRef={progressRef} className="z-10 opacity-75" />
 
       <div className="pointer-events-none absolute right-3 top-3 z-40">
         <div className="pointer-events-auto inline-flex items-center rounded-full bg-[#FFFDF8]/92 border border-[#D4BC96] p-0.5 shadow-sm">
@@ -1176,279 +1240,295 @@ export function AmaderKhataScrollEngine(props: DioramaInvitationProps) {
         </button>
       )}
 
-      {!opened ? (
-        <div className="relative z-20 h-full w-full flex flex-col items-center justify-center px-6 text-center">
+      <AnimatePresence mode="wait">
+        {!opened ? (
           <motion.div
+            key="khata-cover"
+            exit={{ rotateY: -95, opacity: 0 }}
+            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => {
               props.onAudioUnlock?.();
               setOpened(true);
             }}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="relative cursor-pointer w-[240px] aspect-[3/3.8] rounded-r-xl rounded-l-sm border-2 border-[#4E2F1B] bg-gradient-to-br from-[#8D613E] via-[#754C2E] to-[#56341D] shadow-[16px_22px_36px_rgba(38,22,12,0.55)] flex items-center justify-center overflow-hidden"
+            className="relative z-20 h-full w-full cursor-pointer origin-left overflow-hidden"
           >
-            <div className="pointer-events-none absolute inset-2.5 border border-dashed border-[#D8B480]/55 rounded-r-lg" />
-            <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[3px] bg-[#E2CCA2]/90 shadow" />
-            <div className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[3px] bg-[#E2CCA2]/80 shadow" />
-            <div className="relative z-10 bg-[#FCF6EA] px-4 py-3 shadow-md jagged-torn-sheet max-w-[145px]">
-              <p className="font-bn-serif text-base font-bold text-[#4A281A] leading-snug">
-                {f.partnerA}
-                <br />
-                &amp;
-                <br />
-                {f.partnerB}
-              </p>
-            </div>
-            <svg viewBox="0 0 64 64" className="pointer-events-none absolute top-7 right-4 h-12 w-12 drop-shadow-md">
-              <path d="M16 46 Q30 30 46 16" stroke="#537247" strokeWidth="2.5" fill="none" />
-              <circle cx="44" cy="20" r="10" fill="#F4CCCB" />
-              <circle cx="44" cy="20" r="5" fill="#C97079" />
-            </svg>
-            <div
-              className="pointer-events-none absolute bottom-6 right-6 h-9 w-9 rounded-full border border-[#E6B8A6]/75 shadow-lg flex items-center justify-center"
-              style={{ background: 'radial-gradient(circle at 35% 30%, #A93E44 0%, #6E1F23 75%)' }}
-            >
-              <span className="font-bn-serif text-[8px] font-bold text-[#FFF3E0]">{f.sealText}</span>
+            <img
+              src="/images/premium/kraft-diary-cover.jpg"
+              alt="Handcrafted Leather Scrapbook Journal"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-[#2D1A0E]/55" />
+            <div className="relative z-10 h-full flex flex-col items-center justify-between py-12 px-6 text-center">
+              <span className="rounded-full bg-[#FCF6EA]/90 border border-[#C7AC82] px-4 py-1 font-bengali text-[11px] font-bold text-[#5A321F] shadow">
+                {f.isBn ? 'আমাদের খাতা · স্ক্র্যাপবুক' : 'Amader Khata · Scrapbook'}
+              </span>
+              <div className="space-y-2.5">
+                <h2 className="font-bn-serif text-3xl font-bold text-[#FFF7E6] drop-shadow-lg">
+                  {f.coupleNames}
+                </h2>
+                <span className="inline-block rounded-full bg-[#6E1F23]/92 border border-[#E6C577] px-5 py-2 font-bengali text-xs font-bold text-[#FFF5E2] shadow-xl">
+                  {f.isBn ? 'খাতাটি খুলতে স্পর্শ করুন →' : 'Tap to open diary →'}
+                </span>
+              </div>
             </div>
           </motion.div>
-          <p className="mt-5 font-bengali text-xs font-semibold text-[#5A341C] tracking-wide">
-            {f.isBn ? 'খুলতে স্পর্শ করুন' : 'Tap to open scrapbook'}
-          </p>
-        </div>
-      ) : (
-        <div
-          ref={scrollRef}
-          className="relative z-20 h-full w-full overflow-y-auto overscroll-contain scrollbar-none"
-          onScroll={(e) => updateProgressFromScroll(e.currentTarget, progressRef)}
-        >
-          {/* 1. Meet the Bride & Groom */}
-          <section className="px-6 pt-14 pb-10 text-center space-y-4">
-            <h2 className="font-bn-serif text-3xl font-bold text-[#6E1F23] leading-snug">
-              {f.isBn ? 'দেখা হোক\nবর আর কনের সাথে' : 'Meet the\nBride & Groom'}
-            </h2>
-            <motion.img
-              src={f.culture.standing}
-              alt={f.coupleNames}
-              className="mx-auto h-64 w-auto object-contain sticker-cutout"
-              animate={{ y: [0, -4, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity }}
-            />
-          </section>
+        ) : (
+          <motion.div
+            key="khata-body"
+            ref={scrollRef}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.45 }}
+            className="relative z-20 h-full w-full overflow-y-auto overscroll-contain scrollbar-none"
+            onScroll={(e) => updateProgressFromScroll(e.currentTarget, progressRef)}
+          >
+            {/* 1. Meet the Bride & Groom */}
+            <section className="px-6 pt-14 pb-10 text-center space-y-4">
+              <h2 className="font-bn-serif text-3xl font-bold text-[#6E1F23] leading-snug">
+                {f.isBn ? 'দেখা হোক\nবর আর কনের সাথে' : 'Meet the\nBride & Groom'}
+              </h2>
+              <motion.img
+                src={f.culture.standing}
+                alt={f.coupleNames}
+                className="mx-auto h-64 w-auto object-contain sticker-cutout"
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 4.5, repeat: Infinity }}
+              />
+            </section>
 
-          {/* 2. Partner Personality Spreads */}
-          <section className="relative px-6 py-12 text-center space-y-2 overflow-hidden">
-            <Coffee className="absolute left-6 top-20 h-9 w-9 p-1.5 rounded-full bg-white text-[#6B4423] shadow-md -rotate-12" />
-            <Headphones className="absolute right-6 top-24 h-9 w-9 p-1.5 rounded-full bg-white text-[#7E292E] shadow-md rotate-12" />
-            <Camera className="absolute left-7 bottom-14 h-9 w-9 p-1.5 rounded-full bg-white text-[#4E382A] shadow-md rotate-6" />
-            <Star className="absolute right-8 bottom-16 h-9 w-9 p-1.5 rounded-full bg-white text-[#C48C28] fill-[#C48C28] shadow-md -rotate-6" />
-            <h3 className="font-bn-serif text-4xl font-bold text-[#6E1F23]">{f.partnerA}</h3>
-            <p className="font-bengali text-xs font-semibold text-[#5E3A24]">
-              {f.isBn ? 'সবার প্রিয় · ঢাকার লাল চা ও গল্পপ্রেমী' : 'Storyteller · Dhaka Tea & Music Lover'}
-            </p>
-            <img
-              src={f.culture.seated}
-              onError={(e) => { (e.currentTarget as HTMLImageElement).src = f.culture.standing; }}
-              alt={f.partnerA}
-              className="mx-auto h-40 w-auto object-contain sticker-cutout pt-2"
-            />
-          </section>
+            {/* 2. Partner Personality Spreads */}
+            <section className="relative px-6 py-12 text-center space-y-2 overflow-hidden">
+              <Coffee className="absolute left-6 top-20 h-9 w-9 p-1.5 rounded-full bg-white text-[#6B4423] shadow-md -rotate-12" />
+              <Headphones className="absolute right-6 top-24 h-9 w-9 p-1.5 rounded-full bg-white text-[#7E292E] shadow-md rotate-12" />
+              <Camera className="absolute left-7 bottom-14 h-9 w-9 p-1.5 rounded-full bg-white text-[#4E382A] shadow-md rotate-6" />
+              <Star className="absolute right-8 bottom-16 h-9 w-9 p-1.5 rounded-full bg-white text-[#C48C28] fill-[#C48C28] shadow-md -rotate-6" />
+              <h3 className="font-bn-serif text-4xl font-bold text-[#6E1F23]">{f.partnerA}</h3>
+              <p className="font-bengali text-xs font-semibold text-[#5E3A24]">
+                {f.isBn ? 'সবার প্রিয় · ঢাকার লাল চা ও গল্পপ্রেমী' : 'Storyteller · Dhaka Tea & Music Lover'}
+              </p>
+              <img
+                src={f.culture.seated}
+                onError={(e) => { (e.currentTarget as HTMLImageElement).src = f.culture.standing; }}
+                alt={f.partnerA}
+                className="mx-auto h-40 w-auto object-contain sticker-cutout pt-2"
+              />
+            </section>
 
-          <section className="px-6 pb-12 text-center space-y-1.5">
-            <Heart className="mx-auto h-5 w-5 text-[#7E292E] fill-[#7E292E]" />
-            <h3 className="font-bn-serif text-3xl font-bold text-[#7A2028]">{f.partnerB}</h3>
-            <p className="font-bengali text-xs font-semibold text-[#5E3A24]">
-              {f.isBn ? 'ঘরের প্রাণ · হাসিখুশি ও স্বপ্নবাজ' : 'Pure Sunshine · Dreamer & Bookworm'}
-            </p>
-          </section>
+            <section className="px-6 pb-12 text-center space-y-1.5">
+              <Heart className="mx-auto h-5 w-5 text-[#7E292E] fill-[#7E292E]" />
+              <h3 className="font-bn-serif text-3xl font-bold text-[#7A2028]">{f.partnerB}</h3>
+              <p className="font-bengali text-xs font-semibold text-[#5E3A24]">
+                {f.isBn ? 'ঘরের প্রাণ · হাসিখুশি ও স্বপ্নবাজ' : 'Pure Sunshine · Dreamer & Bookworm'}
+              </p>
+            </section>
 
-          {/* 3. Dhaka Memories Polaroid Timeline */}
-          <section className="px-6 py-10 space-y-4">
-            <h3 className="text-center font-bn-serif text-3xl font-bold text-[#6E1F23]">
-              {f.isBn ? 'আমাদের ঢাকার গল্প' : 'Our Dhaka Story'}
-            </h3>
-            <div className="space-y-5 max-w-[270px] mx-auto">
-              {polaroids.map((p, i) => (
-                <div
-                  key={p.label}
-                  className={`relative bg-[#FFFDF8] p-2 pb-5 shadow-xl border border-[#E5D5B6] ${i === 0 ? '-rotate-3 -ml-2' : i === 1 ? 'rotate-3 ml-4' : '-rotate-2 mx-auto'}`}
-                >
-                  <KraftTape className="absolute -top-2 left-1/2 -translate-x-1/2" />
-                  <div className="h-32 w-full bg-[#F5EBDA] overflow-hidden flex items-center justify-center">
-                    <img
-                      src={p.src}
-                      onError={(e) => { (e.currentTarget as HTMLImageElement).src = f.culture.standing; }}
-                      alt={p.label}
-                      className={p.contain ? 'h-full w-auto object-contain p-1' : 'h-full w-full object-cover'}
+            {/* 3. Dhaka Memories Polaroids */}
+            <section className="px-6 py-10 space-y-4">
+              <h3 className="text-center font-bn-serif text-3xl font-bold text-[#6E1F23]">
+                {f.isBn ? 'আমাদের ঢাকার গল্প' : 'Our Dhaka Story'}
+              </h3>
+              <div className="space-y-5 max-w-[270px] mx-auto">
+                {polaroids.map((p, i) => (
+                  <motion.div
+                    key={p.label}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    className={`relative bg-[#FFFDF8] p-2 pb-5 shadow-xl border border-[#E5D5B6] ${i === 0 ? '-rotate-3 -ml-2' : i === 1 ? 'rotate-3 ml-4' : '-rotate-2 mx-auto'}`}
+                  >
+                    <KraftTape className="absolute -top-2 left-1/2 -translate-x-1/2" />
+                    <div className="h-32 w-full bg-[#F5EBDA] overflow-hidden flex items-center justify-center">
+                      <img
+                        src={p.src}
+                        onError={(e) => { (e.currentTarget as HTMLImageElement).src = f.culture.standing; }}
+                        alt={p.label}
+                        className={p.contain ? 'h-full w-auto object-contain p-1' : 'h-full w-full object-cover'}
+                      />
+                    </div>
+                    <p className="mt-2 text-center font-bengali text-[11px] font-bold text-[#5A321F]">{p.label}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </section>
+
+            {/* 4. Jagged Torn-Edge Card with Botanical Leaves & Scratch Reveal */}
+            <section className="px-5 py-12 flex justify-center">
+              <div className="relative w-full max-w-[305px]">
+                <BotanicalTornCardLeaves />
+                <div className="relative z-10 bg-[#FCF7EC] jagged-torn-sheet px-5 py-9 text-center space-y-4 shadow-2xl">
+                  <h3 className="font-bn-serif text-2xl font-bold text-[#6E1F23]">{f.coupleNames}</h3>
+                  <div className="relative flex items-center justify-center">
+                    <div className="h-20 w-20 rounded-full border-2 border-[#C49E5A] flex items-center justify-center">
+                      <span className="font-bn-serif text-xl font-bold text-[#5E241C]">{f.sealText}</span>
+                    </div>
+                    <div
+                      className="absolute right-8 -bottom-1 h-9 w-9 rounded-full border border-[#E3B4A4]/80 shadow-md"
+                      style={{ background: 'radial-gradient(circle at 35% 30%, #A93E44 0%, #6E1F23 75%)' }}
                     />
                   </div>
-                  <p className="mt-2 text-center font-bengali text-[11px] font-bold text-[#5A321F]">{p.label}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* 4. Jagged Torn-Edge Wedding Card with Botanical Leaves & Bare Countdown */}
-          <section className="px-5 py-12 flex justify-center">
-            <div className="relative w-full max-w-[300px]">
-              <BotanicalTornCardLeaves />
-              <div className="relative z-10 bg-[#FCF7EC] jagged-torn-sheet px-5 py-9 text-center space-y-4 shadow-2xl">
-                <h3 className="font-bn-serif text-2xl font-bold text-[#6E1F23]">{f.coupleNames}</h3>
-                <div className="relative flex items-center justify-center">
-                  <div className="h-20 w-20 rounded-full border-2 border-[#C49E5A] flex items-center justify-center">
-                    <span className="font-bn-serif text-xl font-bold text-[#5E241C]">{f.sealText}</span>
-                  </div>
-                  <div
-                    className="absolute right-8 -bottom-1 h-9 w-9 rounded-full border border-[#E3B4A4]/80 shadow-md"
-                    style={{ background: 'radial-gradient(circle at 35% 30%, #A93E44 0%, #6E1F23 75%)' }}
+                  <p className="font-bengali text-[11px] text-[#7A543E]">
+                    {f.isBn ? f.culture.eyebrowBn : f.culture.eyebrowEn}
+                  </p>
+                  <p className="font-bn-serif text-xl font-bold text-[#5E1A1E]">{f.dateText}</p>
+                  <BareCountdown
+                    eventDate={props.eventDate}
+                    eventTime={props.eventTime}
+                    isBn={f.isBn}
+                    numColor="#5E241C"
+                    lineColor="#C9AE80"
+                    labelColor="#7A5A3E"
                   />
+                  <p className="pt-1 font-bn-serif text-base font-semibold text-[#6E1F23]">
+                    {f.isBn ? 'আপনাকে পাশে চাই' : 'We want you beside us'}
+                  </p>
                 </div>
-                <p className="font-bengali text-[11px] text-[#7A543E]">
-                  {f.isBn ? f.culture.eyebrowBn : f.culture.eyebrowEn}
+              </div>
+            </section>
+
+            {/* 5. Spiral Notebook Akd Page with Hand-Painted Velvet Ring Box */}
+            <section className="px-4 py-10">
+              <div className="relative rounded-r-xl notebook-ruled pl-9 pr-5 py-8 shadow-2xl text-center space-y-3 border border-[#D4BA92]">
+                <SpiralHolesStrip />
+                <h3 className="font-bn-serif text-3xl font-bold text-[#6E1F23]">{f.eventTitle}</h3>
+                <p className="font-bengali text-[11px] text-[#6B4A34]">
+                  {f.isBn ? 'দুটি পরিবারের মেলবন্ধন' : 'The uniting of two families'}
                 </p>
-                <p className="font-bn-serif text-xl font-bold text-[#5E1A1E]">{f.dateText}</p>
-                <BareCountdown
+                <img
+                  src="/images/premium/watercolor-velvet-ringbox.png"
+                  alt="Velvet Wedding Ring Box"
+                  className="mx-auto h-32 w-auto object-contain sticker-cutout my-1"
+                />
+                <p className="font-bengali text-xs font-bold text-[#4E1B16]">{f.dateText} · {f.timeText}</p>
+                <p className="font-bengali text-[11px] text-[#6B4A34]">{f.venueText}</p>
+                <MinimalStationeryButtons
+                  mapUrl={f.mapUrl}
+                  title={`${f.coupleNames} — ${f.eventTitle}`}
+                  venue={f.venueText}
+                  address={f.addressText}
                   eventDate={props.eventDate}
                   eventTime={props.eventTime}
                   isBn={f.isBn}
-                  numColor="#5E241C"
-                  lineColor="#C9AE80"
-                  labelColor="#7A5A3E"
                 />
-                <p className="pt-1 font-bn-serif text-base font-semibold text-[#6E1F23]">
-                  {f.isBn ? 'আপনাকে পাশে চাই' : 'We want you beside us'}
-                </p>
               </div>
-            </div>
-          </section>
+            </section>
 
-          {/* 5. Spiral Ruled Notebook Sheet ("আকদ") */}
-          <section className="px-4 py-10">
-            <div className="relative rounded-r-xl notebook-ruled pl-9 pr-5 py-8 shadow-2xl text-center space-y-3 border border-[#D4BA92]">
-              <SpiralHolesStrip />
-              <h3 className="font-bn-serif text-3xl font-bold text-[#6E1F23]">{f.eventTitle}</h3>
-              <p className="font-bengali text-[11px] text-[#6B4A34]">
-                {f.isBn ? 'দুটি পরিবারের মেলবন্ধন' : 'The uniting of two families'}
-              </p>
-              <svg viewBox="0 0 80 80" className="mx-auto h-16 w-16 sticker-cutout my-1">
-                <rect x="14" y="34" width="52" height="32" rx="6" fill="#7E1F25" />
-                <path d="M14 34 L24 16 H56 L66 34 Z" fill="#A6343B" />
-                <circle cx="40" cy="34" r="9" stroke="#F0CF7F" strokeWidth="3.5" fill="none" />
-                <polygon points="40,18 45,25 35,25" fill="#FFFDF8" />
-              </svg>
-              <p className="font-bengali text-xs font-bold text-[#4E1B16]">{f.dateText} · {f.timeText}</p>
-              <p className="font-bengali text-[11px] text-[#6B4A34]">{f.venueText}</p>
-              <MinimalStationeryButtons
-                mapUrl={f.mapUrl}
-                title={`${f.coupleNames} — ${f.eventTitle}`}
-                venue={f.venueText}
-                address={f.addressText}
-                eventDate={props.eventDate}
-                eventTime={props.eventTime}
-                isBn={f.isBn}
+            {/* 6. Modern Dhaka Hatirjheel Reception VIP Ticket Band */}
+            <section className="relative px-5 py-14 text-center space-y-5 overflow-hidden">
+              <img
+                src="/images/premium/modern-dhaka-hatirjheel-night.jpg"
+                alt="Hatirjheel Modern Dhaka"
+                className="absolute inset-0 h-full w-full object-cover"
               />
-            </div>
-          </section>
-
-          {/* 6. Starry Hatirjheel Modern Dhaka Reception VIP Ticket Band */}
-          <section className="relative px-5 py-14 text-center space-y-5 overflow-hidden">
-            <HatirjheelModernDhakaSvg className="absolute inset-0" />
-            <div className="relative z-10 space-y-4">
-              <h3 className="font-bn-serif text-4xl font-bold text-[#FFE9A8] drop-shadow">
-                {f.isBn ? 'রিসেপশন' : 'Reception'}
-              </h3>
-              <div className="relative mx-auto max-w-[290px] rotate-1 bg-[#F5EBD7] text-[#4E1B16] px-5 py-4 shadow-2xl border-2 border-[#D4AF6A]">
-                <div className="pointer-events-none absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-[#15364F]" />
-                <div className="pointer-events-none absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-[#15364F]" />
-                <p className="font-mono text-[9px] tracking-[0.25em] text-[#8E622A]">DHAKA VIP PASS · ADMIT ONE</p>
-                <p className="mt-1 font-bn-serif text-lg font-bold">{f.dateText}</p>
-                <p className="font-bengali text-[11px] text-[#6B4630]">{f.timeText} · {f.venueText}</p>
-              </div>
-              <img src={f.culture.standing} alt={f.coupleNames} className="mx-auto h-40 w-auto object-contain sticker-cutout pt-2" />
-            </div>
-          </section>
-
-          {/* 7. Banana-Leaf & Terracotta Kacchi Pot Feast Menu */}
-          <section className="relative px-5 py-12 text-center space-y-2 overflow-hidden">
-            <h3 className="font-bn-serif text-3xl font-bold text-[#6E1F23]">
-              {f.isBn ? 'বউভাত' : 'Boubhat'}
-            </h3>
-            <p className="font-bengali text-xs text-[#5E3A24]">{f.dateText} · {f.venueText}</p>
-            <BananaLeafFeastIllustration
-              menuItems={menuItems}
-              titleBn={f.isBn ? 'আজকের মেনু' : "Today's Menu"}
-            />
-          </section>
-
-          {/* 8. Spiral Notebook RSVP */}
-          <section className="px-4 py-10">
-            <div className="relative rounded-r-xl notebook-ruled pl-9 pr-5 py-8 shadow-2xl border border-[#D4BA92] space-y-4">
-              <SpiralHolesStrip />
-              <h3 className="text-center font-bn-serif text-3xl font-bold text-[#6E1F23]">
-                {f.isBn ? 'আসছেন তো?' : 'Are You Coming?'}
-              </h3>
-              {done ? (
-                <div className="py-6 text-center space-y-2">
-                  <CheckCircle2 className="mx-auto h-8 w-8 text-[#3E6F49]" />
-                  <p className="font-bn-serif text-lg font-bold text-[#2F4E35]">
-                    {f.isBn ? 'অসংখ্য ধন্যবাদ!' : 'Thank You!'}
-                  </p>
+              <div className="absolute inset-0 bg-[#0A192D]/50" />
+              <div className="relative z-10 space-y-4">
+                <h3 className="font-bn-serif text-4xl font-bold text-[#FFE9A8] drop-shadow">
+                  {f.isBn ? 'রিসেপশন' : 'Reception'}
+                </h3>
+                <div className="relative mx-auto max-w-[290px] rotate-1 bg-[#F5EBD7] text-[#4E1B16] px-5 py-4 shadow-2xl border-2 border-[#D4AF6A] overflow-hidden">
+                  <div className="pointer-events-none absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-[#10263D]" />
+                  <div className="pointer-events-none absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-[#10263D]" />
+                  <p className="font-mono text-[9px] tracking-[0.25em] text-[#8E622A]">DHAKA VIP PASS · ADMIT ONE</p>
+                  <p className="mt-1 font-bn-serif text-lg font-bold">{f.dateText}</p>
+                  <p className="font-bengali text-[11px] text-[#6B4630]">{f.timeText} · {f.venueText}</p>
                 </div>
-              ) : (
-                <form onSubmit={submitRsvp} className="space-y-3">
-                  <input
-                    value={guestName}
-                    onChange={(e) => setGuestName(e.target.value)}
-                    placeholder={f.isBn ? 'আপনার নাম *' : 'Your Name *'}
-                    className="w-full border-b border-[#BFA392] bg-transparent py-2 font-bengali text-xs focus:outline-none"
-                  />
-                  <div className="grid grid-cols-2 gap-2">
-                    {([
-                      { id: 'attending' as AttendanceStatus, bn: 'হ্যাঁ, আসছি', en: 'Yes, Coming' },
-                      { id: 'not_attending' as AttendanceStatus, bn: 'পারছি না', en: "Can't Come" },
-                    ] as const).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setChoice(opt.id)}
-                        className={`border py-2 font-bengali text-xs font-semibold ${choice === opt.id ? 'bg-[#6E1F23] text-[#FFF8EE] border-[#6E1F23]' : 'border-[#C9B08F] bg-white/70 text-[#5A2D22]'}`}
-                      >
-                        {f.isBn ? opt.bn : opt.en}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className="w-full bg-[#6E1F23] py-2.5 font-bengali text-xs font-bold text-[#FFF8EE] flex items-center justify-center gap-1.5"
-                  >
-                    {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                    {f.isBn ? 'নিশ্চিত করুন' : 'Confirm RSVP'}
-                  </button>
-                </form>
-              )}
-            </div>
-          </section>
+                <img src={f.culture.standing} alt={f.coupleNames} className="mx-auto h-40 w-auto object-contain sticker-cutout pt-2" />
+              </div>
+            </section>
 
-          {/* 9. Espresso Farewell */}
-          <section className="px-6 py-14 text-center space-y-3 bg-[#3B2214] text-[#FFF5E2]">
-            <img src={f.culture.standing} alt={f.coupleNames} className="mx-auto h-44 w-auto object-contain sticker-cutout" />
-            <h3 className="font-bn-serif text-3xl font-bold text-[#F5D78C]">{f.isBn ? 'ধন্যবাদ' : 'Thank You'}</h3>
-            <p className="font-bengali text-xs text-[#EEDFC6] max-w-[250px] mx-auto leading-relaxed">
-              {f.isBn
-                ? 'আপনার দোয়া আর উপস্থিতি আমাদের সবচেয়ে বড় উপহার।'
-                : 'Your blessings and presence are our greatest gift.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="pt-2 inline-flex items-center gap-1 font-bengali text-[10.5px] text-[#F5D78C] underline underline-offset-4"
-            >
-              <ArrowUp className="h-3 w-3" />
-              {f.isBn ? 'আবার পড়ুন' : 'Replay'}
-            </button>
-          </section>
-        </div>
-      )}
+            {/* 7. Hand-Painted Banana-Leaf & Terracotta Kacchi Feast Menu */}
+            <section className="relative px-5 py-12 text-center space-y-3 overflow-hidden">
+              <h3 className="font-bn-serif text-3xl font-bold text-[#6E1F23]">
+                {f.isBn ? 'বউভাত' : 'Boubhat'}
+              </h3>
+              <p className="font-bengali text-xs text-[#5E3A24]">{f.dateText} · {f.venueText}</p>
+              <img
+                src="/images/premium/watercolor-banana-leaf-feast.png"
+                alt="Banana Leaf Kacchi Feast"
+                className="mx-auto h-44 w-auto object-contain drop-shadow-xl"
+              />
+              <div className="mx-auto max-w-[240px] bg-[#FCF7EC] jagged-torn-sheet px-5 py-5 shadow-xl text-left space-y-1.5">
+                <p className="font-bn-serif text-xl font-bold text-[#2B4E33]">
+                  {f.isBn ? 'আজকের মেনু' : "Today's Menu"}
+                </p>
+                {menuItems.map((m) => (
+                  <p key={m} className="font-bengali text-xs font-semibold text-[#4A321F]">
+                    • {m}
+                  </p>
+                ))}
+              </div>
+            </section>
+
+            {/* 8. Spiral Notebook RSVP */}
+            <section className="px-4 py-10">
+              <div className="relative rounded-r-xl notebook-ruled pl-9 pr-5 py-8 shadow-2xl border border-[#D4BA92] space-y-4">
+                <SpiralHolesStrip />
+                <h3 className="text-center font-bn-serif text-3xl font-bold text-[#6E1F23]">
+                  {f.isBn ? 'আসছেন তো?' : 'Are You Coming?'}
+                </h3>
+                {done ? (
+                  <div className="py-6 text-center space-y-2">
+                    <CheckCircle2 className="mx-auto h-8 w-8 text-[#3E6F49]" />
+                    <p className="font-bn-serif text-lg font-bold text-[#2F4E35]">
+                      {f.isBn ? 'অসংখ্য ধন্যবাদ!' : 'Thank You!'}
+                    </p>
+                  </div>
+                ) : (
+                  <form onSubmit={submitRsvp} className="space-y-3">
+                    <input
+                      value={guestName}
+                      onChange={(e) => setGuestName(e.target.value)}
+                      placeholder={f.isBn ? 'আপনার নাম *' : 'Your Name *'}
+                      className="w-full border-b border-[#BFA392] bg-transparent py-2 font-bengali text-xs focus:outline-none"
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      {([
+                        { id: 'attending' as AttendanceStatus, bn: 'হ্যাঁ, আসছি', en: 'Yes, Coming' },
+                        { id: 'not_attending' as AttendanceStatus, bn: 'পারছি না', en: "Can't Come" },
+                      ] as const).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setChoice(opt.id)}
+                          className={`border py-2 font-bengali text-xs font-semibold ${choice === opt.id ? 'bg-[#6E1F23] text-[#FFF8EE] border-[#6E1F23]' : 'border-[#C9B08F] bg-white/70 text-[#5A2D22]'}`}
+                        >
+                          {f.isBn ? opt.bn : opt.en}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="w-full bg-[#6E1F23] py-2.5 font-bengali text-xs font-bold text-[#FFF8EE] flex items-center justify-center gap-1.5"
+                    >
+                      {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                      {f.isBn ? 'নিশ্চিত করুন' : 'Confirm RSVP'}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </section>
+
+            {/* 9. Espresso Farewell */}
+            <section className="px-6 py-14 text-center space-y-3 bg-[#3B2214] text-[#FFF5E2]">
+              <img src={f.culture.standing} alt={f.coupleNames} className="mx-auto h-44 w-auto object-contain sticker-cutout" />
+              <h3 className="font-bn-serif text-3xl font-bold text-[#F5D78C]">{f.isBn ? 'ধন্যবাদ' : 'Thank You'}</h3>
+              <p className="font-bengali text-xs text-[#EEDFC6] max-w-[250px] mx-auto leading-relaxed">
+                {f.isBn
+                  ? 'আপনার দোয়া আর উপস্থিতি আমাদের সবচেয়ে বড় উপহার।'
+                  : 'Your blessings and presence are our greatest gift.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="pt-2 inline-flex items-center gap-1 font-bengali text-[10.5px] text-[#F5D78C] underline underline-offset-4"
+              >
+                <ArrowUp className="h-3 w-3" />
+                {f.isBn ? 'আবার পড়ুন' : 'Replay'}
+              </button>
+            </section>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

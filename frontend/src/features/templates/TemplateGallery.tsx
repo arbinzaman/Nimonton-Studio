@@ -136,7 +136,13 @@ export function DualPhoneTemplateCard({
         <div className="relative w-[48%] aspect-[9/17] rounded-[1.4rem] border-[4px] border-[#1A1614] bg-[#FAF5E9] shadow-[0_14px_24px_-10px_rgba(20,14,10,0.45)] overflow-hidden transition-transform duration-500 group-hover:-rotate-1 group-hover:scale-[1.02]">
           <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-20 w-9 h-2 rounded-full bg-[#1A1614]" />
           <span className="absolute top-5 left-1.5 z-20 rounded-full bg-[#4E1B16]/85 px-1.5 py-0.5 font-bn text-[7.5px] font-semibold text-[#FFF4DC] shadow">
-            {theme.engine === 'papercut-garden' ? '১০ দৃশ্য' : '৮ দৃশ্য'}
+            {theme.engine === 'royal-velvet-scratch'
+              ? '✨ স্ক্র্যাচ'
+              : theme.engine === 'dushtu-mishti'
+                ? 'কমিক গল্প'
+                : theme.engine === 'papercut-garden'
+                  ? '১০ দৃশ্য'
+                  : 'গল্প স্ক্রল'}
           </span>
           <img
             src={theme.coverBackdrop}
@@ -186,8 +192,20 @@ export function DualPhoneTemplateCard({
             </div>
           )}
           {theme.engine === 'old-dhaka-lane' && (
+            <div className="absolute inset-x-0 bottom-5 flex items-center justify-center p-1 pointer-events-none">
+              <img src="/images/premium/dhaka-floral-rickshaw-couple.png" alt="" className="w-[88%] h-auto object-contain drop-shadow-lg" />
+            </div>
+          )}
+          {theme.engine === 'dushtu-mishti' && (
+            <div className="absolute inset-x-0 bottom-4 flex items-center justify-center p-1 pointer-events-none">
+              <img src="/images/premium/dhaka-floral-rickshaw-couple.png" alt="" className="w-[88%] h-auto object-contain drop-shadow-lg" />
+            </div>
+          )}
+          {theme.engine === 'royal-velvet-scratch' && (
             <div className="absolute inset-0 flex items-center justify-center p-2 pointer-events-none">
-              <img src="/images/props/palace-gate-arch.png" alt="" className="w-[82%] h-auto object-contain drop-shadow-lg" />
+              <div className="rounded-lg border border-[#E6C577] bg-gradient-to-br from-[#681321]/90 to-[#330811]/92 px-2.5 py-2 text-center shadow-xl">
+                <span className="font-bn text-[7.5px] font-bold text-[#F8DF9C]">✨ ঘষে তারিখ দেখুন</span>
+              </div>
             </div>
           )}
           {theme.engine === 'lotus-pond' && (
